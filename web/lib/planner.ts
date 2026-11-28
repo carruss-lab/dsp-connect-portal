@@ -1,4 +1,5 @@
-import { generateText, Output } from "ai";
+import { generateText, Output, type LanguageModel } from "ai";
+import { createAnthropic } from "@ai-sdk/anthropic";
 import { z } from "zod";
 import { CHANNELS, GOAL_OPTIONS, TAXONOMIES, type ChannelKey, type Plan } from "./plan";
 import type { Signals } from "./scan";
@@ -11,6 +12,15 @@ import { MIN_BUDGET, SETUP_DAYS } from "./site";
 /** Tried in order: the best model first, then lighter ones the account may allow (the free tier limits models). */
 export const MODELS = (process.env.PLANNER_MODEL || "anthropic/claude-sonnet-5.5,anthropic/claude-haiku-5.5,anthropic/claude-haiku-4.5,openai/gpt-5-mini")
   .split(",").map((m) => m.trim()).filter(Boolean);
+
+/** With our own Claude API key (ANTHROPIC_API_KEY) the planner calls Claude directly, billed to our Anthropic account,
+ *  and only falls back to the AI Gateway models above if that fails (key revoked, spending limit reached). */
+const anthropic = process.env.ANTHROPIC_API_KEY ? createAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY }) : null;
+const DIRECT = anthropic ? (process.env.PLANNER_CLAUDE_MODEL || "claude-sonnet-5-5,claude-haiku-5-5").split(",").map((m) => m.trim()).filter(Boolean) : [];
+const ATTEMPTS: { label: string; model: LanguageModel }[] = [
+  ...DIRECT.map((id) => ({ label: `anthropic-direct/${id}`, model: anthropic!(id) as LanguageModel })),
+  ...MODELS.map((id) => ({ label: id, model: id as LanguageModel })),
+];
 
 const KEYS = Object.keys(CHANNELS) as [ChannelKey, ...ChannelKey[]];
 const schema = z.object({
@@ -180,7 +190,10 @@ export function rulePlanEs(i: PlanInput, s: Signals | null): Plan {
 }
 
 export async function writePlan(i: PlanInput, s: Signals | null): Promise<{ plan: Plan; model: string }> {
-  for (const model of MODELS) {
+  const deadline = Date.now() + 50_000; // the route may run 60 s; keep room for saving and emailing the plan
+  for (const { label, model } of ATTEMPTS) {
+    const left = deadline - Date.now();
+    if (left < 10_000) break;
     try {
       const { output } = await generateText({
         model,
@@ -189,14 +202,15 @@ export async function writePlan(i: PlanInput, s: Signals | null): Promise<{ plan
         output: Output.object({ schema }),
         maxOutputTokens: 4000,
         maxRetries: 1,
-        abortSignal: AbortSignal.timeout(40_000),
+        abortSignal: AbortSignal.timeout(Math.min(40_000, left)),
       });
-      return { plan: clean({ ...(output as Plan), budget: i.budget, siteRead: !!s?.reachable }), model };
+      return { plan: clean({ ...(output as Plan), budget: i.budget, siteRead: !!s?.reachable }), model: label };
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      console.error("planner model failed", model, msg.slice(0, 300));
+      console.error("planner model failed", label, msg.slice(0, 300));
       // Only a model the account cannot use is worth trying the next one for; a timeout would just double the wait.
-      if (!/free tier|no_providers|not have access|not found|unsupported/i.test(msg)) break;
+      // A failed direct Claude call (bad key, no credit, rate limit) always falls through to the gateway models.
+      if (!label.startsWith("anthropic-direct/") && !/free tier|no_providers|not have access|not found|unsupported/i.test(msg)) break;
     }
   }
   return { plan: clean({ ...(i.lang === "es" ? rulePlanEs(i, s) : rulePlan(i, s)), budget: i.budget, siteRead: !!s?.reachable }), model: "rules" };
