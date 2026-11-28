@@ -17,7 +17,7 @@ export const MODELS = (process.env.PLANNER_MODEL || "anthropic/claude-sonnet-5.5
  *  and only falls back to the AI Gateway models above if that fails (key revoked, spending limit reached). */
 const anthropic = process.env.ANTHROPIC_API_KEY ? createAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY }) : null;
 const DIRECT = anthropic ? (process.env.PLANNER_CLAUDE_MODEL || "claude-sonnet-5-5,claude-haiku-5-5").split(",").map((m) => m.trim()).filter(Boolean) : [];
-const ATTEMPTS: { label: string; model: LanguageModel }[] = [
+export const ATTEMPTS: { label: string; model: LanguageModel }[] = [
   ...DIRECT.map((id) => ({ label: `anthropic-direct/${id}`, model: anthropic!(id) as LanguageModel })),
   ...MODELS.map((id) => ({ label: id, model: id as LanguageModel })),
 ];

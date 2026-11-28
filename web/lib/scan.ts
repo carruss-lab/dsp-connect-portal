@@ -15,7 +15,10 @@ export type Signals = {
   phone: boolean; forms: boolean; booking: boolean; video: boolean; app: boolean;
   tags: { googleTag: boolean; tagManager: boolean; metaPixel: boolean; tiktokPixel: boolean; linkedin: boolean };
   locations: string[]; schemaTypes: string[]; socials: string[];
+  /** What the sample ads are built from: the business's own logo, colours and photos (absolute URLs). */
+  brand?: Brand;
 };
+export type Brand = { logo: string | null; icon: string | null; colors: string[]; images: string[]; serif: boolean };
 
 /** Normalises what a visitor typed ("acme.com", "www.acme.com/shop") into a URL, or null. */
 export function normaliseUrl(input: string): URL | null {
@@ -57,14 +60,14 @@ async function safeHost(host: string): Promise<boolean> {
 }
 
 /** One page, following up to 4 redirects and checking every address it lands on. */
-async function get(url: URL): Promise<{ url: URL; html: string } | null> {
+async function get(url: URL, kind: "html" | "css" = "html", maxBytes = MAX_BYTES): Promise<{ url: URL; html: string } | null> {
   let cur = url;
   for (let hop = 0; hop < 5; hop++) {
     if (!(await safeHost(cur.hostname))) return null;
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
     try {
-      const res = await fetch(cur, { redirect: "manual", signal: ctrl.signal, headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml" }, cache: "no-store" });
+      const res = await fetch(cur, { redirect: "manual", signal: ctrl.signal, headers: { "User-Agent": UA, Accept: kind === "css" ? "text/css,*/*" : "text/html,application/xhtml+xml" }, cache: "no-store" });
       if (res.status >= 300 && res.status < 400) {
         const loc = res.headers.get("location");
         const next = loc ? normaliseUrl(new URL(loc, cur).toString()) : null;
@@ -72,11 +75,11 @@ async function get(url: URL): Promise<{ url: URL; html: string } | null> {
         cur = next;
         continue;
       }
-      if (!res.ok || !(res.headers.get("content-type") || "").includes("html") || !res.body) return null;
+      if (!res.ok || !(res.headers.get("content-type") || "").includes(kind) || !res.body) return null;
       const reader = res.body.getReader();
       const chunks: Uint8Array[] = [];
       let size = 0;
-      while (size < MAX_BYTES) {
+      while (size < maxBytes) {
         const { done, value } = await reader.read();
         if (done) break;
         chunks.push(value);
@@ -93,6 +96,24 @@ async function get(url: URL): Promise<{ url: URL; html: string } | null> {
   return null;
 }
 
+/** An image from a public website (logo or photo), checked like a page: public addresses only, size and time capped. */
+export async function fetchImage(raw: string, maxBytes = 4_000_000): Promise<{ type: string; bytes: Buffer } | null> {
+  let cur = normaliseUrl(raw);
+  for (let hop = 0; cur && hop < 5; hop++) {
+    if (!(await safeHost(cur.hostname))) return null;
+    try {
+      const res = await fetch(cur, { redirect: "manual", signal: AbortSignal.timeout(TIMEOUT_MS), headers: { "User-Agent": UA, Accept: "image/*" }, cache: "no-store" });
+      if (res.status >= 300 && res.status < 400) { const loc = res.headers.get("location"); cur = loc ? normaliseUrl(new URL(loc, cur).toString()) : null; continue; }
+      const type = (res.headers.get("content-type") || "").split(";")[0].trim();
+      if (!res.ok || !type.startsWith("image/") || !res.body) return null;
+      const reader = res.body.getReader(); const chunks: Uint8Array[] = []; let size = 0;
+      while (true) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); size += value.length; if (size > maxBytes) { reader.cancel().catch(() => {}); return null; } }
+      return { type, bytes: Buffer.concat(chunks) };
+    } catch { return null; }
+  }
+  return null;
+}
+
 const decode = (s: string) => s.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
   .replace(/&#39;|&rsquo;|&lsquo;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&[a-z]+;/g, " ");
 const strip = (s: string) => decode(s.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
@@ -105,6 +126,92 @@ function bodyText(html: string) {
 }
 
 const KEY_PAGE = /\/(about|about-us|services?|products?|shop|store|collections|pricing|plans|menu|locations?|contact|book|appointments?|what-we-do|solutions|treatments|practice-areas)(\/|$)/i;
+
+
+// ---- Brand: logo, colours and photos for the sample ads ----
+
+const abs = (src: string, base: URL) => { try { const u = new URL(decode(src.trim()), base); return /^https?:$/.test(u.protocol) ? u.toString() : null; } catch { return null; } };
+const attr = (tag: string, name: string) => (tag.match(new RegExp(`\\s${name}=["']([^"']+)["']`, "i")) || [])[1] || "";
+
+function hexToRgb(h: string): [number, number, number] | null {
+  let x = h.replace("#", "").toLowerCase();
+  if (x.length === 3 || x.length === 4) x = x.slice(0, 3).split("").map((c) => c + c).join("");
+  if (x.length === 8) x = x.slice(0, 6);
+  if (!/^[0-9a-f]{6}$/.test(x)) return null;
+  return [parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4, 6), 16)];
+}
+const toHex = ([r, g, b]: [number, number, number]) => "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
+/** Colourful enough to be a brand colour (not white, black or grey). */
+function vivid([r, g, b]: [number, number, number]) {
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2 / 255;
+  const sat = max === min ? 0 : (max - min) / 255 / (1 - Math.abs(2 * l - 1));
+  return sat > 0.28 && l > 0.12 && l < 0.82;
+}
+const near = (a: [number, number, number], b: [number, number, number]) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 60;
+
+/** Platform default colours that say nothing about the brand (WordPress blocks, Bootstrap, Shopify admin, link blue). */
+const STOCK = ["#0073aa", "#007bff", "#0d6efd", "#2271b1", "#0000ee", "#1e73be", "#3858e9", "#cf2e2e", "#ff6900", "#fcb900", "#7bdcb5", "#00d084", "#8ed1fc", "#0693e3", "#abb8c3", "#f78da7", "#9b51e0", "#008060", "#dc3545", "#28a745", "#ffc107", "#17a2b8"]
+  .map((h) => hexToRgb(h)!);
+
+async function brandOf(home: { url: URL; html: string }): Promise<Brand> {
+  const html = home.html, base = home.url;
+  const head = html.slice(0, Math.max(30000, Math.floor(html.length * 0.3)));
+
+  // Logo: what the site says its logo is (structured data), then an image marked as the logo near the top of the page.
+  let logo: string | null = null;
+  for (const m of html.matchAll(/"logo"\s*:\s*(?:"([^"]+)"|\{[^}]*?"url"\s*:\s*"([^"]+)")/g)) { logo = abs((m[1] || m[2]).replace(/\\\//g, "/"), base); if (logo) break; }
+  if (!logo) {
+    for (const m of head.matchAll(/<img\b[^>]*>/gi)) {
+      const tag = m[0];
+      if (!/logo/i.test(tag)) continue;
+      const src = attr(tag, "src") || attr(tag, "data-src") || (attr(tag, "srcset").split(",")[0] || "").trim().split(/\s+/)[0];
+      if (src && !src.startsWith("data:")) { logo = abs(src, base); if (logo) break; }
+    }
+  }
+  const iconTag = (html.match(/<link[^>]+rel=["'][^"']*apple-touch-icon[^"']*["'][^>]*>/i) || [])[0];
+  const icon = iconTag ? abs(attr(iconTag, "href"), base) : null;
+
+  // Photos: the share image first, then large pictures on the page (not logos, icons or tracking pixels).
+  const images: string[] = [];
+  const add = (u: string | null) => { if (u && !images.includes(u) && u !== logo && !/\.(svg|gif)(\?|$)|logo|icon|sprite|pixel|badge|avatar|favicon|placeholder|blank\./i.test(u)) images.push(u); };
+  add(abs(meta(html, "og:image") || meta(html, "og:image:url") || "", base));
+  add(abs(meta(html, "twitter:image") || "", base));
+  for (const m of html.matchAll(/<img\b[^>]*>/gi)) {
+    if (images.length >= 8) break;
+    const tag = m[0];
+    const w = Number(attr(tag, "width")) || 0;
+    const set = attr(tag, "srcset") || attr(tag, "data-srcset");
+    const best = set ? set.split(",").map((x) => x.trim().split(/\s+/)).map(([u, d]) => ({ u, w: parseInt(d) || 0 })).sort((a, b) => b.w - a.w)[0] : null;
+    const src = best && best.w >= 600 ? best.u : attr(tag, "src") || attr(tag, "data-src");
+    if (!src || src.startsWith("data:")) continue;
+    if ((w && w < 400) && !(best && best.w >= 600)) continue;
+    add(abs(src, base));
+  }
+  for (const m of html.matchAll(/background(?:-image)?\s*:\s*url\(\s*["']?([^"')]+)["']?\s*\)/gi)) { if (images.length >= 8) break; add(abs(m[1], base)); }
+
+  // Colours: the site's theme colour and named brand variables count most, then the colours its styles use most.
+  let css = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join("\n") + "\n" + [...html.matchAll(/style=["']([^"']+)["']/gi)].map((m) => m[1]).join(";");
+  const sheet = [...html.matchAll(/<link[^>]+rel=["']stylesheet["'][^>]*>/gi)].map((m) => abs(attr(m[0], "href"), base)).filter((u): u is string => !!u && !/fonts\.googleapis|font-awesome|fontawesome|bootstrap(\.min)?\.css|jquery/i.test(u));
+  const extra = await Promise.all(sheet.slice(0, 2).map((u) => { const n = normaliseUrl(u); return n ? get(n, "css", 500_000) : null; }));
+  css += "\n" + extra.filter(Boolean).map((x) => x!.html).join("\n");
+
+  const score = new Map<string, number>();
+  const bump = (hex: string, n: number) => { const rgb = hexToRgb(hex); if (!rgb || !vivid(rgb) || STOCK.some((x) => near(x, rgb))) return; const k = toHex(rgb); score.set(k, (score.get(k) || 0) + n); };
+  const theme = meta(html, "theme-color") || meta(html, "msapplication-TileColor");
+  if (theme.startsWith("#")) bump(theme, 40);
+  for (const m of css.matchAll(/--[\w-]*(?:primary|brand|accent|main|theme|secondary|highlight|button)[\w-]*\s*:\s*(#[0-9a-fA-F]{3,8})\b/g)) bump(m[1], 12);
+  for (const m of css.matchAll(/(?:background(?:-color)?|color|border-color|fill)\s*:\s*(#[0-9a-fA-F]{3,8})\b/g)) bump(m[1], 1);
+  for (const m of css.matchAll(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g)) bump(toHex([+m[1], +m[2], +m[3]].map((v) => Math.min(255, v)) as [number, number, number]), 1);
+  const ranked = [...score.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
+  const colors: string[] = [];
+  for (const c of ranked) { if (colors.length >= 3) break; if (!colors.some((x) => near(hexToRgb(x)!, hexToRgb(c)!))) colors.push(c); }
+
+  // A serif heading font means a more traditional brand (law firms, restaurants); the ads follow suit.
+  const fam = (css.match(/h1[^{]*\{[^}]*font-family\s*:\s*([^;}]+)/i) || css.match(/font-family\s*:\s*([^;}]+)/i) || [])[1] || "";
+  const serif = /serif/i.test(fam) && !/sans-serif/i.test(fam.split(",")[0] + fam) || /playfair|garamond|georgia|times|merriweather|lora|baskerville|cormorant|libre caslon|dm serif/i.test(fam);
+
+  return { logo, icon, colors, images: images.slice(0, 6), serif };
+}
 
 export async function scanSite(input: string): Promise<Signals | null> {
   const start = normaliseUrl(input);
@@ -129,7 +236,7 @@ export async function scanSite(input: string): Promise<Signals | null> {
     picks.push(u);
     if (picks.length >= 4) break;
   }
-  const extra = (await Promise.all(picks.map(get))).filter((p): p is { url: URL; html: string } => !!p);
+  const extra = (await Promise.all(picks.map((u) => get(u)))).filter((p): p is { url: URL; html: string } => !!p);
   const all = [home, ...extra];
   const raw = all.map((p) => p.html).join("\n");
 
@@ -179,5 +286,6 @@ export async function scanSite(input: string): Promise<Signals | null> {
       walk(JSON.parse(m[1]));
     } catch {}
   }
+  s.brand = await brandOf(home).catch(() => ({ logo: null, icon: null, colors: [], images: [], serif: false }));
   return s;
 }
