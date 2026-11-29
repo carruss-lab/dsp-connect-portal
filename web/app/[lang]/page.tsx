@@ -7,6 +7,7 @@ import { COMPARISONS } from "@/lib/compare";
 import { EXCHANGES, MIN_BUDGET, SETUP_DAYS, SHARE_PCT } from "@/lib/site";
 import VideoEmbed from "@/components/VideoEmbed";
 import PlannerVideo from "@/components/PlannerVideo";
+import SampleAdsPromo from "@/components/SampleAdsPromo";
 import { ADS_SERVICE, JsonLd, pageGraph, pageMeta } from "@/lib/seo";
 import { VIDEOS, forLang, videoNode } from "@/lib/videos";
 import { INDUSTRY_PAGES } from "@/lib/industries";
@@ -124,10 +125,12 @@ export default async function Home() {
           </div>
         </section>
 
-        <PlannerVideo v={VIDEOS.plannerOwners} id="planner" eyebrow={t("Free ad planner", "Planificador de anuncios gratis")} title={t("Get a free ad plan from your website.", "Obtenga un plan de anuncios gratis a partir de su sitio web.")} cta={t("Get your free ad plan", "Obtenga su plan gratis")}
+        <PlannerVideo v={VIDEOS.plannerOwners} id="planner" eyebrow={t("Free ad planner", "Planificador de anuncios gratis")} title={t("Get a free ad plan and sample ads from your website.", "Obtenga un plan de anuncios y anuncios de muestra gratis a partir de su sitio web.")} cta={t("Get your free ad plan", "Obtenga su plan gratis")}
           points={lang === "es"
-            ? [`Escriba su sitio web y el presupuesto que tiene en mente, desde $${MIN_BUDGET}.`, "Reciba un plan para TV por streaming, video en línea, display, native y retargeting, repartido en dólares.", "Ábralo en su cuenta de demostración y arme la campaña.", "Gratis, en unos 30 segundos, y guardado en su correo."]
-            : ["Enter your website and the budget you have in mind, from $750.", "Get a plan for streaming TV, online video, display, native and retargeting, split in dollars.", "Open it in your demo account and build the campaign.", "Free, in about 30 seconds, and saved to your email."]} />
+            ? [`Escriba su sitio web y el presupuesto que tiene en mente, desde $${MIN_BUDGET}.`, "Reciba un plan para TV por streaming, video en línea, display, native y retargeting, repartido en dólares.", "Vea anuncios de banner y comerciales de muestra diseñados con su propia marca.", "Gratis: el plan en unos 30 segundos, sus anuncios unos minutos después, guardado en su correo."]
+            : ["Enter your website and the budget you have in mind, from $750.", "Get a plan for streaming TV, online video, display, native and retargeting, split in dollars.", "See sample banner ads and commercials designed in your own brand.", "Free: the plan in about 30 seconds, your ads a few minutes later, saved to your email."]} />
+
+        <SampleAdsPromo audience="owners" />
 
         <section id="who" className="section band" style={{ scrollMarginTop: 70 }}>
           <div className="wrap stack g32">
@@ -141,6 +144,7 @@ export default async function Home() {
                 <ul className="list">
                   <li>{t("Account and tracking set up for you", "Cuenta y seguimiento configurados para usted")}</li>
                   <li>{t("Video, banner and native ads, run by you", "Anuncios de video, banner y native, manejados por usted")}</li>
+                  <li>{t("Sample ads in your own brand, free with your ad plan", "Anuncios de muestra con su propia marca, gratis con su plan de anuncios")}</li>
                   <li>{t(`Live within ${SETUP_DAYS} days of paying`, `Activo en ${SETUP_DAYS} días después de pagar`)}</li>
                 </ul>
                 <Link className="btn btn-blue" href="/open-account" style={{ alignSelf: "flex-start" }}>{t("Open your account", "Abra su cuenta")}</Link>

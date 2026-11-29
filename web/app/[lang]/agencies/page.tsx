@@ -5,6 +5,7 @@ import LeadForm from "@/components/LeadForm";
 import { PARTNERSTACK_AGENCY_URL, SETUP_DAYS, SHARE_PCT, PARTNER_PCT } from "@/lib/site";
 import VideoEmbed from "@/components/VideoEmbed";
 import PlannerVideo from "@/components/PlannerVideo";
+import SampleAdsPromo from "@/components/SampleAdsPromo";
 import { VIDEOS, forLang, videoNode } from "@/lib/videos";
 import { AGENCY_PROGRAM, JsonLd, SITE_URL, pageGraph, pageMeta } from "@/lib/seo";
 import { getLang } from "@/lib/lang";
@@ -70,8 +71,8 @@ export default async function Agencies() {
         </section>
         <PlannerVideo v={VIDEOS.plannerAgencies} id="planner" eyebrow={t("Free ad planner", "Planificador de anuncios gratis")} title={t("Walk into every pitch with a plan.", "Llegue a cada presentación con un plan.")} cta={t("Try it on your next prospect", "Pruébelo con su próximo prospecto")}
           points={lang === "es"
-            ? ["Convierta el sitio web de cualquier prospecto en un plan de TV por streaming y programática en unos 30 segundos.", "Una mezcla de canales con razones ligadas a su sitio, y el reparto del presupuesto en dólares.", "Ábralo en la demo y arme la campaña en vivo durante la reunión.", "Pruebe los sitios de sus clientes actuales para ver dónde encajan después la TV por streaming y native."]
-            : ["Turn any prospect's website into a streaming TV and programmatic plan in about 30 seconds.", "A channel mix with reasons tied to their site, and the budget split in dollars.", "Open it in the demo and build the campaign live in the meeting.", "Run existing clients' sites to see where streaming TV and native fit next."]} />
+            ? ["Convierta el sitio web de cualquier prospecto en un plan de TV por streaming y programática en unos 30 segundos.", "Una mezcla de canales con razones ligadas a su sitio, y el reparto del presupuesto en dólares.", "Anuncios de banner y comerciales de muestra con la marca del prospecto, hechos a partir de su sitio.", "Ábralo en la demo y arme la campaña en vivo durante la reunión.", "Pruebe los sitios de sus clientes actuales para ver dónde encajan después la TV por streaming y native."]
+            : ["Turn any prospect's website into a streaming TV and programmatic plan in about 30 seconds.", "A channel mix with reasons tied to their site, and the budget split in dollars.", "Sample banner ads and commercials in the prospect's own brand, made from their site.", "Open it in the demo and build the campaign live in the meeting.", "Run existing clients' sites to see where streaming TV and native fit next."]} />
         <section className="section band">
           <div className="wrap grid cols-4">
             {POINTS.map(([h, d]) => (
@@ -79,6 +80,8 @@ export default async function Agencies() {
             ))}
           </div>
         </section>
+        <SampleAdsPromo audience="agencies" id="sample-ads" />
+
         <PlannerVideo v={VIDEOS.teamAgencies} id="team" eyebrow={t("Your sales team", "Su equipo de ventas")} title={t("Add your reps in PartnerStack.", "Agregue a sus representantes en PartnerStack.")} cta={t("Sign in to PartnerStack", "Entrar a PartnerStack")} href="https://dash.partnerstack.com"
           points={lang === "es"
             ? ["Haga clic en sus iniciales y luego en Members & Invites.", "Invite por correo y elija Member para cada vendedor.", "Cada representante recibe su propio enlace de referido y solo ve sus propios clientes y comisiones.", "Cada cliente se le acredita a su agencia, y solo el dueño y Finance pueden retirar."]

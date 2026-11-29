@@ -197,3 +197,17 @@ li[data-on] .pl-dot{border-color:var(--blue);border-top-color:transparent;animat
 .sa-assets{display:flex;flex-wrap:wrap;gap:18px;padding:16px;align-items:flex-start}
 .sa-asset{margin:0;display:flex;flex-direction:column;gap:6px}
 .pv-subh{margin:0 0 10px;font-size:16px;font-weight:700}
+
+/* Sample ads section (components/SampleAdsPromo.tsx): a drawn picture of the sizes and a commercial frame. */
+.sap-pic{display:grid;gap:14px}
+.sap-video{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#1A2436 0%,#0B1220 55%,#0A4FD6 140%)}
+.sap-wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 clamp(28px,7vw,64px)/1 var(--font-mono),monospace;letter-spacing:.2em;color:rgba(255,255,255,.08);transform:rotate(-14deg)}
+.sap-play{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(255,255,255,.95)}
+.sap-play::after{content:"";position:absolute;left:26px;top:20px;border-style:solid;border-width:12px 0 12px 19px;border-color:transparent transparent transparent var(--ink)}
+.sap-len{position:absolute;left:16px;top:14px;display:flex;gap:6px}
+.sap-len b{font:600 12px var(--font-mono),monospace;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:4px;padding:3px 8px}
+.sap-bar{position:absolute;left:16px;right:16px;bottom:14px;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}
+.sap-bar i{display:block;width:38%;height:100%;border-radius:2px;background:#fff}
+.sap-sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:start}
+.sap-size{border:1px dashed var(--soft);border-radius:6px;background:var(--ground);display:flex;align-items:center;justify-content:center;min-height:28px;max-height:150px;width:100%}
+.sap-size span{font:500 11px var(--font-mono),monospace;color:var(--muted);white-space:nowrap}

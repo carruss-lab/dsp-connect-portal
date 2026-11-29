@@ -3,6 +3,7 @@ import { Footer, Header } from "@/components/Chrome";
 import ApplyForm from "@/components/partner/ApplyForm";
 import VideoEmbed from "@/components/VideoEmbed";
 import PlannerVideo from "@/components/PlannerVideo";
+import SampleAdsPromo from "@/components/SampleAdsPromo";
 import { VIDEOS, forLang, videoNode } from "@/lib/videos";
 import { partnerFaq } from "@/lib/faq";
 import { getLang } from "@/lib/lang";
@@ -82,10 +83,12 @@ export default async function Partners() {
             <VideoEmbed id={pv.id} title={pv.title} poster={pv.poster} />
           </div>
         </section>
-        <PlannerVideo v={VIDEOS.plannerPartners} id="planner" eyebrow={t("Your sales tool", "Su herramienta de ventas")} title={t("Hand any business owner an ad plan in 30 seconds.", "Entréguele a cualquier dueño de negocio un plan de anuncios en 30 segundos.")} cta={t("See the free ad planner", "Ver el planificador de anuncios gratis")}
+        <PlannerVideo v={VIDEOS.plannerPartners} id="planner" eyebrow={t("Your sales tool", "Su herramienta de ventas")} title={t("Hand any business owner an ad plan, and their own sample ads.", "Entréguele a cualquier dueño de negocio un plan de anuncios y sus propios anuncios de muestra.")} cta={t("See the free ad planner", "Ver el planificador de anuncios gratis")}
           points={es
-            ? ["Escriba el sitio web del dueño y reciba un plan de TV por streaming y programática para su negocio.", "Explíqueselo en la cuenta de demostración y armen la campaña juntos.", "Su enlace del planificador le acredita cada plan y cada registro, aunque el dueño termine después por su cuenta.", "No necesita experiencia en publicidad, y sin promesas: el plan nunca predice resultados."]
-            : ["Type in the owner's website and get a streaming TV and programmatic plan for their business.", "Walk them through it in the demo account and build the campaign together.", "Your planner link credits every plan and sign-up to you, even if they finish later on their own.", "No advertising experience needed, and no promises: the plan never predicts results."]} />
+            ? ["Escriba el sitio web del dueño y reciba un plan de TV por streaming y programática para su negocio.", "Minutos después, el plan trae anuncios de banner y comerciales de muestra con la marca del dueño.", "Explíqueselo en la cuenta de demostración y armen la campaña juntos.", "Su enlace del planificador le acredita cada plan y cada registro, aunque el dueño termine después por su cuenta.", "No necesita experiencia en publicidad, y sin promesas: el plan nunca predice resultados."]
+            : ["Type in the owner's website and get a streaming TV and programmatic plan for their business.", "Minutes later, the plan comes with sample banner ads and commercials in the owner's own brand.", "Walk them through it in the demo account and build the campaign together.", "Your planner link credits every plan and sign-up to you, even if they finish later on their own.", "No advertising experience needed, and no promises: the plan never predicts results."]} />
+
+        <SampleAdsPromo audience="partners" id="sample-ads" />
 
         <section className="section band"><div className="wrap stack g32">
           <h2 className="h2">{t("Why sales partners choose DSP Connect.", "Por qué los socios de ventas eligen DSP Connect.")}</h2>
