@@ -4,7 +4,7 @@ import { useLang } from "@/lib/useLang";
 
 // The site-wide section about the sample ads every ad plan now comes with: banners in six sizes and a 15-second
 // commercial (the 30-second one is made after funding), designed in the business's own brand. One version per audience (owners, Sales Partners,
-// agencies). The picture is drawn in CSS (sizes and a video frame), not a real business's ads.
+// agencies). The picture is real studio output for a fictional dental practice.
 
 type Audience = "owners" | "partners" | "agencies";
 
@@ -95,32 +95,41 @@ const COPY = {
   },
 } as const;
 
-// The six sizes drawn to true scale against one another (1500 px = full width), tall ones first, then the wide ones.
-const SIZE_ROWS: [number, number][][] = [[[300, 600], [160, 600], [300, 250]], [[970, 250], [320, 50]], [[728, 90]]];
+// Real output of the ad studio, for Saguaro Smile Studio (the fictional dental practice used in our videos):
+// the 15-second commercial and the six banner sizes, shown at true scale against one another (1100 px = full width).
+const SIZE_ROWS: [number, number][][] = [[[300, 600], [160, 600], [300, 250], [320, 50]], [[970, 250]], [[728, 90]]];
+
+// The 15-second commercials themselves (silent previews, as owners see them before funding).
+const BLOB = "https://dd1i7xitwfeh3eiq.public.blob.vercel-storage.com/sample-ads";
+const SPOT = {
+  en: `${BLOB}/f14a225f-f2af-4894-b98f-e459f3f4885c/spot-15-mx14rzsj-u97cDzf7I9IyLWbc51xQjVSWzVWPO4.mp4`,
+  es: `${BLOB}/4aaf593f-3d01-47cf-a594-e9dab5571b3c/spot-15-mx14lsh3-j1KXrCBNEv0f0JtNZAForxOeRgvWgo.mp4`,
+} as const;
 
 function Picture({ es }: { es: boolean }) {
-  const mark = es ? "MUESTRA" : "SAMPLE";
+  const L = es ? "es" : "en";
+  const src = (name: string) => `/samples/saguaro-smile/${L}-${name}.webp`;
   return (
-    <div className="sap-pic" aria-hidden="true">
+    <figure className="sap-pic">
       <div className="sap-video">
-        <span className="sap-wm">{mark}</span>
-        <span className="sap-play" />
-        <span className="sap-len"><b>15s</b></span>
-        <span className="sap-bar"><i /></span>
+        <video src={SPOT[L]} poster={src("spot")} controls muted playsInline preload="none" width={960} height={540}
+          aria-label={es ? "Comercial de muestra de 15 segundos" : "15-second sample commercial"} />
+        <span className="sap-len" aria-hidden="true"><b>{es ? "Comercial · 15 s" : "Commercial · 15s"}</b></span>
       </div>
       <div className="sap-sizes">
         {SIZE_ROWS.map((row, r) => (
           <div key={r} className="sap-row">
             {row.map(([w, h]) => (
-              <figure key={`${w}x${h}`} style={{ width: `${(w / 1500) * 100}%` }}>
-                <div className="sap-size" style={{ aspectRatio: `${w} / ${h}` }} />
-                <figcaption>{w}×{h}</figcaption>
-              </figure>
+              <div key={`${w}x${h}`} className="sap-ad" style={{ width: `${(w / 1100) * 100}%` }}>
+                <img src={src(`${w}x${h}`)} alt={es ? `Banner de muestra de ${w} por ${h}` : `Sample banner, ${w} by ${h}`} width={w} height={h} loading="lazy" />
+                <span>{w}×{h}</span>
+              </div>
             ))}
           </div>
         ))}
       </div>
-    </div>
+      <figcaption className="small">{es ? "Muestras reales de nuestro estudio para un consultorio dental ficticio." : "Real samples from our ad studio, for a fictional dental practice."}</figcaption>
+    </figure>
   );
 }
 

@@ -199,20 +199,19 @@ li[data-on] .pl-dot{border-color:var(--blue);border-top-color:transparent;animat
 .sa-asset{margin:0;display:flex;flex-direction:column;gap:6px}
 .pv-subh{margin:0 0 10px;font-size:16px;font-weight:700}
 
-/* Sample ads section (components/SampleAdsPromo.tsx): a drawn picture of the sizes and a commercial frame. */
-.sap-pic{display:grid;gap:14px}
-.sap-video{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#1A2436 0%,#0B1220 55%,#0A4FD6 140%)}
-.sap-wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 clamp(28px,7vw,64px)/1 var(--font-mono),monospace;letter-spacing:.2em;color:rgba(255,255,255,.08);transform:rotate(-14deg)}
-.sap-play{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(255,255,255,.95)}
+/* Sample ads section (components/SampleAdsPromo.tsx): real studio output for a fictional practice. */
+.sap-pic{display:grid;gap:14px;margin:0}
+.sap-video{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#0B1220;box-shadow:0 8px 24px rgba(11,18,32,.16)}
+.sap-video video{width:100%;height:100%;object-fit:cover;display:block;background:#0B1220}
+.sap-play{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .sap-play::after{content:"";position:absolute;left:26px;top:20px;border-style:solid;border-width:12px 0 12px 19px;border-color:transparent transparent transparent var(--ink)}
-.sap-len{position:absolute;left:16px;top:14px;display:flex;gap:6px}
-.sap-len b{font:600 12px var(--font-mono),monospace;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:4px;padding:3px 8px}
-.sap-bar{position:absolute;left:16px;right:16px;bottom:14px;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}
-.sap-bar i{display:block;width:38%;height:100%;border-radius:2px;background:#fff}
+.sap-len{position:absolute;left:14px;top:12px;pointer-events:none}
+.sap-len b{font:600 12px var(--font-mono),monospace;color:#fff;background:rgba(11,18,32,.72);border-radius:4px;padding:4px 8px}
 .sap-sizes{display:grid;gap:12px}
 .sap-row{display:flex;gap:2.5%;align-items:flex-end}
-.sap-row figure{margin:0;min-width:0}
-.sap-size{border:1px dashed var(--soft);border-radius:4px;background:var(--ground);width:100%}
-.sap-row figcaption{font:500 11px var(--font-mono),monospace;color:var(--muted);margin-top:4px;white-space:nowrap}
+.sap-ad{min-width:0;display:flex;flex-direction:column;gap:4px}
+.sap-ad img{width:100%;height:auto;display:block;box-shadow:0 1px 3px rgba(11,18,32,.18)}
+.sap-ad span{font:500 11px var(--font-mono),monospace;color:var(--muted);white-space:nowrap}
+.sap-pic figcaption{color:var(--muted)}
 
 .sa-later{margin:0;padding:14px 16px;border:1px dashed var(--soft);border-radius:8px;background:var(--ground);color:var(--body)}

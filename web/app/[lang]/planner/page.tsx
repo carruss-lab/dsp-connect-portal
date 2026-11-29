@@ -3,6 +3,7 @@ import Link from "@/components/Link";
 import { Footer, Header } from "@/components/Chrome";
 import PlannerApp from "@/components/PlannerApp";
 import PlannerVideo from "@/components/PlannerVideo";
+import SampleAdsPromo from "@/components/SampleAdsPromo";
 import { VIDEOS, videoNode } from "@/lib/videos";
 import { ID, JsonLd, SITE_URL, pageGraph, pageMeta } from "@/lib/seo";
 import { MIN_BUDGET, SETUP_DAYS } from "@/lib/site";
@@ -115,6 +116,8 @@ export default async function Planner() {
           points={lang === "es"
             ? ["Escriba su sitio web, su zona y el presupuesto que tiene en mente.", "Reciba la mezcla de canales y el reparto del presupuesto, en dólares, con la razón de cada uno.", "Vea anuncios de muestra diseñados con su marca: banners y comerciales.", "Ábralo en su cuenta de demostración y arme la campaña.", "Abra su cuenta con el plan adjunto cuando esté listo."]
             : ["Enter your website, area and the budget you have in mind.", "Get the channel mix and budget split, in dollars, with the reason for each.", "See sample ads designed in your brand: banners and commercials.", "Open it in your demo account and build the campaign.", "Open your account with the plan attached when you are ready."]} />
+
+        <SampleAdsPromo audience="owners" href="#top" />
 
         <section className="section band" aria-labelledby="covers-h">
           <div className="wrap stack g24">
