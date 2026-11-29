@@ -5,6 +5,7 @@ import { CHECKED, COMPARISONS, compareFaq } from "./compare";
 import { FACTS } from "./facts";
 import { HOME_FAQ, PARTNER_FAQ } from "./faq";
 import { INDUSTRY_PAGES } from "./industries";
+import { INDUSTRY_SAMPLES } from "./industrySamples";
 import { PROFILES, SITE_URL, SLOGAN } from "./seo";
 import { EXCHANGES, HELP_URL, LEGAL_ENTITY, MIN_BUDGET, SETUP_DAYS, SHARE_PCT, PARTNER_PCT, SITE_UPDATED, SUPPORT_EMAIL } from "./site";
 import LIBRARY from "./video-library.json";
@@ -71,7 +72,7 @@ export function llmsTxt() {
 export function llmsFullTxt() {
   const industries = INDUSTRY_PAGES.map((i) => `### ${i.name} (${SITE_URL}/industries/${i.slug})
 ${i.headline} ${i.intro}
-
+${INDUSTRY_SAMPLES[i.slug] ? `\nThe page shows real sample banner ads from our ad studio, in all 6 standard sizes, for ${INDUSTRY_SAMPLES[i.slug].en[0]} (${INDUSTRY_SAMPLES[i.slug].en[1]}), a fictional client.\n` : ""}
 What tracking counts: ${i.counts.join("; ")}.
 
 Campaigns:

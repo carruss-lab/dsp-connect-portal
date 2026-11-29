@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { IndustryNote } from "@/components/Personal";
 import IndustrySamples from "@/components/IndustrySamples";
+import { sampleImages } from "@/lib/industrySamples";
 import { notFound } from "next/navigation";
 import { Footer, Header, TalkBand } from "@/components/Chrome";
 import { INDUSTRY_PAGES, industryBySlug } from "@/lib/industries";
@@ -42,6 +43,7 @@ export default async function IndustryPage({ params }: PageProps<"/[lang]/indust
           "@type": "Service", "@id": `${url}#service`, name,
           serviceType: t("Programmatic advertising", "Publicidad programática"), category: i.label, description: i.intro, url,
           provider: { "@id": ID.org }, isRelatedTo: { "@id": ID.ads }, areaServed: AREA_SERVED,
+          image: sampleImages(i.slug, lang === "es" ? "es" : "en"),
           audience: { "@type": "BusinessAudience", name: t(`${i.name} businesses`, `Negocios de ${i.label.toLowerCase()}`) },
         },
       })} />

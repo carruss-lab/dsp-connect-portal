@@ -11,5 +11,5 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|admin|og|_next|_vercel|robots\\.txt|sitemap\\.xml|llms|favicon|icon|apple-icon|video/|brand/|.*\\.[a-zA-Z0-9]{2,5}$).*)"],
+  matcher: ["/((?!api|admin|og|_next|_vercel|robots\\.txt|sitemap\\.xml|llms|favicon|icon|apple-icon|video/|brand/|.*\\.(?:png|jpe?g|gif|webp|avif|svg|ico|txt|xml|json|js|mjs|css|map|mp4|webm|mp3|wav|woff2?|ttf|otf|pdf|zip|webmanifest)$).*)"],
 };
