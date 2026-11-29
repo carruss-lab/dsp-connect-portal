@@ -108,7 +108,7 @@ Rules:
 - Each overlay is one HTML fragment: a single root <div class="ov"> exactly 1280x720 (position:relative; overflow:hidden; background:transparent), with one <style> scoped under .ov. Use px units.
 - Use the brand's colours (exact hex) and the fonts given (they are loaded for you), with a generic fallback.
 - The on-screen text for each shot is given; use it exactly. Keep it readable over any footage: a brand-colour panel, a band, a soft gradient scrim at one edge, or strong text shadow. Keep text inside the title-safe area (64px from every edge). Vary placement and treatment across shots so it feels designed, but keep one consistent visual system.
-- The end card has a solid or richly designed brand background (no footage), the logo ({{LOGO}}, if provided) large and centred or composed, the call to action and the website address.
+- The end card has a solid or richly designed brand background (no footage), the logo ({{LOGO}}, if provided) large and centred or composed, the call to action and the website address (only if the brief gives one; otherwise the business name).
 - Images: only {{LOGO}} as src. No other URLs. No JavaScript.`;
 
 async function designOverlays(spot: Spot, brief: string, fonts: [string, string], hasLogo: boolean) {
@@ -182,7 +182,7 @@ export async function makeCommercial(c: CommercialInput): Promise<Buffer> {
     const ov = await designOverlays(c.spot, c.brief, c.fonts, !!c.logo).catch((e) => { console.error("overlay design failed", e); return null; });
     const assets: Record<string, string> = c.logo ? { LOGO: c.logo } : {};
     const fallbackScene = (t: string) => `<div class="ov"><style>.ov{width:1280px;height:720px;position:relative}.ov .t{position:absolute;left:64px;bottom:72px;max-width:900px;padding:18px 26px;background:${c.colors[0] || "#1F3A5F"};color:#fff;font:800 52px/1.05 '${c.fonts[0]}',sans-serif}</style><div class="t">${t.replace(/</g, "&lt;")}</div></div>`;
-    const fallbackEnd = `<div class="ov"><style>.ov{width:1280px;height:720px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:${c.colors[0] || "#1F3A5F"};color:#fff;font-family:'${c.fonts[1]}',sans-serif}.ov img{max-width:520px;max-height:200px}.ov .w{font:700 40px '${c.fonts[0]}',sans-serif}</style>${c.logo ? '<img src="{{LOGO}}">' : `<div class="w">${c.business.replace(/</g, "&lt;")}</div>`}<div class="w">${c.host}</div></div>`;
+    const fallbackEnd = `<div class="ov"><style>.ov{width:1280px;height:720px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:${c.colors[0] || "#1F3A5F"};color:#fff;font-family:'${c.fonts[1]}',sans-serif}.ov img{max-width:520px;max-height:200px}.ov .w{font:700 40px '${c.fonts[0]}',sans-serif}</style>${c.logo ? '<img src="{{LOGO}}">' : `<div class="w">${c.business.replace(/</g, "&lt;")}</div>`}${c.host ? `<div class="w">${c.host}</div>` : ""}</div>`;
     const htmls: string[] = c.spot.scenes.map((s, i) => ov?.scenes[i]?.html || fallbackScene(s.onscreen));
     let endHtml = ov?.endcard || fallbackEnd;
     const draw = () => renderBanners([...htmls.map((html) => ({ w: W, h: H, html, fonts: c.fonts, assets, transparent: true })), { w: W, h: H, html: endHtml, fonts: c.fonts, assets }]);

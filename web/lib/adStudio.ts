@@ -1,5 +1,5 @@
 import { studioAssets } from "./bannerAssets";
-import { writeCreative, type Creative } from "./creative";
+import { adHost, writeCreative, type Creative } from "./creative";
 import { artDirect, designConcept, reviewConcept, SIZE_KEYS, type BrandBrief, type DesignedConcept } from "./designer";
 import type { Plan } from "./plan";
 import { renderBanners } from "./render";
@@ -20,7 +20,7 @@ export async function runStudio(id: string) {
   const s = await secretRpc<Row | null>("strategy_get", { p_id: id });
   if (!s?.plan) return;
   const lang = s.lang === "es" ? "es" : "en";
-  const host = s.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
+  const host = adHost(s.website);
   const brand = { ...(s.signals?.brand || { logo: null, icon: null, colors: [], images: [], serif: false, fonts: [] }), name: s.business };
   try {
     let copy = s.creative?.copy;

@@ -85,7 +85,7 @@ function tidy(o: z.infer<typeof schema>, host: string): CreativeCopy {
   const sc = (a: SpotScene[], n: number) => a.slice(0, n).map((x) => ({ onscreen: fit(x.onscreen, 44), say: fit(x.say, 260), footage: fit(x.footage.replace(/[^a-z0-9 ]/gi, " "), 40) }))
     .filter((x) => ok(x.onscreen + x.say));
   const s15 = sc(o.spot15, 4), s30 = sc(o.spot30, 7);
-  for (const s of [s15, s30]) if (s.length && !s[s.length - 1].onscreen.toLowerCase().includes(host)) s[s.length - 1].onscreen = fit(`${s[s.length - 1].onscreen} · ${host}`, 60);
+  for (const s of [s15, s30]) if (host && s.length && !s[s.length - 1].onscreen.toLowerCase().includes(host)) s[s.length - 1].onscreen = fit(`${s[s.length - 1].onscreen} · ${host}`, 60);
   return { banners, short: fit(o.short, 30), spots: [{ seconds: 15, scenes: s15 }, { seconds: 30, scenes: s30 }], mood: o.mood };
 }
 
@@ -111,10 +111,22 @@ export function ruleCopy(p: Plan, host: string, lang: "en" | "es"): CreativeCopy
   };
 }
 
+
+// Stores on a platform's own subdomain (cartel-9.myshopify.com) shouldn't have that address shown in their ads:
+// it looks unprofessional and isn't what customers know them by. Those ads use the business name instead.
+const PLATFORM_HOST = /(^|\.)(myshopify\.com|wixsite\.com|squarespace\.com|godaddysites\.com|wordpress\.com|weebly\.com|square\.site|webflow\.io|carrd\.co|vercel\.app|netlify\.app|business\.site|blogspot\.com|github\.io|ueniweb\.com|mystrikingly\.com|jimdosite\.com|site123\.me)$/i;
+/** The address to show in ads: the business's own domain, or "" when it only has a platform subdomain. */
+export function adHost(website: string): string {
+  const h = website.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/[/?#].*$/, "").toLowerCase();
+  return PLATFORM_HOST.test(h) ? "" : h;
+}
+/** How a brief names the business and its address for the copywriter or designer. */
+export const hostNote = (business: string, host: string) => host ? `${business} (${host})` : `${business} (no web address of its own: refer to the business by name and never show a web address)`;
+
 export async function writeCreative(p: Plan, business: string, website: string, s: Signals | null, lang: "en" | "es"): Promise<{ copy: CreativeCopy; model: string }> {
-  const host = website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
+  const host = adHost(website);
   const brief = [
-    `Business: ${business} (${host})`, `Offer: ${p.learned.offer}`, `Customers: ${p.learned.customer}`, `Area: ${p.learned.area}`, `Action people take: ${p.learned.action}`,
+    `Business: ${hostNote(business, host)}`, `Offer: ${p.learned.offer}`, `Customers: ${p.learned.customer}`, `Area: ${p.learned.area}`, `Action people take: ${p.learned.action}`,
     `Goal: ${p.goal}`, `Ad messages the plan calls for: ${p.creative.map((c) => `${c.format}: ${c.message}`).join(" | ")}`,
     s?.reachable ? `Website title: ${s.title}\nWebsite description: ${s.description}\nHeadings: ${s.headings.slice(0, 15).join(" | ")}\nPrices seen: ${s.prices.join(", ") || "none"}\nWebsite text (excerpt):\n${s.text.slice(0, 3500)}` : "The website could not be read; write from the plan.",
   ].join("\n");
@@ -135,5 +147,5 @@ export async function writeCreative(p: Plan, business: string, website: string, 
       if (!label.startsWith("anthropic-direct/") && !/free tier|no_providers|not have access|not found|unsupported/i.test(msg)) break;
     }
   }
-  return { copy: ruleCopy(p, host, lang), model: "rules" };
+  return { copy: ruleCopy(p, host || business, lang), model: "rules" };
 }

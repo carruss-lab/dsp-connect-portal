@@ -1,6 +1,6 @@
 import { generateText, Output, type ModelMessage } from "ai";
 import { z } from "zod";
-import { BANNER_SIZES, type BannerCopy, type CreativeCopy } from "./creative";
+import { BANNER_SIZES, hostNote, type BannerCopy, type CreativeCopy } from "./creative";
 import { claude } from "./planner";
 
 // The ad studio: Claude as art director and designer. For one business it sets three distinct creative concepts,
@@ -76,7 +76,7 @@ const reviewSchema = z.object({
 
 function brandText(b: BrandBrief, assets: Asset[], copy: CreativeCopy) {
   return [
-    `Business: ${b.business} (${b.host}), ${b.industry}${b.area ? `, ${b.area}` : ""}.`,
+    `Business: ${hostNote(b.business, b.host)}, ${b.industry}${b.area ? `, ${b.area}` : ""}.`,
     `Offer: ${b.offer}. Customers: ${b.customer}.`,
     `Website title: ${b.siteTitle}. Description: ${b.siteDescription}.`,
     b.headings.length ? `Website headings: ${b.headings.slice(0, 10).join(" | ")}` : "",

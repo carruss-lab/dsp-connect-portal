@@ -2,7 +2,7 @@ import { put } from "@vercel/blob";
 import { after, NextResponse } from "next/server";
 import { studioAssets } from "@/lib/bannerAssets";
 import { makeCommercial } from "@/lib/commercial";
-import type { Creative, Video } from "@/lib/creative";
+import { adHost, hostNote, type Creative, type Video } from "@/lib/creative";
 import type { Plan } from "@/lib/plan";
 import { isUuid, secretRpc } from "@/lib/server";
 
@@ -45,9 +45,9 @@ export async function POST(req: Request) {
       const assets = await studioAssets({ logo: c.brand?.logo, icon: c.brand?.icon, images: c.brand?.images || [] });
       const logo = assets.find((a) => a.key === "LOGO")?.dataUrl || null;
       const photos = assets.filter((a) => a.key.startsWith("PHOTO")).map((a) => a.dataUrl);
-      const host = row.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
+      const host = adHost(row.website);
       const brief = [
-        `Business: ${row.business} (${host}). Offer: ${row.plan.learned.offer}. Area: ${row.plan.learned.area}.`,
+        `Business: ${hostNote(row.business, host)}. Offer: ${row.plan.learned.offer}. Area: ${row.plan.learned.area}.`,
         `Brand colours: ${colors.join(", ") || "derive from the logo"}.`,
         d ? `The campaign's look (match it): "${d.name}". ${d.idea} ${d.direction || ""}` : "",
         row.lang === "es" ? "The on-screen text is in Spanish (final, use as given)." : "",
