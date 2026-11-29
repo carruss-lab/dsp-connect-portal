@@ -6,6 +6,8 @@ import { bodyLang } from "@/lib/reqLang";
 import { isUuid, secretRpc } from "@/lib/server";
 import { siteOrigin } from "@/lib/site";
 
+export const maxDuration = 120;
+
 type Status = { email: string; business: string | null; name: string | null; live_at: string | null; intake_at: string | null; strategy_id: string | null; plan: Plan | null };
 
 // A paying client changes the ad plan they made, from their private setup page, any time before launch.

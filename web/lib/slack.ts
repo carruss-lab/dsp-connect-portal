@@ -249,6 +249,8 @@ const TEAM_ROUTE: Record<string, InternalKey> = { paid: "payments", intake: "set
 /** The team alert that also goes by email, posted in the matching team channel. */
 export async function teamAlert(kind: string, label: string, fields: Record<string, unknown>) {
   if (!slackOn()) return;
+  // First alert after Slack is connected: build the team channels, the playbook and the example channel once.
+  if (!(await linkOf(INTERNAL.daily.id))) { await setupWorkspace(); await demoChannel(); }
   const ch = await internal(TEAM_ROUTE[kind] || (/partner/i.test(kind) ? "partners" : "leads"));
   if (!ch) return;
   const who = String(fields.business || fields.Business || fields.email || "");
