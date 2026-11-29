@@ -106,6 +106,25 @@ const SPOT = {
   es: `${BLOB}/4aaf593f-3d01-47cf-a594-e9dab5571b3c/spot-15-mx14lsh3-j1KXrCBNEv0f0JtNZAForxOeRgvWgo.mp4`,
 } as const;
 
+/** One fictional business's watermarked banners in all six sizes, at true scale against one another. */
+export function BannerGrid({ dir, es }: { dir: string; es: boolean }) {
+  const L = es ? "es" : "en";
+  return (
+    <div className="sap-sizes">
+      {SIZE_ROWS.map((row, r) => (
+        <div key={r} className="sap-row">
+          {row.map(([w, h]) => (
+            <div key={`${w}x${h}`} className="sap-ad" style={{ width: `${(w / 1100) * 100}%` }}>
+              <img src={`/samples/${dir}/${L}-${w}x${h}.webp`} alt={es ? `Banner de muestra de ${w} por ${h}` : `Sample banner, ${w} by ${h}`} width={w} height={h} loading="lazy" />
+              <span>{w}×{h}</span>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Picture({ es }: { es: boolean }) {
   const L = es ? "es" : "en";
   const src = (name: string) => `/samples/saguaro-smile/${L}-${name}.webp`;
@@ -116,18 +135,7 @@ function Picture({ es }: { es: boolean }) {
           aria-label={es ? "Comercial de muestra de 15 segundos" : "15-second sample commercial"} />
         <span className="sap-len" aria-hidden="true"><b>{es ? "Comercial · 15 s" : "Commercial · 15s"}</b></span>
       </div>
-      <div className="sap-sizes">
-        {SIZE_ROWS.map((row, r) => (
-          <div key={r} className="sap-row">
-            {row.map(([w, h]) => (
-              <div key={`${w}x${h}`} className="sap-ad" style={{ width: `${(w / 1100) * 100}%` }}>
-                <img src={src(`${w}x${h}`)} alt={es ? `Banner de muestra de ${w} por ${h}` : `Sample banner, ${w} by ${h}`} width={w} height={h} loading="lazy" />
-                <span>{w}×{h}</span>
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
+      <BannerGrid dir="saguaro-smile" es={es} />
       <figcaption className="small">{es ? "Muestras reales de nuestro estudio para un consultorio dental ficticio." : "Real samples from our ad studio, for a fictional dental practice."}</figcaption>
     </figure>
   );

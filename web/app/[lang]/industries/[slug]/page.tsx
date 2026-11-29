@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { IndustryNote } from "@/components/Personal";
+import IndustrySamples from "@/components/IndustrySamples";
 import { notFound } from "next/navigation";
 import { Footer, Header, TalkBand } from "@/components/Chrome";
 import { INDUSTRY_PAGES, industryBySlug } from "@/lib/industries";
@@ -81,7 +82,9 @@ export default async function IndustryPage({ params }: PageProps<"/[lang]/indust
           </div>
         </section>
 
-        <section className="section band" style={{ padding: "64px 0" }}>
+        <IndustrySamples slug={i.slug} lang={lang} />
+
+        <section className="section" style={{ padding: "64px 0" }}>
           <div className="wrap narrow stack g16" style={{ maxWidth: 880 }}>
             <h2 className="h2" style={{ fontSize: 26 }}>{t("Common questions", "Preguntas frecuentes")}</h2>
             <div>{i.faq.map(([q, a]) => <div className="faq stack g8" key={q}><h3 className="h3" style={{ fontSize: 16 }}>{q}</h3><p className="p">{a}</p></div>)}</div>
