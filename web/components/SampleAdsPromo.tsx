@@ -95,8 +95,8 @@ const COPY = {
   },
 } as const;
 
-// The six sizes drawn to true scale against one another (970 px = full width), tall ones first, then the wide ones.
-const SIZE_ROWS: [number, number][][] = [[[160, 600], [300, 600], [300, 250]], [[728, 90], [320, 50]], [[970, 250]]];
+// The six sizes drawn to true scale against one another (1500 px = full width), tall ones first, then the wide ones.
+const SIZE_ROWS: [number, number][][] = [[[300, 600], [160, 600], [300, 250]], [[970, 250], [320, 50]], [[728, 90]]];
 
 function Picture({ es }: { es: boolean }) {
   const mark = es ? "MUESTRA" : "SAMPLE";
@@ -112,7 +112,7 @@ function Picture({ es }: { es: boolean }) {
         {SIZE_ROWS.map((row, r) => (
           <div key={r} className="sap-row">
             {row.map(([w, h]) => (
-              <figure key={`${w}x${h}`} style={{ width: `${(w / 1000) * 100}%` }}>
+              <figure key={`${w}x${h}`} style={{ width: `${(w / 1500) * 100}%` }}>
                 <div className="sap-size" style={{ aspectRatio: `${w} / ${h}` }} />
                 <figcaption>{w}×{h}</figcaption>
               </figure>
