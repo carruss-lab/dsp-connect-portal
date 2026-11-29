@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type Status = {
   email: string; business: string | null; name: string | null; paid_at: string; amount_paid: number | null; setup_due: string | null; website: string | null;
-  step_account_at: string | null; step_tracking_at: string | null; step_ads_at: string | null; step_audience_at: string | null; live_at: string | null; intake_at: string | null;
+  step_account_at: string | null; step_tracking_at: string | null; step_ads_at: string | null; step_audience_at: string | null; live_at: string | null; intake_at: string | null; plan_sent_at?: string | null; plan_approved_at?: string | null;
   intake: Record<string, string> | null; formats: string | null; market: string | null; goals: string | null;
   strategy_id?: string | null; plan?: Plan | null; industry?: string | null;
 };
@@ -34,9 +34,12 @@ const stepsFor = (t: ReturnType<typeof tr>): [keyof Status, string, string][] =>
   ["step_ads_at", t("Ads approved", "Anuncios aprobados"), t("Your ads are checked and accepted by the ad exchanges.", "Sus anuncios están revisados y aceptados por los exchanges de anuncios.")],
   ["step_audience_at", t("Audience built", "Audiencia creada"), t("Your ads are aimed at the right people in your area.", "Sus anuncios van dirigidos a las personas correctas en su zona.")],
 ];
-const TODO = (s: Status, t: ReturnType<typeof tr>): [boolean, string, React.ReactNode][] => [
+const TODO = (s: Status, t: ReturnType<typeof tr>, day: (iso: string) => string): [boolean, string, React.ReactNode][] => [
   [!!s.intake_at, t("Fill in your campaign brief", "Llene el resumen de su campaña"), <>{t("Your goals, customers, campaigns, ads and website.", "Sus metas, clientes, campañas, anuncios y sitio web.")} <a href="#brief">{t("Go to the brief", "Ir al resumen")}</a>. {t("Please send it within 5 days of paying.", "Envíelo en un plazo de 5 días después de pagar, por favor.")}</>],
-  [false, t("Approve your campaign plan", "Apruebe el plan de su campaña"), t("Once your brief is in, we email you your campaign plan. Reply to approve it, or ask for changes.", "Cuando recibamos su resumen, le enviamos por correo el plan de su campaña. Responda para aprobarlo o pida cambios.")],
+  [!!s.plan_approved_at, t("Approve your campaign plan", "Apruebe el plan de su campaña"),
+    s.plan_approved_at ? t(`You approved your campaign plan on ${day(s.plan_approved_at)}. We are building your campaign from it.`, `Aprobó el plan de su campaña el ${day(s.plan_approved_at)}. Estamos armando su campaña a partir de él.`)
+    : s.plan_sent_at ? <b>{t(`We emailed you your campaign plan on ${day(s.plan_sent_at)}. Reply to that email with "approved", or tell us what to change. Your launch is waiting on this.`, `Le enviamos el plan de su campaña el ${day(s.plan_sent_at)}. Responda a ese correo con "aprobado", o díganos qué cambiar. Su lanzamiento espera esto.`)}</b>
+    : t("Once your brief is in, we email you your campaign plan. Reply to approve it, or ask for changes.", "Cuando recibamos su resumen, le enviamos por correo el plan de su campaña. Responda para aprobarlo o pida cambios.")],
   [false, t("Watch for your login emails", "Esté atento a sus correos de acceso"), t("Once your account is approved, your login details arrive in separate emails. Keep them safe.", "Cuando se apruebe su cuenta, sus datos de acceso llegan en correos aparte. Guárdelos en un lugar seguro.")],
 ];
 const dayFor = (lang: Lang) => (iso: string) => new Date(iso.slice(0, 10) + "T12:00:00Z").toLocaleDateString(lang === "es" ? "es-US" : "en-US", { month: "long", day: "numeric", timeZone: "UTC" });
@@ -91,7 +94,7 @@ export default async function Welcome({ searchParams }: PageProps<"/[lang]/welco
         <section className="stack g16">
           <h2 className="h3" style={{ fontSize: 19 }}>{t("Your part: three things", "Su parte: tres cosas")}</h2>
           <ol className="stack g12" style={{ listStyle: "none", padding: 0, margin: 0 }}>
-            {TODO(s, t).map(([done, h, d]) => (
+            {TODO(s, t, day).map(([done, h, d]) => (
               <li key={h} className="card" style={{ display: "flex", gap: 14, alignItems: "flex-start", padding: 16 }}>
                 <span aria-hidden="true" style={{ flex: "0 0 24px", height: 24, borderRadius: 12, border: "2px solid", borderColor: done ? "var(--blue)" : "var(--line)", background: done ? "var(--blue)" : "transparent", color: "#fff", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>{done ? "✓" : ""}</span>
                 <div className="stack g8"><h3 className="h3" style={{ fontSize: 16 }}>{h}{done ? <span className="small"> · {t("done", "listo")}</span> : ""}</h3><p className="p" style={{ fontSize: 14 }}>{d}</p></div>

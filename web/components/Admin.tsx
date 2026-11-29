@@ -6,7 +6,7 @@ import { INDUSTRIES, SETUP_DAYS, businessToday } from "@/lib/site";
 
 type Lead = {
   id: string; created_at: string; kind: string; email: string; name: string | null; business: string | null; phone: string | null;
-  industry: string | null; market: string | null; budget: number | null; formats: string | null; goals: string | null; monthly_spend: string | null; source: string | null; intake: Record<string, string | boolean> | null; intake_at: string | null;
+  industry: string | null; market: string | null; budget: number | null; formats: string | null; goals: string | null; monthly_spend: string | null; source: string | null; intake: Record<string, string | boolean> | null; intake_at: string | null; plan_sent_at?: string | null; plan_approved_at?: string | null;
   status: string; partner_id: string | null; paid_at: string | null; amount_paid: number | null; setup_due: string | null;
   step_account_at: string | null; step_tracking_at: string | null; step_ads_at: string | null; step_audience_at: string | null; live_at: string | null;
 };
@@ -263,6 +263,15 @@ export default function Admin() {
                   </tbody></table></div>
                 </details>
               ) : <div className="small">No campaign brief yet. <button className="dm-link" onClick={() => { navigator.clipboard?.writeText(`${location.origin}/welcome?id=${l.id}`); setNote(`Setup page link for ${l.business || l.email} copied.`); }}>Copy their setup page link</button></div>}
+              <div className="ticks" aria-label="Campaign plan">
+                <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44 }}>
+                  <input type="checkbox" checked={!!l.plan_sent_at} onChange={(e) => patch(l.id, { plan_sent_at: e.target.checked ? new Date().toISOString() : null })} style={{ width: 20, height: 20 }} /> Campaign plan sent{l.plan_sent_at ? ` ${day(l.plan_sent_at)}` : ""}
+                </label>
+                <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44 }}>
+                  <input type="checkbox" checked={!!l.plan_approved_at} disabled={!l.plan_sent_at && !l.plan_approved_at} onChange={(e) => (e.target.checked ? setAsk({ id: l.id, key: "plan_approved_at", label: "Campaign plan approved" }) : patch(l.id, { plan_approved_at: null }))} style={{ width: 20, height: 20 }} /> Campaign plan approved{l.plan_approved_at ? ` ${day(l.plan_approved_at)}` : ""}
+                </label>
+                <span className="small">Tick &ldquo;sent&rdquo; when you email the plan (no email goes out; they get one reminder if they don&rsquo;t reply in 2 days). Tick &ldquo;approved&rdquo; when they reply yes.</span>
+              </div>
               <div className="ticks">
                 {STEPS.map(([k, label]) => (
                   <label key={k} style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44 }}>

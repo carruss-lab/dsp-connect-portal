@@ -4,14 +4,14 @@ import { ensureAttributes, syncPerson } from "./intercom";
 import { refreshPayouts } from "./partnerStripe";
 import { secretRpc } from "./server";
 import { CHANNELS, planBudget, split, type Plan } from "./plan";
-import { BUSINESS_ADDRESS, LEGAL_ENTITY, LOGIN_URL, MIN_BUDGET, SETUP_DAYS, SHARE_PCT, siteOrigin } from "./site";
+import { BUSINESS_ADDRESS, LEGAL_ENTITY, LOGIN_URL, MIN_BUDGET, PARTNERSTACK_AGENCY_URL, SETUP_DAYS, SHARE_PCT, siteOrigin } from "./site";
 
 // The proactive side: emails to clients at each setup step, a weekly account summary,
 // low-budget warnings, and a daily list for the team. Every message is recorded in the
 // database first, so the same message is never sent twice, however often this runs.
 
 type FeedLead = {
-  intake_at?: string | null;
+  intake_at?: string | null; plan_sent_at?: string | null; plan_approved_at?: string | null;
   id: string; email: string; name: string | null; business: string | null; industry: string | null; market: string | null;
   amount_paid: number | null; paid_at: string; setup_due: string | null;
   step_account_at: string | null; step_tracking_at: string | null; step_ads_at: string | null; step_audience_at: string | null; live_at: string | null;
@@ -25,7 +25,8 @@ type Onboarding = {
   id: string; name: string; email: string; lang?: string; status: string; invite_token: string; payouts_ready: boolean; company_name: string | null; stripe_account_id?: string | null;
   days_approved: number; days_signed: number | null; days_trained: number | null; trained: boolean; clients: number;
 };
-type Feed = { today: string; leads: FeedLead[]; unpaid?: Unpaid[]; demo?: Demo[]; agency?: Agency[]; partner_onboarding?: Onboarding[]; applications_waiting?: string[]; pending_commission: number; due_commission: number; partners_not_ready: string[] };
+type Member = { id: string; name: string; email: string; lang?: string; company: string | null; owner: string | null; days: number };
+type Feed = { today: string; leads: FeedLead[]; members?: Member[]; unpaid?: Unpaid[]; demo?: Demo[]; agency?: Agency[]; partner_onboarding?: Onboarding[]; applications_waiting?: string[]; pending_commission: number; due_commission: number; partners_not_ready: string[] };
 export type Report = { sent: string[]; failed: string[]; emailOn: boolean };
 
 const TEAM = "00000000-0000-0000-0000-000000000000";
@@ -66,6 +67,7 @@ function checklist(l: FeedLead) {
 
 async function clientNotices(r: Report, l: FeedLead, today: string) {
   await partnerClientPaid(r, l, today);
+  await clientExtras(r, l, today);
   if (l.lang === "es") return clientNoticesEs(r, l, today);
   const done = STEPS.filter(([k]) => l[k]).length;
   const due = l.setup_due ? `Your ads will be live by <b>${longDay(l.setup_due)}</b>.` : `Your ads will be live within ${SETUP_DAYS} days of your payment.`;
@@ -98,8 +100,117 @@ async function clientNotices(r: Report, l: FeedLead, today: string) {
     await deliver(r, l.id, "lead", `low_budget_${Math.round(b.paid)}`, l.email, "Your ad budget is running low",
       hi(l) + `<p>You have <b>${usd(b.left)}</b> of your ${usd(b.paid)} ad budget left.` +
       (b.daysLeft !== null ? ` At your current pace that is about <b>${b.daysLeft} more day${b.daysLeft === 1 ? "" : "s"}</b> of advertising.` : "") + `</p>` +
+      (b.left < FRESH_ADS_MIN ? `<p>${FRESH_EN}</p>` : "") +
       `<p>This is for your information. When the budget is used, your ads pause until you decide what to do next. Reply to this email if you have questions.</p>`);
   }
+}
+
+
+/** Fresh monthly ads are made only while the balance is at least this and ads are actively running (owner rule). */
+const FRESH_ADS_MIN = 250;
+const FRESH_EN = `Fresh monthly ads are made only while your balance is $${FRESH_ADS_MIN} or more and your ads are actively running. Below that, making new ads pauses; the ads you already have keep running until the budget is used.`;
+const FRESH_ES = `Los anuncios nuevos de cada mes se hacen solo mientras su saldo sea de $${FRESH_ADS_MIN} o más y sus anuncios estén activos. Por debajo de eso, la creación de anuncios nuevos se pausa; los anuncios que ya tiene siguen activos hasta que se use el presupuesto.`;
+
+/**
+ * The follow-through between payment and the first weeks live, in the client's language: a second nudge for the
+ * brief, the campaign plan (a reminder to approve it, a note when it's approved), a progress update at one week,
+ * an honest note if launch runs late, and where their budget stands (the $250 line for fresh ads; budget used).
+ */
+async function clientExtras(r: Report, l: FeedLead, today: string) {
+  const es = l.lang === "es", lang = es ? "es" as const : "en" as const;
+  const T = (en: string, sp: string) => (es ? sp : en);
+  const hello = es ? hola(l.name) : hi(l);
+  const page = `${origin()}${es ? "/es" : ""}/welcome?id=${l.id}`;
+  const day = es ? longDayEs : longDay;
+  const help = T("Questions? Reply to this email or use the chat on your setup page.", "¿Preguntas? Responda a este correo o use el chat de su página de configuración; le atendemos en español.");
+  const paidDays = daysSince(l.paid_at, today);
+  const list = es ? checklistEs(l) : checklist(l);
+  const due = l.setup_due ? T(`Your ads are due live by <b>${day(l.setup_due)}</b>.`, `Sus anuncios deben estar activos a más tardar el <b>${day(l.setup_due)}</b>.`) : "";
+
+  if (!l.live_at) {
+    // The brief is still missing a week in: one more nudge, saying plainly that the launch date depends on it.
+    if (!l.intake_at && !l.step_ads_at && paidDays >= 10 && paidDays <= 12) {
+      await deliver(r, l.id, "lead", "need_brief_2", l.email, T("We still need your campaign brief to launch on time", "Todavía necesitamos el resumen de su campaña para lanzar a tiempo"),
+        hello + T(`<p>We have not received your campaign brief yet, and it is the one thing your launch is waiting on. Without it we cannot write your campaign plan or prepare your ads. ${due}</p>`,
+          `<p>Todavía no recibimos el resumen de su campaña, y es lo único que su lanzamiento está esperando. Sin él no podemos escribir el plan de su campaña ni preparar sus anuncios. ${due}</p>`) +
+        button(`${page}#brief`, T("Fill in your campaign brief", "Llenar el resumen de su campaña")) +
+        T(`<p>It takes about ten minutes and only a few answers are required. If a question is holding you up, reply with what you have and we will fill in the rest with you.</p>`,
+          `<p>Toma unos diez minutos y solo algunas respuestas son obligatorias. Si alguna pregunta lo detiene, responda con lo que tenga y completamos el resto con usted.</p>`), lang);
+    }
+    // We sent the campaign plan and have not heard back.
+    const sent = daysSince(l.plan_sent_at || null, today);
+    if (l.plan_sent_at && !l.plan_approved_at && sent >= 2 && sent <= 6) {
+      await deliver(r, l.id, "lead", "plan_reminder", l.email, T("Your campaign plan is waiting for your approval", "El plan de su campaña espera su aprobación"),
+        hello + T(`<p>We emailed you your campaign plan on ${day(l.plan_sent_at)}. We build your campaign once you approve it, so your launch is waiting on your reply.</p><p>Reply to that email (or this one) with "approved", or tell us what to change. ${due}</p>`,
+          `<p>Le enviamos el plan de su campaña el ${day(l.plan_sent_at)}. Armamos su campaña cuando usted lo aprueba, así que su lanzamiento espera su respuesta.</p><p>Responda a ese correo (o a este) con "aprobado", o díganos qué cambiar. ${due}</p>`) +
+        `<p>${help}</p>`, lang);
+    }
+    if (l.plan_approved_at && daysSince(l.plan_approved_at, today) <= 3) {
+      await deliver(r, l.id, "lead", "plan_approved", l.email, T("Campaign plan approved: we are building it now", "Plan de campaña aprobado: ya lo estamos armando"),
+        hello + T(`<p>Thank you. Your campaign plan is approved and we are building your campaign from it now.</p>`, `<p>Gracias. El plan de su campaña está aprobado y ya estamos armando su campaña a partir de él.</p>`) + list +
+        `<p>${due} <a href="${page}">${T("See your setup progress", "Vea el avance de su configuración")}</a>.</p><p>${help}</p>`, lang);
+    }
+    // One week in: where things stand, and whether anything is waiting on them. Sent even when no step was ticked,
+    // so nobody sits in silence between payment and launch.
+    if (paidDays >= 7 && paidDays <= 9) {
+      const waiting = !l.intake_at && !l.step_ads_at ? T(`<p><b>Waiting on you:</b> your campaign brief. <a href="${page}#brief">Fill it in here</a>.</p>`, `<p><b>Esperando de su parte:</b> el resumen de su campaña. <a href="${page}#brief">Llénelo aquí</a>.</p>`)
+        : l.plan_sent_at && !l.plan_approved_at ? T(`<p><b>Waiting on you:</b> your approval of the campaign plan we emailed on ${day(l.plan_sent_at)}. Reply "approved" or tell us what to change.</p>`, `<p><b>Esperando de su parte:</b> su aprobación del plan de campaña que le enviamos el ${day(l.plan_sent_at)}. Responda "aprobado" o díganos qué cambiar.</p>`)
+        : T(`<p><b>Nothing is waiting on you right now.</b> We are working through the steps below.</p>`, `<p><b>No hay nada pendiente de su parte por ahora.</b> Estamos avanzando con los pasos de abajo.</p>`);
+      await deliver(r, l.id, "lead", "setup_week1", l.email, T("Your setup, one week in", "Su configuración, a una semana"),
+        hello + T(`<p>It has been a week since your payment. Here is where your setup stands.</p>`, `<p>Ha pasado una semana desde su pago. Así va su configuración.</p>`) + list + waiting +
+        `<p>${due} <a href="${page}">${T("See your setup page", "Vea su página de configuración")}</a>.</p><p>${help}</p>`, lang);
+    }
+    // Past the date we promised: say so, once, with what is left.
+    if (l.setup_due) {
+      const late = Math.round((Date.parse(today) - Date.parse(l.setup_due)) / 86400000);
+      if (late >= 1 && late <= 7) {
+        const ours = !!l.intake_at && (!l.plan_sent_at || !!l.plan_approved_at);
+        await deliver(r, l.id, "lead", "setup_late", l.email, T("Your launch is running late: where it stands", "Su lanzamiento va con retraso: así está"),
+          hello + T(`<p>Your ads were due live by ${day(l.setup_due)} and they are not live yet. ${ours ? "That is on us, and we are sorry." : "We want to get you live as soon as we can."} Here is what is done and what is left.</p>`,
+            `<p>Sus anuncios debían estar activos a más tardar el ${day(l.setup_due)} y todavía no lo están. ${ours ? "Eso es responsabilidad nuestra, y le pedimos una disculpa." : "Queremos activarlos lo antes posible."} Esto es lo que está listo y lo que falta.</p>`) + list +
+          (!l.intake_at ? T(`<p><b>We still need your campaign brief.</b> <a href="${page}#brief">Fill it in here</a> and we can finish.</p>`, `<p><b>Todavía necesitamos el resumen de su campaña.</b> <a href="${page}#brief">Llénelo aquí</a> y podemos terminar.</p>`)
+            : l.plan_sent_at && !l.plan_approved_at ? T(`<p><b>We still need your approval of the campaign plan</b> we emailed on ${day(l.plan_sent_at)}.</p>`, `<p><b>Todavía necesitamos su aprobación del plan de campaña</b> que le enviamos el ${day(l.plan_sent_at)}.</p>`) : "") +
+          T(`<p>Your ad budget is untouched until your ads start running. We will email you the moment you are live. Our <a href="${origin()}/refunds">refund policy</a> applies if you would rather not wait.</p>`,
+            `<p>Su presupuesto publicitario no se toca hasta que sus anuncios empiecen a salir. Le escribiremos en cuanto estén activos. Nuestra <a href="${origin()}/es/refunds">política de reembolsos</a> aplica si prefiere no esperar.</p>`) + `<p>${help}</p>`, lang);
+      }
+    }
+    return;
+  }
+
+  // Live: where the budget stands.
+  const b = budget(l);
+  if (b.paid <= 0 || b.spent <= 0) return;
+  if (b.left <= 0.5) {
+    await deliver(r, l.id, "lead", `budget_out_${Math.round(b.paid)}`, l.email, T("Your ad budget has been used: your ads are paused", "Su presupuesto publicitario se usó: sus anuncios están en pausa"),
+      hello + T(`<p>Your ${usd(b.paid)} ad budget has been used, so your ads are paused. Nothing more is charged; you only ever spend what you have paid in.</p>` +
+        `<p>Your account, tracking, audience and ads all stay in place. If you decide to continue, reply to this email or ask in the chat and we will send you a secure payment link; your ads start again once the new budget is loaded.</p><p>${FRESH_EN}</p>` +
+        `<p>If you would like a summary of what your budget did before you decide, reply and ask. There is no deadline.</p>`,
+        `<p>Su presupuesto publicitario de ${usd(b.paid)} ya se usó, así que sus anuncios están en pausa. No se cobra nada más; usted solo gasta lo que ha pagado.</p>` +
+        `<p>Su cuenta, el seguimiento, la audiencia y los anuncios quedan como están. Si decide continuar, responda a este correo o pregunte en el chat y le enviamos un enlace de pago seguro; sus anuncios vuelven a salir cuando se cargue el nuevo presupuesto.</p><p>${FRESH_ES}</p>` +
+        `<p>Si quiere un resumen de lo que hizo su presupuesto antes de decidir, responda y pídalo. No hay fecha límite.</p>`), lang);
+  } else if (b.left < FRESH_ADS_MIN && !b.low) {
+    await deliver(r, l.id, "lead", `budget_${FRESH_ADS_MIN}_${Math.round(b.paid)}`, l.email, T(`Your ad balance is below $${FRESH_ADS_MIN}`, `Su saldo publicitario está por debajo de $${FRESH_ADS_MIN}`),
+      hello + T(`<p>You have <b>${usd(b.left)}</b> of your ${usd(b.paid)} ad budget left.` + (b.daysLeft !== null ? ` At your current pace that is about ${b.daysLeft} more day${b.daysLeft === 1 ? "" : "s"} of advertising.` : "") + `</p><p>${FRESH_EN}</p><p>This is for your information. Reply to this email if you have questions.</p>`,
+        `<p>Le quedan <b>${usd(b.left)}</b> de su presupuesto publicitario de ${usd(b.paid)}.` + (b.daysLeft !== null ? ` Al ritmo actual, eso es aproximadamente ${b.daysLeft} día${b.daysLeft === 1 ? "" : "s"} más de publicidad.` : "") + `</p><p>${FRESH_ES}</p><p>Esto es solo para su información. Si tiene preguntas, responda a este correo.</p>`), lang);
+  }
+}
+
+/** One reminder to a rep a Sales Partner added who has not started the training. */
+async function memberReminder(r: Report, m: Member) {
+  if (!BUSINESS_ADDRESS) return;
+  const es = m.lang === "es";
+  const portal = `${origin()}${es ? "/es" : ""}/partner`;
+  const who = esc(m.owner || (es ? "Su gerente" : "Your manager")), co = esc(m.company || (es ? "su equipo" : "your team"));
+  await deliver(r, m.id, "partner", "member_start", m.email, es ? "Su portal de ventas de DSP Connect está listo" : "Your DSP Connect sales portal is ready",
+    (es ? hola(m.name) : `<p>Hello ${esc(m.name.split(" ")[0])},</p>`) +
+    (es ? `<p>${who} lo agregó al equipo de <b>${co}</b> hace unos días, y su portal lo espera. Adentro tiene sus propios enlaces al planificador de anuncios gratis y a la demostración, un kit de ventas con correos listos y videos cortos de capacitación.</p>` +
+        `<p>Una buena forma de empezar: vea el primer video (unos minutos) y luego haga un plan de anuncios gratis para un negocio que ya conozca, con su enlace.</p>` + button(portal, "Abrir su portal") +
+        `<p>Inicie sesión con este correo; le enviamos un enlace de acceso. ¿Preguntas? Use el chat de su portal.</p>` +
+        `<p style="color:#5B6577;font-size:12px;margin-top:28px">Es el único recordatorio que le enviaremos. ${esc(LEGAL_ENTITY)}, ${esc(BUSINESS_ADDRESS)}.</p>`
+      : `<p>${who} added you to the <b>${co}</b> team a few days ago, and your portal is waiting. Inside are your own links to the free ad planner and the demo, a sales kit with ready-to-send emails, and short training videos.</p>` +
+        `<p>A good way to start: watch the first video (a few minutes), then make a free ad plan for a business you already know, using your link.</p>` + button(portal, "Open your portal") +
+        `<p>Sign in with this email address; we send you a sign-in link. Questions? Use the chat in your portal.</p>` +
+        `<p style="color:#5B6577;font-size:12px;margin-top:28px">This is the only reminder we will send. ${esc(LEGAL_ENTITY)}, ${esc(BUSINESS_ADDRESS)}.</p>`), es ? "es" : "en");
 }
 
 /** Tells the Sales Partner, in their language, that a client they brought has paid. */
@@ -222,6 +333,7 @@ async function clientNoticesEs(r: Report, l: FeedLead, today: string) {
     await deliver(r, l.id, "lead", `low_budget_${Math.round(b.paid)}`, l.email, "Su presupuesto publicitario se está acabando",
       hola(l.name) + `<p>Le quedan <b>${usd(b.left)}</b> de su presupuesto publicitario de ${usd(b.paid)}.` +
       (b.daysLeft !== null ? ` Al ritmo actual, eso es aproximadamente <b>${b.daysLeft} día${b.daysLeft === 1 ? "" : "s"} más</b> de publicidad.` : "") + `</p>` +
+      (b.left < FRESH_ADS_MIN ? `<p>${FRESH_ES}</p>` : "") +
       `<p>Esto es solo para su información. Cuando se use el presupuesto, sus anuncios se pausan hasta que decida qué hacer. Si tiene preguntas, responda a este correo.</p>`, "es");
   }
 }
@@ -361,10 +473,25 @@ async function agencyFollowUpsEs(r: Report, a: Agency, step: number) {
       hello + `<p>Así funciona en el día a día:</p>` +
       `<ol><li><b>Sus clientes siguen siendo suyos.</b> Nunca los contactamos, les facturamos ni les vendemos.</li><li><b>Una cuenta para todos.</b> Cada cliente tiene su propio acceso, con los permisos que usted elija.</li><li><b>Configuramos a cada cliente.</b> Cuenta, seguimiento, revisión de anuncios y audiencia, activos en ${SETUP_DAYS} días.</li><li><b>Gana el ${SHARE_PCT}% del gasto publicitario que administra,</b> además de lo que ya les cobra.</li></ol>` +
       `<p>¿Preguntas sobre el acuerdo? Responda a este correo o pregunte en el chat de nuestro sitio web.</p>` + foot(false), "es");
+  } else if (step === 3) {
+    await deliver(r, a.id, "lead", "agency_3", a.email, "Cómo unirse al programa para agencias de DSP Connect",
+      hello + `<p>Si todavía no se ha unido, el programa para agencias es una solicitud corta: <a href="${PARTNERSTACK_AGENCY_URL}">solicítelo aquí</a>. Cuando lo aprueben recibe su propio enlace de agencia, y cada cliente que traiga con él se le acredita a usted.</p>` +
+      `<p>Si no es el momento, no hay problema: <a href="${origin()}/es/agencies">los detalles quedan aquí</a> para cuando lo sea. Cualquier pregunta, responda a este correo.</p>` + foot(false), "es");
+  } else if (step === 4) {
+    await deliver(r, a.id, "lead", "agency_4", a.email, "Su primer cliente en DSP Connect: empiece con su plan de anuncios",
+      hello + `<p>El primer cliente más fácil es uno que ya tiene. Este es el camino que siguen la mayoría de las agencias:</p>` +
+      `<ol><li><b>Haga su plan de anuncios.</b> Escriba el sitio web del cliente en el <a href="${origin()}/es/planner">planificador de anuncios gratis</a>. En un minuto tiene una mezcla de canales para su presupuesto y anuncios de muestra diseñados con su marca: banners en seis tamaños y un comercial de 15 segundos para TV por streaming.</li>` +
+      `<li><b>Lléveselo.</b> Usted llega con un plan y la creatividad, no con una presentación de lo que podría hacer.</li>` +
+      `<li><b>Abra su cuenta y cárguela.</b> Cada cliente tiene su propia cuenta y su propio presupuesto publicitario, desde $${MIN_BUDGET}. Nosotros la configuramos, activa en ${SETUP_DAYS} días.</li>` +
+      `<li><b>Usted gana el ${SHARE_PCT}% del gasto publicitario que administra,</b> mientras siga activo.</li></ol>` +
+      `<p>¿Quiere probarlo primero con un prospecto real? Responda con su sitio web y le decimos qué revisaríamos.</p>` + foot(false), "es");
   } else {
-    await deliver(r, a.id, "lead", "agency_3", a.email, "¿Sigue interesado en un acuerdo para agencias?",
-      hello + `<p>Una última nota sobre su consulta de agencia. Si no es el momento, no hay problema: <a href="${origin()}/es/agencies">los detalles quedan aquí</a> para cuando lo sea.</p>` +
-      `<p>Cualquier pregunta, responda a este correo.</p>` + foot(true), "es");
+    await deliver(r, a.id, "lead", "agency_5", a.email, "Cómo sumar clientes en DSP Connect",
+      hello + `<p>Una última nota de nuestra parte. A las agencias que les va bien en DSP Connect lo tratan como una línea que agregan a cada cliente, no como algo de una sola vez:</p>` +
+      `<ul><li><b>Un plan por cliente.</b> El <a href="${origin()}/es/planner">planificador</a> es gratis y sin límite, así que cada propuesta y cada renovación puede empezar con un plan y anuncios de muestra.</li>` +
+      `<li><b>Cada cliente carga su propia cuenta.</b> Su parte crece con el gasto publicitario que administra, en todos ellos.</li>` +
+      `<li><b>Nosotros hacemos la configuración cada vez.</b> Cuenta, seguimiento, revisión de anuncios y audiencia, así que sumar un cliente no le suma trabajo a su equipo.</li></ul>` +
+      `<p>La <a href="${origin()}/es/demo?view=agency">demostración para agencias</a> muestra varios clientes bajo un solo acceso. Si está listo, <a href="${PARTNERSTACK_AGENCY_URL}">únase al programa para agencias</a>; si tiene preguntas, responda a este correo o pregunte en el chat, a cualquier hora.</p>` + foot(true), "es");
   }
 }
 
@@ -400,6 +527,15 @@ async function partnerOnboardingEs(r: Report, p: Onboarding) {
       `<p>Una forma sencilla de empezar: elija a tres dueños de negocio que ya conozca, envíeles el primer correo de su kit y muéstrele la demostración al primero que le responda.</p>` +
       button(`${portal}#kit`, "Abrir su kit de ventas") + help + foot, "es");
   }
+  if (p.clients === 0 && p.days_trained !== null && p.days_trained >= 35 && p.days_trained <= 41) {
+    await deliver(r, p.id, "partner", "partner_first_client_2", p.email, "Una forma más fácil de abrir la conversación: un plan de anuncios gratis",
+      hello + `<p>Si todavía no ha presentado DSP Connect a nadie, pruebe esto: no venda nada. Haga un plan.</p>` +
+      `<ol><li>Abra el planificador de anuncios desde su portal (con su enlace, para que el negocio quede a su nombre).</li>` +
+      `<li>Escriba el sitio web de un negocio que ya conozca. En un minuto tiene su plan y anuncios de muestra hechos con su marca: banners y un comercial de 15 segundos.</li>` +
+      `<li>Envíeselo con una línea: "Hice esto para su negocio. ¿Lo vemos juntos 10 minutos?"</li></ol>` +
+      `<p>Un dueño que ve sus propios anuncios hace mejores preguntas que uno que oye una presentación.</p>` +
+      button(portal, "Abrir su portal") + help + foot, "es");
+  }
 }
 
 async function weekly(r: Report, l: FeedLead, today: string) {
@@ -426,11 +562,16 @@ async function teamDigest(r: Report, f: Feed, extra: string[] = []) {
     if (!l.live_at && l.setup_due) {
       const left = Math.round((Date.parse(l.setup_due) - Date.parse(f.today)) / 86400000);
       if (left < 0) lines.push(`<b>LATE:</b> ${name} was due live ${-left} day${left === -1 ? "" : "s"} ago.`);
+      const paidDays = daysSince(l.paid_at, f.today);
+      if (!l.intake_at && !l.step_ads_at && paidDays >= 2) lines.push(`<b>No campaign brief:</b> ${name} paid ${paidDays} days ago and has not sent their brief. They have been reminded by email; a personal note may help.`);
+      if (l.intake_at && !l.plan_sent_at && daysSince(l.intake_at, f.today) >= 2) lines.push(`<b>Campaign plan to send:</b> ${name} sent their brief ${daysSince(l.intake_at, f.today)} days ago. Email their campaign plan, then tick "Campaign plan sent" in the back office.`);
+      if (l.plan_sent_at && !l.plan_approved_at && daysSince(l.plan_sent_at, f.today) >= 3) lines.push(`<b>Plan not approved:</b> ${name} was sent their campaign plan ${daysSince(l.plan_sent_at, f.today)} days ago. When they approve, tick "Campaign plan approved".`);
       else if (left <= 3) lines.push(`<b>Due soon:</b> ${name} must be live in ${left} day${left === 1 ? "" : "s"}.`);
     }
     if (l.live_at) {
       const b = budget(l);
-      if (b.low) lines.push(`<b>Low budget:</b> ${name} has ${usd(b.left)} left${b.daysLeft !== null ? ` (about ${b.daysLeft} days)` : ""}.`);
+      if (b.spent > 0 && b.left <= 0.5) lines.push(`<b>Budget used:</b> ${name} has used their whole ad budget. They have been told their ads are paused and how to continue.`);
+      else if (b.low) lines.push(`<b>Low budget:</b> ${name} has ${usd(b.left)} left${b.daysLeft !== null ? ` (about ${b.daysLeft} days)` : ""}.`);
       if (daysSince(l.live_at, f.today) >= 2 && daysSince(l.last_spend_day ? l.last_spend_day + "T00:00:00Z" : null, f.today) > 3) lines.push(`<b>No spend entered:</b> ${name} has no ad spend on record for the last 3 days.`);
     }
   }
@@ -529,7 +670,7 @@ async function planFollowUps(r: Report, d: Demo, step: number, hello: string, fo
  */
 async function agencyFollowUps(r: Report, a: Agency) {
   if (!BUSINESS_ADDRESS) return;
-  const step = a.days >= 13 && a.days <= 16 ? 3 : a.days >= 6 && a.days <= 9 ? 2 : a.days >= 2 && a.days <= 4 ? 1 : 0;
+  const step = a.days >= 34 && a.days <= 38 ? 5 : a.days >= 20 && a.days <= 24 ? 4 : a.days >= 13 && a.days <= 16 ? 3 : a.days >= 6 && a.days <= 9 ? 2 : a.days >= 2 && a.days <= 4 ? 1 : 0;
   if (!step) return;
   if (a.lang === "es") return agencyFollowUpsEs(r, a, step);
   const hello = `<p>Hello${a.name ? " " + esc(a.name.split(" ")[0]) : ""},</p>`;
@@ -544,10 +685,25 @@ async function agencyFollowUps(r: Report, a: Agency) {
       hello + `<p>Here is how it works day to day:</p>` +
       `<ol><li><b>Your clients stay yours.</b> We never contact, bill or sell to them.</li><li><b>One account for all of them.</b> Each client gets their own login, with the access you choose.</li><li><b>We set each client up.</b> Account, tracking, ad review and audience, live within ${SETUP_DAYS} days.</li><li><b>You earn ${SHARE_PCT}% of the ad spend you manage,</b> on top of the fees you already charge.</li></ol>` +
       `<p>Questions about the agreement? Reply to this email or ask in the chat on our website.</p>` + foot(false));
+  } else if (step === 3) {
+    await deliver(r, a.id, "lead", "agency_3", a.email, "Joining the DSP Connect agency program",
+      hello + `<p>If you have not joined yet, the agency program is one short application: <a href="${PARTNERSTACK_AGENCY_URL}">apply here</a>. Once you are approved you get your own agency link, and every client you bring through it is credited to you.</p>` +
+      `<p>If the timing is not right, no problem: <a href="${origin()}/agencies">the details stay here</a> for when it is. Any questions, reply to this email.</p>` + foot(false));
+  } else if (step === 4) {
+    await deliver(r, a.id, "lead", "agency_4", a.email, "Your first client on DSP Connect: start with their ad plan",
+      hello + `<p>The easiest first client is one you already have. Here is the path most agencies take:</p>` +
+      `<ol><li><b>Make their ad plan.</b> Enter the client's website in the <a href="${origin()}/planner">free ad planner</a>. In about a minute you have a channel mix for their budget, and sample ads designed in their own brand: banners in six sizes and a 15-second streaming TV commercial.</li>` +
+      `<li><b>Take it to them.</b> You walk in with a plan and the creative, not a deck about what you could make.</li>` +
+      `<li><b>Open and fund their account.</b> Each client has their own account and their own ad budget, from $${MIN_BUDGET}. We set it up, live within ${SETUP_DAYS} days.</li>` +
+      `<li><b>You earn ${SHARE_PCT}% of the ad spend you manage,</b> for as long as it runs.</li></ol>` +
+      `<p>Want to try it on a real prospect first? Reply with their website and we will tell you what we would look at.</p>` + foot(false));
   } else {
-    await deliver(r, a.id, "lead", "agency_3", a.email, "Still interested in an agency agreement?",
-      hello + `<p>A last note on your agency enquiry. If the timing is not right, no problem: <a href="${origin()}/agencies">the details stay here</a> for when it is.</p>` +
-      `<p>Any questions, reply to this email.</p>` + foot(true));
+    await deliver(r, a.id, "lead", "agency_5", a.email, "Adding clients on DSP Connect",
+      hello + `<p>A last note from us. Agencies that do well on DSP Connect treat it as a line they add to every client, not a one-off:</p>` +
+      `<ul><li><b>One plan per client.</b> The <a href="${origin()}/planner">ad planner</a> is free and unlimited, so every pitch and every renewal can start with a plan and sample ads.</li>` +
+      `<li><b>Each client funds their own account.</b> Your share grows with the ad spend you manage, across all of them.</li>` +
+      `<li><b>We do the setup each time.</b> Account, tracking, ad review and audience, so adding a client does not add work for your team.</li></ul>` +
+      `<p>The <a href="${origin()}/demo?view=agency">agency demo</a> shows several clients under one login. If you are ready, <a href="${PARTNERSTACK_AGENCY_URL}">join the agency program</a>; if you have questions, reply to this email or ask in the chat, any hour.</p>` + foot(true));
   }
 }
 
@@ -603,6 +759,15 @@ async function partnerOnboarding(r: Report, p: Onboarding) {
       `<p>A simple way to start: pick three business owners you already know, send them the first email from your kit, and walk the first one who replies through the demo.</p>` +
       btn(`${portal}#kit`, "Open your sales kit") + help + foot);
   }
+  if (!open.length && p.clients === 0 && p.days_trained !== null && p.days_trained >= 35 && p.days_trained <= 41) {
+    await deliver(r, p.id, "partner", "partner_first_client_2", p.email, "An easier way to open the conversation: a free ad plan",
+      hello + `<p>If you have not introduced DSP Connect to anyone yet, try this: do not sell anything. Make a plan.</p>` +
+      `<ol><li>Open the ad planner from your portal (with your link, so the business is credited to you).</li>` +
+      `<li>Enter the website of a business you already know. In about a minute you have their plan and sample ads made in their brand: banners and a 15-second commercial.</li>` +
+      `<li>Send it to them with one line: "I made this for your business. Can we look at it together for 10 minutes?"</li></ol>` +
+      `<p>An owner looking at their own ads asks better questions than one listening to a pitch.</p>` +
+      btn(portal, "Open your portal") + help + foot);
+  }
 }
 
 /** Keeps Intercom's record of a client current, so Fin answers from the same facts the emails use. */
@@ -640,6 +805,7 @@ export async function runNotices(opts: { lead?: string; weekly?: boolean; extra?
   if (!opts.lead) for (const d of f.demo || []) await demoFollowUps(r, d).catch((err) => console.error("demo follow-up failed", d.id, err));
   if (!opts.lead) for (const a of f.agency || []) await agencyFollowUps(r, a).catch((err) => console.error("agency follow-up failed", a.id, err));
   if (!opts.lead) for (const p of f.partner_onboarding || []) await partnerOnboarding(r, p).catch((err) => console.error("partner onboarding failed", p.id, err));
+  if (!opts.lead) for (const m of f.members || []) await memberReminder(r, m).catch((err) => console.error("member reminder failed", m.id, err));
   if (!opts.lead && opts.weekly) await partnerBriefs(r, f);
   if (!opts.lead) await teamDigest(r, f, opts.extra);
   return r;
@@ -658,4 +824,25 @@ export async function notifyPayout(partner: { id: string; name: string; email: s
     `<p>Hello ${esc(partner.name.split(" ")[0])},</p><p>We have sent <b>${usd(amount)}</b> in commission to your Stripe payout account. Stripe will deposit it in your bank account on its usual schedule.</p>` +
     `<p>Questions about this payment? Reply to this email.</p>`);
   return r;
+}
+
+/** Tells a client, once, that their campaign brief arrived and what happens next. Called when the brief is saved. */
+export async function briefReceived(id: string, email: string, name: string | null, lang: "en" | "es") {
+  const r: Report = { sent: [], failed: [], emailOn: emailOn() };
+  const es = lang === "es";
+  const page = `${origin()}${es ? "/es" : ""}/welcome?id=${id}`;
+  await deliver(r, id, "lead", "brief_received", email, es ? "Recibimos el resumen de su campaña: esto es lo que sigue" : "We have your campaign brief: here is what happens next",
+    (es ? hola(name) : `<p>Hello${name ? " " + esc(name.split(" ")[0]) : ""},</p>`) + (es
+      ? `<p>Gracias. Recibimos el resumen de su campaña y ya tenemos lo que necesitamos para empezar.</p>` +
+        `<ol><li><b>Escribimos el plan de su campaña</b> a partir de sus respuestas y se lo enviamos por correo, normalmente en 2 días hábiles.</li>` +
+        `<li><b>Usted lo aprueba</b> respondiendo a ese correo, o nos dice qué cambiar.</li>` +
+        `<li><b>Armamos su campaña:</b> cuenta, seguimiento, anuncios y audiencia. Le escribimos al terminar cada paso.</li>` +
+        `<li><b>Sus anuncios salen</b> dentro de los ${SETUP_DAYS} días desde su pago, y le avisamos ese mismo día.</li></ol>` +
+        `<p>Puede cambiar sus respuestas cuando quiera en <a href="${page}">su página de configuración</a>. ¿Preguntas? Responda a este correo o use el chat de esa página; le atendemos en español.</p>`
+      : `<p>Thank you. We have your campaign brief, and it gives us what we need to start.</p>` +
+        `<ol><li><b>We write your campaign plan</b> from your answers and email it to you, usually within 2 business days.</li>` +
+        `<li><b>You approve it</b> by replying to that email, or tell us what to change.</li>` +
+        `<li><b>We build your campaign:</b> account, tracking, ads and audience. We email you as each step is finished.</li>` +
+        `<li><b>Your ads go live</b> within ${SETUP_DAYS} days of your payment, and we tell you the same day.</li></ol>` +
+        `<p>You can change your answers any time on <a href="${page}">your setup page</a>. Questions? Reply to this email or use the chat on that page.</p>`), lang);
 }

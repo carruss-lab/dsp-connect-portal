@@ -5,6 +5,7 @@ import { syncPerson } from "@/lib/intercom";
 import { isUuid, secretRpc } from "@/lib/server";
 import { bodyLang, setLang } from "@/lib/reqLang";
 import { FIELD_ES } from "@/lib/brief.es";
+import { briefReceived } from "@/lib/notices";
 
 // A paying client sends their campaign brief. Their private link carries the id.
 export async function POST(req: Request) {
@@ -21,6 +22,7 @@ export async function POST(req: Request) {
     const labeled = Object.fromEntries(Object.entries(data).map(([k, v]) => [fieldLabel(k), v]));
     await Promise.all([
       notifyTeam("intake", { Business: who.business, email: who.email, ...(es ? { Language: "Spanish (answers as written)" } : {}), ...labeled }),
+      briefReceived(lead, who.email, who.name, lang).catch((err) => console.error("brief confirmation failed", err)),
       syncPerson({ email: who.email, name: who.name, role: "client", ...(es ? { lang } : {}), extra: { setup_details_received: "Yes", primary_goal: data.primary_goal || "", campaign_types: (data.campaign_types || "").slice(0, 250) } }),
     ]);
     return NextResponse.json({ ok: true });
