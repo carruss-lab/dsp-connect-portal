@@ -98,7 +98,7 @@ export async function artDirect(b: BrandBrief, assets: Asset[], copy: CreativeCo
   const model = claude(DESIGN_MODEL);
   if (!model) return null;
   const { output } = await generateText({
-    model, system: ART_SYSTEM, messages: withImages(`Set the creative direction.\n\n${brandText(b, assets, copy)}`, assets),
+    model, system: ART_SYSTEM, messages: withImages(`Set the creative direction.${b.lang === "es" ? " Write each concept's name and idea in Spanish (usted), since the client reads them; the art direction for the designer can stay in English." : ""}\n\n${brandText(b, assets, copy)}`, assets),
     output: Output.object({ schema: conceptSchema }), maxOutputTokens: 3000, maxRetries: 1, abortSignal: AbortSignal.timeout(60_000),
   });
   return (output as z.infer<typeof conceptSchema>).concepts;
