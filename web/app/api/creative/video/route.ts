@@ -1,0 +1,61 @@
+import { put } from "@vercel/blob";
+import { after, NextResponse } from "next/server";
+import { studioAssets } from "@/lib/bannerAssets";
+import { makeCommercial } from "@/lib/commercial";
+import type { Creative, Video } from "@/lib/creative";
+import type { Plan } from "@/lib/plan";
+import { isUuid, secretRpc } from "@/lib/server";
+
+// Starts one sample commercial (15 or 30 seconds) for a plan whose banners are ready. It keeps working after
+// the reply; the page polls /api/creative and shows a countdown until the video is ready. One of each per business.
+
+export const maxDuration = 300;
+const ETA: Record<15 | 30, number> = { 15: 120, 30: 180 };
+
+type Row = { business: string; website: string; lang?: string; plan: Plan; creative: Creative | null };
+
+export async function POST(req: Request) {
+  let body: { id?: string; seconds?: number } = {};
+  try { body = await req.json(); } catch {}
+  const seconds = body.seconds === 30 ? 30 : 15;
+  let id = String(body.id || "");
+  if (!isUuid(id)) return NextResponse.json({ error: "not found" }, { status: 404 });
+  let s = await secretRpc<Row | null>("strategy_get", { p_id: id }).catch(() => null);
+  if (s?.creative?.from) { id = s.creative.from; s = await secretRpc<Row | null>("strategy_get", { p_id: id }).catch(() => null); }
+  const c = s?.creative;
+  if (!s || !c?.copy || c.status !== "ready") return NextResponse.json({ error: "not ready" }, { status: 409 });
+  const spot = c.copy.spots.find((x) => x.seconds === seconds);
+  if (!spot?.scenes.length) return NextResponse.json({ error: "no script" }, { status: 404 });
+  const field = seconds === 30 ? "v30" : "v15";
+  const have = c[field];
+  if (have && !(have.status === "rendering" && Date.now() - (have.started || 0) > 8 * 60_000)) return NextResponse.json({ ok: true, video: have });
+
+  const started: Video = { seconds, status: "rendering", started: Date.now(), eta: ETA[seconds] };
+  await secretRpc("strategy_creative_set", { p_id: id, p_creative: { [field]: started } });
+
+  const sid = id, row = s;
+  after(async () => {
+    let v: Video;
+    try {
+      const d = c.designs?.[0];
+      const colors = d?.palette?.length ? d.palette : c.brand?.colors || [];
+      const logo = (await studioAssets({ logo: c.brand?.logo, icon: c.brand?.icon, images: [] })).find((a) => a.key === "LOGO")?.dataUrl || null;
+      const host = row.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
+      const brief = [
+        `Business: ${row.business} (${host}). Offer: ${row.plan.learned.offer}. Area: ${row.plan.learned.area}.`,
+        `Brand colours: ${colors.join(", ") || "derive from the logo"}.`,
+        d ? `The campaign's look (match it): "${d.name}". ${d.idea} ${d.direction || ""}` : "",
+        row.lang === "es" ? "The on-screen text is in Spanish (final, use as given)." : "",
+      ].filter(Boolean).join("\n");
+      const mp4 = await makeCommercial({ spot, creative: c, business: row.business, host, lang: row.lang === "es" ? "es" : "en", logo, colors,
+        fonts: [d?.headFont || "Montserrat", d?.bodyFont || "Inter"], brief });
+      const blob = await put(`sample-ads/${sid}/spot-${seconds}-${Date.now().toString(36)}.mp4`, mp4, { access: "public", contentType: "video/mp4", addRandomSuffix: true });
+      v = { seconds, status: "ready", url: blob.url, started: started.started };
+    } catch (e) {
+      console.error("commercial failed", sid, seconds, e);
+      v = { seconds, status: "failed", started: started.started };
+    }
+    await secretRpc("strategy_creative_set", { p_id: sid, p_creative: { [field]: v } }).catch(() => {});
+  });
+  return NextResponse.json({ ok: true, video: started });
+}

@@ -33,6 +33,7 @@ export default function SampleAds({ id, mode = "plan" }: { id: string; mode?: "p
   const [err, setErr] = useState("");
   const [look, setLook] = useState(0);
   const asked = useRef(false);
+  const videosAsked = useRef(false);
 
   useEffect(() => {
     let live = true;
@@ -48,6 +49,18 @@ export default function SampleAds({ id, mode = "plan" }: { id: string; mode?: "p
           if (!live) return;
           if (!p.ok) { setErr(t("We could not make your sample ads just now. Refresh the page to try again.", "No pudimos crear sus anuncios de muestra en este momento. Actualice la página para intentarlo de nuevo.")); return; }
           v = await p.json();
+        }
+        // Once the banners are ready, start the two commercials (the server makes each one once per business).
+        if (v.ready && v.spots.length && !videosAsked.current) {
+          videosAsked.current = true;
+          for (const sec of v.spots.map((x) => x.seconds)) {
+            if (!v.videos.some((x) => x.seconds === sec)) {
+              const r = await fetch("/api/creative/video", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, seconds: sec }) }).catch(() => null);
+              const j = r?.ok ? await r.json() : null;
+              if (j?.video) v = { ...v, videos: [...v.videos.filter((x) => x.seconds !== sec), j.video] };
+            }
+          }
+          if (!live) return;
         }
         setView(v);
         // Keep checking while the studio is designing, or a commercial is still being made.
@@ -129,9 +142,11 @@ export default function SampleAds({ id, mode = "plan" }: { id: string; mode?: "p
                     <div className="sa-video">
                       <video src={v.url} controls playsInline preload="metadata" controlsList="nodownload noplaybackrate noremoteplayback" disablePictureInPicture onContextMenu={block} />
                     </div>
-                  ) : v?.status === "rendering" ? (
-                    <Countdown from={Math.max(5, Math.round(((v.started || Date.now()) + (v.eta || 90) * 1000 - Date.now()) / 1000))} label={t("Your commercial is being made. Stand by.", "Su comercial se está creando. Un momento.")} />
-                  ) : null}
+                  ) : v?.status === "rendering" || !v ? (
+                    <Countdown from={Math.max(5, Math.round(((v?.started || Date.now()) + (v?.eta || 150) * 1000 - Date.now()) / 1000))} label={t("Your commercial is being made. Stand by.", "Su comercial se está creando. Un momento.")} />
+                  ) : (
+                    <p className="small">{t("We couldn't finish this preview. Your final commercial is produced in full once your account is open.", "No pudimos terminar esta vista previa. Su comercial final se produce completo cuando su cuenta esté abierta.")}</p>
+                  )}
                   <div className="sa-script">
                     <div className="sa-script-h">{t("What the narration will say", "Lo que dirá la narración")}</div>
                     <ol>
@@ -144,7 +159,7 @@ export default function SampleAds({ id, mode = "plan" }: { id: string; mode?: "p
               );
             })}
           </div>
-          <p className="small" style={{ marginTop: 12 }}>{t("Previews have music and on-screen text only. The voiceover comes with your final commercials: once your account is open and funded, you choose the voice and we produce them with full audio.", "Las vistas previas solo tienen música y texto en pantalla. La voz llega con sus comerciales finales: cuando su cuenta esté abierta y con fondos, usted elige la voz y los producimos con audio completo.")}</p>
+          <p className="small" style={{ marginTop: 12 }}>{t("Previews are silent: footage, your brand and on-screen text. Music and the voiceover come with your final commercials: once your account is open and funded, you choose the voice and we produce them with full audio.", "Las vistas previas no tienen sonido: imágenes, su marca y texto en pantalla. La música y la voz llegan con sus comerciales finales: cuando su cuenta esté abierta y con fondos, usted elige la voz y los producimos con audio completo.")}</p>
         </>
       )}
       <p className="small" style={{ marginTop: 8 }}>{t("Once you're a client, you can also choose to get fresh ads every month or every quarter.", "Cuando sea cliente, también puede elegir recibir anuncios nuevos cada mes o cada trimestre.")}</p>

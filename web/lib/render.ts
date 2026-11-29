@@ -43,7 +43,7 @@ export function googleFontsLink(families: string[]) {
   return `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${q}&display=block">`;
 }
 
-export type RenderJob = { w: number; h: number; html: string; fonts: string[]; assets: Record<string, string> };
+export type RenderJob = { w: number; h: number; html: string; fonts: string[]; assets: Record<string, string>; transparent?: boolean };
 
 /** One PNG per job, at the banner's exact size (or 2x for a sharper final file). */
 export async function renderBanners(jobs: RenderJob[], scale = 1): Promise<Buffer[]> {
@@ -58,10 +58,10 @@ export async function renderBanners(jobs: RenderJob[], scale = 1): Promise<Buffe
         let body = sanitize(j.html);
         for (const [k, v] of Object.entries(j.assets)) body = body.split(`{{${k}}}`).join(v);
         body = body.replace(/\{\{[A-Z0-9_]+\}\}/g, "data:,");
-        const doc = `<!doctype html><html><head><meta charset="utf-8">${googleFontsLink(j.fonts)}<style>html,body{margin:0;padding:0;width:${j.w}px;height:${j.h}px;overflow:hidden;background:#fff}*{box-sizing:border-box;-webkit-font-smoothing:antialiased}</style></head><body>${body}</body></html>`;
+        const doc = `<!doctype html><html><head><meta charset="utf-8">${googleFontsLink(j.fonts)}<style>html,body{margin:0;padding:0;width:${j.w}px;height:${j.h}px;overflow:hidden;background:${j.transparent ? "transparent" : "#fff"}}*{box-sizing:border-box;-webkit-font-smoothing:antialiased}</style></head><body>${body}</body></html>`;
         await page.setContent(doc, { waitUntil: "networkidle", timeout: 15_000 }).catch(() => {});
         await page.evaluate("document.fonts && document.fonts.ready").catch(() => {});
-        return await page.screenshot({ type: "png", clip: { x: 0, y: 0, width: j.w, height: j.h }, timeout: 10_000 });
+        return await page.screenshot({ type: "png", clip: { x: 0, y: 0, width: j.w, height: j.h }, omitBackground: !!j.transparent, timeout: 10_000 });
       } finally { await page.close().catch(() => {}); }
     }));
   } finally { await ctx.close().catch(() => {}); }

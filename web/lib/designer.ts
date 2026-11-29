@@ -10,7 +10,7 @@ export const DESIGN_MODEL = process.env.DESIGN_MODEL || "claude-sonnet-5-5";
 export type SizeKey = `${number}x${number}`;
 export const SIZE_KEYS = BANNER_SIZES.map((s) => `${s.w}x${s.h}` as SizeKey);
 
-export type Concept = { name: string; idea: string; direction: string; headFont: string; bodyFont: string; angle: number };
+export type Concept = { name: string; idea: string; direction: string; headFont: string; bodyFont: string; angle: number; palette: string[] };
 export type DesignedConcept = Concept & { html: Record<string, string> };
 export type Asset = { key: string; dataUrl: string; w: number; h: number; note: string };
 
@@ -21,7 +21,7 @@ export type BrandBrief = {
 
 const imgPart = (dataUrl: string) => {
   const [head, b64] = dataUrl.split(",");
-  return { type: "image" as const, image: b64, mediaType: head.replace(/^data:|;base64$/g, "") };
+  return { type: "file" as const, data: b64, mediaType: head.replace(/^data:|;base64$/g, "") };
 };
 
 const ART_SYSTEM = `You are the executive creative director of an award-winning advertising agency. You set the creative direction for a set of display banner ads for one specific local or online business, using its real brand: logo, colours, fonts, photos and voice.
@@ -43,6 +43,7 @@ const conceptSchema = z.object({
     headFont: z.string().describe("Google Fonts family for headlines, exact name."),
     bodyFont: z.string().describe("Google Fonts family for body and button text, exact name."),
     angle: z.number().int().min(0).max(2),
+    palette: z.array(z.string()).describe("The exact hex colours this concept uses, main colour first (3 to 5)."),
   })).length(3),
 });
 
@@ -132,7 +133,7 @@ Copy for every size: headline "${angle.headline}" | supporting line "${angle.lin
 
 export async function reviewConcept(d: DesignedConcept, renders: Record<string, Buffer>, b: BrandBrief, assets: Asset[], copy: CreativeCopy) {
   const model = claude(DESIGN_MODEL)!;
-  const parts = SIZE_KEYS.flatMap((k) => renders[k] ? [{ type: "text" as const, text: `Rendered ${k}:` }, { type: "image" as const, image: renders[k].toString("base64"), mediaType: "image/png" }] : []);
+  const parts = SIZE_KEYS.flatMap((k) => renders[k] ? [{ type: "text" as const, text: `Rendered ${k}:` }, { type: "file" as const, data: renders[k].toString("base64"), mediaType: "image/png" }] : []);
   const text = `Brand and copy:\n${brandText(b, assets, copy)}\n\nConcept "${d.name}": ${d.idea}\nArt direction: ${d.direction}\nFonts: "${d.headFont}" / "${d.bodyFont}".\n\nThe HTML of each size:\n${SIZE_KEYS.map((k) => `--- ${k} ---\n${d.html[k]}`).join("\n")}`;
   const { output } = await generateText({
     model, system: REVIEW_SYSTEM,

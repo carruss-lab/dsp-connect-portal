@@ -6,9 +6,10 @@ const nextConfig: NextConfig = {
   // The site's root layout sits under [lang], so addresses that match no page get one 404 page of their own.
   experimental: { globalNotFound: true },
   // The ad studio renders banners in a headless Chromium that ships as files, not as bundled code.
-  serverExternalPackages: ["@sparticuz/chromium", "playwright-core", "sharp"],
+  serverExternalPackages: ["@sparticuz/chromium", "playwright-core", "sharp", "ffmpeg-static"],
   outputFileTracingIncludes: {
-    "/api/creative": ["./node_modules/@sparticuz/chromium/bin/**"],
+    "/api/creative": ["./node_modules/@sparticuz/chromium/bin/**", "./node_modules/playwright-core/**"],
+    "/api/creative/video": ["./node_modules/@sparticuz/chromium/bin/**", "./node_modules/playwright-core/**", "./node_modules/ffmpeg-static/ffmpeg"],
     "/api/creative/banner": ["./assets/fonts/**"],
     "/api/creative/banner-test": ["./assets/fonts/**"],
   },

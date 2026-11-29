@@ -56,7 +56,7 @@ export async function runStudio(id: string) {
       await Promise.all(keys.map(async (k) => secretRpc("creative_image_put", { p_id: id, p_key: `${v}-${k}`, p_b64: (await watermark(renders[k], lang)).toString("base64") })));
       done[v] = d;
     }));
-    const designs = done.map((d, v) => (d ? { v, name: d.name, idea: d.idea, headFont: d.headFont, bodyFont: d.bodyFont, angle: d.angle, html: d.html } : null)).filter(Boolean);
+    const designs = done.map((d, v) => (d ? { v, name: d.name, idea: d.idea, direction: d.direction, palette: d.palette, headFont: d.headFont, bodyFont: d.bodyFont, angle: d.angle, html: d.html } : null)).filter(Boolean);
     await save(id, designs.length ? { status: "ready", mode: "studio", designs: designs as Creative["designs"], finished: Date.now() } : { status: "ready", mode: "template", finished: Date.now() });
   } catch (e) {
     console.error("ad studio failed", id, e);

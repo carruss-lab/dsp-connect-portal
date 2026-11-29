@@ -26,6 +26,7 @@ export const MOODS = ["upbeat", "warm", "confident", "calm", "energetic"] as con
 export type Mood = (typeof MOODS)[number];
 
 /** What's stored with the plan (strategies.creative). */
+export type Video = { seconds: 15 | 30; status: "rendering" | "ready" | "failed"; url?: string; started?: number; eta?: number };
 export type Creative = {
   copy?: CreativeCopy;
   brand?: Brand & { name: string };
@@ -35,11 +36,11 @@ export type Creative = {
   mode?: "studio" | "template";
   started?: number; finished?: number; eta?: number;
   /** The studio's concepts and their HTML per size (kept to re-render clean files once the account is funded). */
-  designs?: { v: number; name: string; idea: string; headFont: string; bodyFont: string; angle: number; html: Record<string, string> }[];
+  designs?: { v: number; name: string; idea: string; direction?: string; palette?: string[]; headFont: string; bodyFont: string; angle: number; html: Record<string, string> }[];
   /** When this business already had sample ads from an earlier plan, the plan they belong to. */
   from?: string;
   /** The commercials, once rendered: watermarked preview URLs. */
-  videos?: { seconds: 15 | 30; status: "rendering" | "ready" | "failed"; url?: string; started?: number; eta?: number }[];
+  v15?: Video; v30?: Video;
 };
 
 const scene = z.object({
@@ -117,14 +118,14 @@ export async function writeCreative(p: Plan, business: string, website: string, 
     `Goal: ${p.goal}`, `Ad messages the plan calls for: ${p.creative.map((c) => `${c.format}: ${c.message}`).join(" | ")}`,
     s?.reachable ? `Website title: ${s.title}\nWebsite description: ${s.description}\nHeadings: ${s.headings.slice(0, 15).join(" | ")}\nPrices seen: ${s.prices.join(", ") || "none"}\nWebsite text (excerpt):\n${s.text.slice(0, 3500)}` : "The website could not be read; write from the plan.",
   ].join("\n");
-  const deadline = Date.now() + 45_000;
+  const deadline = Date.now() + 90_000;
   for (const { label, model } of ATTEMPTS) {
     const left = deadline - Date.now();
     if (left < 8_000) break;
     try {
       const { output } = await generateText({
         model, system: lang === "es" ? SYSTEM + SPANISH : SYSTEM, prompt: `Write the sample ads.\n\n${brief}`,
-        output: Output.object({ schema }), maxOutputTokens: 2500, maxRetries: 1, abortSignal: AbortSignal.timeout(Math.min(35_000, left)),
+        output: Output.object({ schema }), maxOutputTokens: 8000, maxRetries: 1, abortSignal: AbortSignal.timeout(Math.min(60_000, left)),
       });
       const copy = tidy(output as z.infer<typeof schema>, host);
       if (copy.banners.length >= 2 && copy.spots.every((x) => x.scenes.length >= 2)) return { copy, model: label };
