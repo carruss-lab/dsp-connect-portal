@@ -17,9 +17,9 @@ type Row = { business: string; website: string; lang?: string; plan: Plan; creat
 export async function POST(req: Request) {
   let body: { id?: string; seconds?: number } = {};
   try { body = await req.json(); } catch {}
-  const seconds = body.seconds === 30 ? 30 : 15;
   // Before funding, sample commercials are 15 seconds only; the 30-second commercial is made once the account is funded.
-  if (seconds === 30) return NextResponse.json({ error: "The 30-second commercial is made once the account is funded." }, { status: 403 });
+  if (body.seconds === 30) return NextResponse.json({ error: "The 30-second commercial is made once the account is funded." }, { status: 403 });
+  const seconds = 15 as 15 | 30;
   let id = String(body.id || "");
   if (!isUuid(id)) return NextResponse.json({ error: "not found" }, { status: 404 });
   let s = await secretRpc<Row | null>("strategy_get", { p_id: id }).catch(() => null);
