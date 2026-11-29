@@ -106,7 +106,7 @@ export async function makeCommercial(c: CommercialInput): Promise<Buffer> {
     const htmls = c.spot.scenes.map((s, i) => ov?.scenes[i]?.html || fallbackScene(s.onscreen));
     const pngs = await renderBanners([...htmls.map((html) => ({ w: W, h: H, html, fonts: c.fonts, assets, transparent: true })), { w: W, h: H, html: ov?.endcard || fallbackEnd, fonts: c.fonts, assets }]);
     await Promise.all(pngs.map((p, i) => writeFile(path.join(dir, `ov${i}.png`), p)));
-    await writeFile(path.join(dir, "wm.png"), await sharp(Buffer.from(watermarkSvg(W, H, c.lang))).png().toBuffer());
+    await writeFile(path.join(dir, "wm.png"), await sharp(Buffer.from(watermarkSvg(W, H, c.lang, true))).png().toBuffer());
 
     // Assemble: each shot is its clip (or a slow push on a brand colour field if no clip was found) with its
     // overlay fading in, then the end card, all cut together with short fades, the watermark on top. No audio.
@@ -135,7 +135,7 @@ export async function makeCommercial(c: CommercialInput): Promise<Buffer> {
     filters.push(`${segs.join("")}concat=n=${segs.length}:v=1:a=0[cat]`);
     filters.push(`[cat][${wi}:v]overlay=0:0:shortest=1,format=yuv420p[v]`);
     const out = path.join(dir, "spot.mp4");
-    args.push("-filter_complex", filters.join(";"), "-map", "[v]", "-t", String(c.spot.seconds), "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "27", "-movflags", "+faststart", out);
+    args.push("-filter_complex", filters.join(";"), "-map", "[v]", "-t", String(c.spot.seconds), "-an", "-r", String(FPS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "27", "-movflags", "+faststart", out);
     const ffmpeg = (await import("ffmpeg-static")).default as unknown as string;
     await run(ffmpeg, args, { timeout: 150_000, maxBuffer: 1 << 20 });
     return await readFile(out);
