@@ -807,10 +807,11 @@ export async function runNotices(opts: { lead?: string; weekly?: boolean; extra?
   const r: Report = { sent: [], failed: [], emailOn: emailOn() };
   const f = await secretRpc<Feed>("ops_feed", { p_lead: opts.lead || null });
   if (!opts.lead) await ensureAttributes();
-  // Every paying client and every signed Sales Partner has a Slack channel, made the first time we see them.
+  // Every paying client and every approved Sales Partner has a Slack channel, made the first time we see them.
+  // (An agency's is made from the back office once it is marked approved. Nobody else gets one.)
   if (slackOn()) {
     for (const l of f.leads) await ensureSubjectChannel(l.id).catch((err) => console.error("slack channel failed", l.id, err));
-    if (!opts.lead) for (const p of f.partner_onboarding || []) if (p.days_signed !== null) await ensureSubjectChannel(p.id).catch((err) => console.error("slack channel failed", p.id, err));
+    if (!opts.lead) for (const p of f.partner_onboarding || []) if (["invited", "admitted", "active"].includes(p.status)) await ensureSubjectChannel(p.id, { approved: true }).catch((err) => console.error("slack channel failed", p.id, err));
   }
   // Which clients in setup already made their own ad plan: they confirm that plan instead of starting a brief from nothing.
   await Promise.all(f.leads.filter((l) => !l.live_at).map(async (l) => {

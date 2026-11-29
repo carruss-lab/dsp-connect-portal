@@ -197,12 +197,20 @@ function welcome(s: Subject, subject: string): { topic: string; title: string; t
 }
 
 /** The channel for a client, partner or agency: found, or created with the team in it and a welcome posted. */
-export async function ensureSubjectChannel(subject: string): Promise<Link | null> {
+/**
+ * Who may have a channel (owner rule, 2026-11-29): paying clients, approved Sales Partners and approved agencies only.
+ * A client's payment is checked here. A partner's or agency's approval is checked by the caller, who passes `approved`.
+ * `only` limits the call to one kind of account (the client setup page may only ever act on a client).
+ */
+export async function ensureSubjectChannel(subject: string, opts: { approved?: boolean; only?: Subject["type"] } = {}): Promise<Link | null> {
   if (!slackOn()) return null;
   const have = await linkOf(subject);
-  if (have) return have;
+  if (have && !opts.only) return have;
   const s = await subjectOf(subject);
-  if (!s || (s.type === "client" && !s.paid)) return null;
+  if (!s || (opts.only && s.type !== opts.only)) return null;
+  if (s.type === "client" && !s.paid) return null;
+  if (have) return have;
+  if (s.type !== "client" && !opts.approved) return null;
   const ch = await ensureChannel(`${s.type}-${slug(s.business || s.name || s.email.split("@")[0])}`, true);
   if (!ch) return null;
   await saveLink(subject, s.type, ch.id, ch.name);
@@ -213,13 +221,13 @@ export async function ensureSubjectChannel(subject: string): Promise<Link | null
   if (ts) await slack("pins.add", { channel: ch.id, timestamp: ts }, ["already_pinned"]);
   if (w.link) await slack("bookmarks.add", { channel_id: ch.id, title: w.link[0], type: "link", link: w.link[1] }, ["not_allowed_token_type", "restricted_action"]);
   const where = await internal(s.type === "partner" ? "partners" : s.type === "agency" ? "leads" : "setup");
-  if (where) await post(where, "", `Channel <#${ch.id}> is ready for *${esc(s.business || s.name || s.email)}* (${s.type}). They are not in it yet: invite them from the back office, or they can join from their ${s.type === "client" ? "setup page" : "invitation"}.`);
+  if (where) await post(where, "", `Channel <#${ch.id}> is ready for *${esc(s.business || s.name || s.email)}* (${s.type}). They are not in it yet: invite them from the back office${s.type === "client" ? ", or they can join from their setup page" : ""}.`);
   return linkOf(subject);
 }
 
 /** Invites the client, partner or agency into their channel by email (Slack Connect: they join from their own Slack, or a free one). */
-export async function inviteExternal(subject: string, email?: string): Promise<{ ok: boolean; error?: string; channel?: string }> {
-  const link = await ensureSubjectChannel(subject);
+export async function inviteExternal(subject: string, email?: string, opts: { approved?: boolean; only?: Subject["type"] } = {}): Promise<{ ok: boolean; error?: string; channel?: string }> {
+  const link = await ensureSubjectChannel(subject, opts);
   if (!link) return { ok: false, error: "no_channel" };
   const to = (email || (await subjectOf(subject))?.email || "").trim().toLowerCase();
   if (!to) return { ok: false, error: "no_email" };
@@ -303,7 +311,7 @@ We keep clients by being proactive and over-communicating wins. Slack is where t
 |dsp-partners|Team only|Sales Partner applications, approvals, team changes|
 
 ## What is automatic
-- A client's channel is created when they pay. A Sales Partner's is created when they sign. An agency's is created from the back office.
+- Only paying clients, approved Sales Partners and approved agencies get a channel. A client's is created when they pay, a Sales Partner's when they are approved, and an agency's from the back office once it is marked approved.
 - Every email the system sends a client or partner is also posted in their channel.
 - Clients join from the button on their setup page. Partners and agencies are invited from the back office.
 

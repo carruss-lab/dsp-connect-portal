@@ -7,7 +7,7 @@ import { INDUSTRIES, SETUP_DAYS, businessToday } from "@/lib/site";
 
 type Lead = {
   id: string; created_at: string; kind: string; email: string; name: string | null; business: string | null; phone: string | null;
-  industry: string | null; market: string | null; budget: number | null; formats: string | null; goals: string | null; monthly_spend: string | null; source: string | null; intake: Record<string, string | boolean> | null; intake_at: string | null; plan_sent_at?: string | null; plan_approved_at?: string | null; plan_edited_at?: string | null; strategy_id?: string | null;
+  industry: string | null; market: string | null; budget: number | null; formats: string | null; goals: string | null; monthly_spend: string | null; source: string | null; intake: Record<string, string | boolean> | null; intake_at: string | null; plan_sent_at?: string | null; plan_approved_at?: string | null; plan_edited_at?: string | null; agency_approved_at?: string | null; strategy_id?: string | null;
   status: string; partner_id: string | null; paid_at: string | null; amount_paid: number | null; setup_due: string | null;
   step_account_at: string | null; step_tracking_at: string | null; step_ads_at: string | null; step_audience_at: string | null; live_at: string | null;
 };
@@ -242,8 +242,8 @@ export default function Admin() {
       {session && (
         <AdminSlack token={session.access_token} rows={[
           ...paid.map((l) => ({ id: l.id, type: "Client" as const, name: l.business || l.email, email: l.email, live: !!l.live_at })),
-          ...partners.filter((p) => ["admitted", "active"].includes(p.status)).map((p) => ({ id: p.id, type: "Sales Partner" as const, name: p.name, email: p.email })),
-          ...[...new Map((leads || []).filter((l) => l.kind === "agency").map((l) => [l.email.toLowerCase(), l])).values()].map((l) => ({ id: l.id, type: "Agency" as const, name: l.business || l.email, email: l.email })),
+          ...partners.filter((p) => ["invited", "admitted", "active"].includes(p.status)).map((p) => ({ id: p.id, type: "Sales Partner" as const, name: p.name, email: p.email })),
+          ...[...new Map((leads || []).filter((l) => l.kind === "agency").map((l) => [l.email.toLowerCase(), l])).values()].map((l) => ({ id: l.id, type: "Agency" as const, name: l.business || l.email, email: l.email, approved: !!l.agency_approved_at })),
         ]} />
       )}
 

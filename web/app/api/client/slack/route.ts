@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   try {
     const have = await linkOf(lead);
     if (have?.invited_at && Date.now() - Date.parse(have.invited_at) < 10 * 60000) return NextResponse.json({ ok: true, again: true });
-    const out = await inviteExternal(lead);
+    const out = await inviteExternal(lead, undefined, { only: "client" });
     if (!out.ok) return bad(es ? "No pudimos enviar la invitación. Escríbanos por el chat y la enviamos nosotros." : "We could not send the invitation. Tell us in the chat and we will send it ourselves.", 500);
     return NextResponse.json({ ok: true });
   } catch (err) {
