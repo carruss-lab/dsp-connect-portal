@@ -51,7 +51,9 @@ export async function renderBanners(jobs: RenderJob[], scale = 1): Promise<Buffe
   const ctx = await b.newContext({ javaScriptEnabled: false, deviceScaleFactor: scale, viewport: { width: 1000, height: 700 } });
   await ctx.route("**/*", (route) => (ALLOWED.test(route.request().url()) ? route.continue() : route.abort()));
   try {
-    return await Promise.all(jobs.map(async (j) => {
+    // At most 4 pages at a time (a 30-second commercial has many full-size overlays, and one small server
+    // renders them), each shot given 25 s and one more try, so a busy moment doesn't fail the whole job.
+    const one = async (j: RenderJob) => {
       const page = await ctx.newPage();
       try {
         await page.setViewportSize({ width: j.w, height: j.h });
@@ -61,8 +63,15 @@ export async function renderBanners(jobs: RenderJob[], scale = 1): Promise<Buffe
         const doc = `<!doctype html><html><head><meta charset="utf-8">${googleFontsLink(j.fonts)}<style>html,body{margin:0;padding:0;width:${j.w}px;height:${j.h}px;overflow:hidden;background:${j.transparent ? "transparent" : "#fff"}}*{box-sizing:border-box;-webkit-font-smoothing:antialiased}</style></head><body>${body}</body></html>`;
         await page.setContent(doc, { waitUntil: "networkidle", timeout: 15_000 }).catch(() => {});
         await page.evaluate("document.fonts && document.fonts.ready").catch(() => {});
-        return await page.screenshot({ type: "png", clip: { x: 0, y: 0, width: j.w, height: j.h }, omitBackground: !!j.transparent, timeout: 10_000 });
+        const shot = () => page.screenshot({ type: "png", clip: { x: 0, y: 0, width: j.w, height: j.h }, omitBackground: !!j.transparent, timeout: 25_000 });
+        return await shot().catch(shot);
       } finally { await page.close().catch(() => {}); }
+    };
+    const out: Buffer[] = new Array(jobs.length);
+    let next = 0;
+    await Promise.all(Array.from({ length: Math.min(4, jobs.length) }, async () => {
+      while (next < jobs.length) { const i = next++; out[i] = await one(jobs[i]); }
     }));
+    return out;
   } finally { await ctx.close().catch(() => {}); }
 }
