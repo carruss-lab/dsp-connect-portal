@@ -39,7 +39,7 @@ async function candidates(query: string, minDur: number): Promise<Clip[]> {
 }
 
 const searchSchema = z.object({ shots: z.array(z.object({ queries: z.array(z.string()).describe("3 stock-footage searches for this shot, concrete and visual, 2-5 words each.") })) });
-const pickSchema = z.object({ picks: z.array(z.object({ shot: z.number().int(), choice: z.number().int().describe("The number of the best clip, or 0 if none is good enough."), why: z.string() })) });
+const pickSchema = z.object({ picks: z.array(z.object({ shot: z.number().int(), choice: z.number().int().describe("The number of the best clip, or 0 if none is good enough."), why: z.string().describe("A few words, at most 15.") })) });
 
 const EDITOR_SYSTEM = `You are the editor of a streaming TV commercial for a local business. You choose stock footage for each shot.
 Choose footage that a top agency would use: clearly on-topic for this business and its customers, positive and aspirational, well lit, modern, people and settings that match the area (e.g. a Phoenix home, not a European street). Reject anything off-topic, gloomy, dated, run-down, foreign-looking for a local US business, showing other brands or logos, text, or watermarks. Prefer one consistent look across the shots. It is better to answer 0 (none) than to use a weak clip.`;
@@ -76,7 +76,7 @@ async function chooseFootage(spot: Spot, brief: string, minDur: number[]): Promi
   if (model) {
     try {
       const { output } = await generateText({
-        model, system: EDITOR_SYSTEM, output: Output.object({ schema: searchSchema }), maxOutputTokens: 1500, maxRetries: 1, abortSignal: AbortSignal.timeout(40_000),
+        model, system: EDITOR_SYSTEM, output: Output.object({ schema: searchSchema }), maxOutputTokens: 3000, maxRetries: 1, abortSignal: AbortSignal.timeout(40_000),
         prompt: `${brief}\n\nShots:\n${shotList()}\n\nWrite 3 stock-footage searches per shot (in English), in order.`,
       });
       queries = (output as z.infer<typeof searchSchema>).shots.map((x, i) => [...x.queries, spot.scenes[i]?.footage || ""].filter(Boolean));
@@ -93,7 +93,7 @@ async function chooseFootage(spot: Spot, brief: string, minDur: number[]): Promi
     const sheets = await Promise.all(shots.map((i) => contactSheet(ps[i])));
     const content = shots.flatMap((i, k) => sheets[k] ? [{ type: "text" as const, text: `Shot ${i + 1}: on screen "${spot.scenes[i].onscreen}"; narration "${spot.scenes[i].say}". Candidates:` }, { type: "file" as const, data: sheets[k]!, mediaType: "image/jpeg" }] : [{ type: "text" as const, text: `Shot ${i + 1}: no candidates.` }]);
     const { output } = await generateText({
-      model, system: EDITOR_SYSTEM, output: Output.object({ schema: pickSchema }), maxOutputTokens: 1500, maxRetries: 1, abortSignal: AbortSignal.timeout(60_000),
+      model, system: EDITOR_SYSTEM, output: Output.object({ schema: pickSchema }), maxOutputTokens: 4000, maxRetries: 1, abortSignal: AbortSignal.timeout(60_000),
       messages: [{ role: "user", content: [{ type: "text", text: `${brief}\n\n${note}Pick the clip for each shot (number, or 0 for none).` }, ...content] }],
     });
     for (const i of shots) {
@@ -109,7 +109,7 @@ async function chooseFootage(spot: Spot, brief: string, minDur: number[]): Promi
   const missing = spot.scenes.map((_, i) => i).filter((i) => !result[i]);
   if (missing.length) try {
     const { output } = await generateText({
-      model, system: EDITOR_SYSTEM, output: Output.object({ schema: searchSchema }), maxOutputTokens: 1200, maxRetries: 1, abortSignal: AbortSignal.timeout(30_000),
+      model, system: EDITOR_SYSTEM, output: Output.object({ schema: searchSchema }), maxOutputTokens: 3000, maxRetries: 1, abortSignal: AbortSignal.timeout(30_000),
       prompt: `${brief}\n\nThe first searches found nothing good enough for these shots:\n${shotList(missing)}\n\nAlready tried: ${missing.map((i) => (queries[i] || []).join(", ")).join(" | ")}\n\nWrite 3 different, broader searches per shot (in English, in this order) for footage that is common in stock libraries and still clearly fits this business and message: the everyday scene, the customer, the result or the place, rather than a very specific moment.`,
     });
     const more = (output as z.infer<typeof searchSchema>).shots;
@@ -142,7 +142,7 @@ async function designOverlays(spot: Spot, brief: string, fonts: [string, string]
   const { output } = await generateText({
     model, system: MOTION_SYSTEM,
     prompt: `${brief}\nFonts: headlines "${fonts[0]}", body "${fonts[1]}".\nLogo: ${hasLogo ? "{{LOGO}} available" : "none; use the business name as a wordmark on the end card"}.\n\nThe ${spot.seconds}-second commercial's shots and their on-screen text:\n${spot.scenes.map((s, i) => `${i + 1}. "${s.onscreen}"`).join("\n")}\n\nDesign one overlay per shot (${spot.scenes.length} in total), in order, and the end card.`,
-    output: Output.object({ schema: overlaySchema }), maxOutputTokens: 9000, maxRetries: 1, abortSignal: AbortSignal.timeout(120_000),
+    output: Output.object({ schema: overlaySchema }), maxOutputTokens: 20000, maxRetries: 1, abortSignal: AbortSignal.timeout(150_000),
   });
   return output as z.infer<typeof overlaySchema>;
 }
@@ -159,7 +159,7 @@ async function reviewOverlays(spot: Spot, brief: string, htmls: string[], endHtm
     { type: "text" as const, text: `${brief}\n\nThe overlay HTML:\n${htmls.map((h, i) => `--- shot ${i + 1} ---\n${h}`).join("\n")}\n--- end card ---\n${endHtml}\n\nReview these frames as the creative director. Fix any shot where text is cut off, runs outside the 64px title-safe area, overlaps another element badly, or is hard to read over the footage, and the end card if needed. Return only the fixes, with complete corrected HTML (same rules: root <div class="ov"> 1280x720, scoped <style>, {{LOGO}} only). Return an empty list if all are broadcast-ready.${measured.some((m) => m.length) ? `\n\nMeasured from the browser's layout (exact, trust these over your eye; each of these must be fixed):\n${measured.map((m, i) => m.length ? `${i < htmls.length ? `Shot ${i + 1}` : "End card"}: ${m.join("; ")}` : "").filter(Boolean).join("\n")}` : ""}` },
   ];
   const { output } = await generateText({
-    model, system: MOTION_SYSTEM, output: Output.object({ schema: ovFixSchema }), maxOutputTokens: 8000, maxRetries: 1, abortSignal: AbortSignal.timeout(90_000),
+    model, system: MOTION_SYSTEM, output: Output.object({ schema: ovFixSchema }), maxOutputTokens: 14000, maxRetries: 1, abortSignal: AbortSignal.timeout(90_000),
     messages: [{ role: "user", content }],
   });
   return (output as z.infer<typeof ovFixSchema>).fixes.filter((f) => f.html.includes('class="ov'));
@@ -272,7 +272,7 @@ export async function makeCommercial(c: CommercialInput): Promise<Buffer> {
     filters.push(`${segs.join("")}concat=n=${segs.length}:v=1:a=0[cat]`);
     filters.push(`[cat][${wi}:v]overlay=0:0:shortest=1,format=yuv420p[v]`);
     const out = path.join(dir, "spot.mp4");
-    args.push("-filter_complex", filters.join(";"), "-map", "[v]", "-t", String(c.spot.seconds), "-an", "-r", String(FPS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "27", "-movflags", "+faststart", out);
+    args.push("-filter_complex", filters.join(";"), "-map", "[v]", "-t", String(c.spot.seconds), "-an", "-r", String(FPS), "-threads", "2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "27", "-movflags", "+faststart", out);
     const ffmpeg = (await import("ffmpeg-static")).default as unknown as string;
     await run(ffmpeg, args, { timeout: 150_000, maxBuffer: 1 << 20 });
     return await readFile(out);

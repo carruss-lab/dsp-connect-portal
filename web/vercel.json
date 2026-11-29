@@ -1,3 +1,16 @@
 {
-  "crons": [{ "path": "/api/cron/daily", "schedule": "0 15 * * *" }]
+  "crons": [
+    {
+      "path": "/api/cron/daily",
+      "schedule": "0 15 * * *"
+    }
+  ],
+  "functions": {
+    "app/api/creative/video/route.ts": {
+      "memory": 3009
+    },
+    "app/api/creative/route.ts": {
+      "memory": 3009
+    }
+  }
 }
