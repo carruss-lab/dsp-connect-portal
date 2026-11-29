@@ -1,3 +1,4 @@
+import { ensureSubjectChannel, mirror, slackOn } from "./slack";
 import { button, emailOn, esc, send, wrap } from "./email";
 import { channelName } from "./plan";
 import { ensureAttributes, syncPerson } from "./intercom";
@@ -60,6 +61,8 @@ async function deliver(r: Report, subject: string, type: "lead" | "partner" | "t
   const out = await send(to, title, wrap(html, lang));
   await secretRpc("notice_result", { p_id: id, p_ok: out.ok, p_error: out.error || null });
   (out.ok ? r.sent : r.failed).push(`${title} → ${to}`);
+  // The same message goes in their Slack channel (or the team's), so nobody has to open email to know.
+  if (out.ok) await mirror(subject, type, kind, to, title, html).catch((err) => console.error("slack mirror failed", kind, err));
 }
 
 function checklist(l: FeedLead) {
@@ -804,6 +807,11 @@ export async function runNotices(opts: { lead?: string; weekly?: boolean; extra?
   const r: Report = { sent: [], failed: [], emailOn: emailOn() };
   const f = await secretRpc<Feed>("ops_feed", { p_lead: opts.lead || null });
   if (!opts.lead) await ensureAttributes();
+  // Every paying client and every signed Sales Partner has a Slack channel, made the first time we see them.
+  if (slackOn()) {
+    for (const l of f.leads) await ensureSubjectChannel(l.id).catch((err) => console.error("slack channel failed", l.id, err));
+    if (!opts.lead) for (const p of f.partner_onboarding || []) if (p.days_signed !== null) await ensureSubjectChannel(p.id).catch((err) => console.error("slack channel failed", p.id, err));
+  }
   // Which clients in setup already made their own ad plan: they confirm that plan instead of starting a brief from nothing.
   await Promise.all(f.leads.filter((l) => !l.live_at).map(async (l) => {
     const st = await secretRpc<{ strategy_id: string | null; plan: unknown } | null>("client_status", { p_lead: l.id }).catch(() => null);

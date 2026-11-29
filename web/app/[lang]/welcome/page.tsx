@@ -6,6 +6,8 @@ import { Remember } from "@/components/Personal";
 import IntakeForm from "@/components/IntakeForm";
 import PlanView from "@/components/PlanView";
 import PlanEditor from "@/components/PlanEditor";
+import SlackJoin from "@/components/SlackJoin";
+import { linkOf, slackOn } from "@/lib/slack";
 import { CHANNELS, type Plan } from "@/lib/plan";
 import { isUuid, secretRpc } from "@/lib/server";
 import { HELP_URL, SETUP_DAYS, SUPPORT_EMAIL } from "@/lib/site";
@@ -74,6 +76,7 @@ export default async function Welcome({ searchParams }: PageProps<"/[lang]/welco
     );
   }
   const done = STEPS.filter(([k]) => s![k]).length;
+  const slackLink = slackOn() ? await linkOf(id) : null;
   return (
     <>
       <Header />
@@ -135,6 +138,8 @@ export default async function Welcome({ searchParams }: PageProps<"/[lang]/welco
             <IntakeForm lead={id} ownPlan={!!(s.plan && s.strategy_id)} saved={s.intake} defaults={{ ...fromPlan(s.plan), landing_page: s.website || "", ...(s.market && !s.plan ? { areas: s.market } : {}), ...(s.formats ? { formats: s.formats } : {}), other_goals: s.goals || "" }} />
           </section>
         )}
+
+        {slackOn() && <SlackJoin lead={id} email={s.email} invited={!!slackLink?.invited_at} />}
 
         <section className="grid cols-3">
           <div className="stack g8"><h2 className="h3">{t("Emails to expect", "Correos que va a recibir")}</h2><p className="p" style={{ fontSize: 14 }}>{t("One from us each time a step is finished and when you go live. Your login details arrive in separate emails once your account is approved.", "Uno nuestro cada vez que se termina un paso y cuando sale al aire. Sus datos de acceso llegan en correos aparte cuando se apruebe su cuenta.")}</p></div>

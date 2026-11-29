@@ -1,3 +1,4 @@
+import { slackOn, teamAlert } from "./slack";
 import { HELP_URL, LEGAL_ENTITY, SETUP_DAYS, SUPPORT_EMAIL, siteOrigin } from "./site";
 
 // Sends through Resend. Does nothing until RESEND_API_KEY is set, so forms keep working without it.
@@ -49,6 +50,7 @@ export async function notifyTeam(kind: string, lead: Lead) {
     .filter(([, v]) => v !== null && v !== undefined && v !== "")
     .map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#5B6577">${esc(k)}</td><td style="padding:4px 0">${esc(String(v))}</td></tr>`)
     .join("");
+  await teamAlert(kind, label, lead as Record<string, unknown>).catch((err) => console.error("slack alert failed", err));
   await send(to, `${label}: ${lead.business || lead.email || ""}`, wrap(`<p><b>${esc(label)}</b></p><table>${rows}</table>`), typeof lead.email === "string" ? lead.email : undefined);
 }
 
@@ -64,6 +66,7 @@ export async function confirmPayment(email: string, amount: number, lead?: strin
       (hasPlan ? `<p><b>Una cosa que necesitamos de usted, en los próximos 5 días:</b> confirmar su plan de anuncios. Usted ya lo hizo, con sus anuncios de muestra; su página de configuración lo tiene listo con las respuestas llenas. Revíselas, cambie lo que quiera y envíe. Toma unos tres minutos y es su visto bueno para que armemos la campaña.</p>`
         : `<p><b>Una cosa que necesitamos de usted, en los próximos 5 días:</b> el resumen de su campaña. Pregunta por sus objetivos, sus clientes, las campañas que quiere, sus anuncios y su sitio web, para crear lo correcto desde la primera vez. Toma unos diez minutos. Con él escribimos el plan de su campaña y se lo enviamos para que lo apruebe.</p>`) +
       (page ? button(page, hasPlan ? "Revisar y confirmar su plan" : "Llenar el resumen de su campaña", "#0A4FD6") + `<p>Guarde este enlace. Es su página privada de configuración y muestra su avance.</p>` : `<p>Responda a este correo con ambas cosas.</p>`) +
+      (slackOn() && page ? `<p><b>¿Prefiere Slack?</b> En su página de configuración hay un botón para abrir un canal privado con nuestro equipo. Ahí publicamos cada avance y puede preguntar a cualquier hora.</p>` : "") +
       `<p><b>Lo que recibirá de nosotros:</b> un correo cada vez que se termine un paso de la configuración, y uno cuando sus anuncios estén activos. Sus datos de acceso llegan en correos aparte una vez aprobada su cuenta. La plataforma de anuncios está en inglés; nuestro equipo y el chat le ayudan en español.</p>` +
       `<p>¿Preguntas? Responda a este correo, en español, o visite <a href="${HELP_URL}">nuestro centro de ayuda</a>.</p>`, "es"));
     return;
@@ -78,6 +81,7 @@ export async function confirmPayment(email: string, amount: number, lead?: strin
         (hasPlan ? `<p><b>One thing we need from you, within 5 days:</b> confirm your ad plan. You already made it, with your sample ads; your setup page has it ready with the answers filled in. Check them, change anything you like, and send. It takes about three minutes, and it is your go-ahead for us to build the campaign.</p>`
           : `<p><b>One thing we need from you, within 5 days:</b> your campaign brief. It asks about your goals, your customers, the campaigns you want, your ads and your website, so we build the right thing first time. It takes about ten minutes. From it we write your campaign plan and email it to you to approve.</p>`) +
         (page ? `<p><a href="${page}" style="display:inline-block;background:#0A4FD6;color:#fff;padding:12px 18px;border-radius:6px;text-decoration:none;font-weight:600">${hasPlan ? "Review and confirm your plan" : "Fill in your campaign brief"}</a></p><p>Keep this link. It is your private setup page, and it shows your progress.</p>` : `<p>Reply to this email with both.</p>`) +
+        (slackOn() && page ? `<p><b>Prefer Slack?</b> Your setup page has a button to open a private channel with our team. We post every update there and you can ask anything, any hour.</p>` : "") +
         `<p><b>What you will hear from us:</b> an email each time a setup step is finished, and one when your ads go live. Your login details arrive in separate emails once your account is approved.</p>` +
         `<p>Questions? Reply to this email, or see <a href="${HELP_URL}">our help center</a>.</p>`,
     ),

@@ -1,4 +1,5 @@
 "use client";
+import AdminSlack from "./AdminSlack";
 import { createClient, type Session } from "@supabase/supabase-js";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { fieldLabel } from "@/lib/brief";
@@ -237,6 +238,14 @@ export default function Admin() {
           </table></div>
         )}
       </section>
+
+      {session && (
+        <AdminSlack token={session.access_token} rows={[
+          ...paid.map((l) => ({ id: l.id, type: "Client" as const, name: l.business || l.email, email: l.email, live: !!l.live_at })),
+          ...partners.filter((p) => ["admitted", "active"].includes(p.status)).map((p) => ({ id: p.id, type: "Sales Partner" as const, name: p.name, email: p.email })),
+          ...[...new Map((leads || []).filter((l) => l.kind === "agency").map((l) => [l.email.toLowerCase(), l])).values()].map((l) => ({ id: l.id, type: "Agency" as const, name: l.business || l.email, email: l.email })),
+        ]} />
+      )}
 
       <section className="stack g16">
         <h2 className="h3" style={{ fontSize: 18 }}>In setup ({setup.length})</h2>
