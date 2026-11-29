@@ -182,7 +182,8 @@ li[data-on] .pl-dot{border-color:var(--blue);border-top-color:transparent;animat
 .sa-frame{position:relative;width:100%;line-height:0;box-shadow:0 1px 3px rgba(11,18,32,.12);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .sa-frame img{width:100%;height:auto;display:block;pointer-events:none}
 .sa-guard{position:absolute;inset:0}
-.sa-wide{flex:1 1 100%}
+/* Squares and skyscrapers side by side first, then the wide sizes, so the set reads like a media kit, not a column. */
+.sa-box,.sa-tall{order:1}.sa-wide{order:2;flex:0 1 auto}
 .sa-spots{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 .sa-spot{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;background:#fff}
 .sa-spot-top{display:flex;justify-content:space-between;align-items:baseline}
