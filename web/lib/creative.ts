@@ -26,7 +26,7 @@ export const MOODS = ["upbeat", "warm", "confident", "calm", "energetic"] as con
 export type Mood = (typeof MOODS)[number];
 
 /** What's stored with the plan (strategies.creative). */
-export type Video = { seconds: 15 | 30; status: "rendering" | "ready" | "failed"; url?: string; started?: number; eta?: number };
+export type Video = { seconds: 15 | 30; status: "rendering" | "ready" | "failed"; url?: string; started?: number; eta?: number; retried?: boolean };
 export type Creative = {
   copy?: CreativeCopy;
   brand?: Brand & { name: string };

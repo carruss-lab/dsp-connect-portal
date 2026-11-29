@@ -66,7 +66,7 @@ Technical rules:
 
 const REVIEW_SYSTEM = `You are the executive creative director reviewing rendered banner ads before they go to the client. You see the actual images. Be demanding, as at a top agency.
 
-Check each size for: text cut off or overflowing, decorative elements or devices clipped awkwardly by the ad's edge, overlapping elements, illegible text (contrast, size), a missing or tiny logo, a weak or missing call-to-action button, a badly cropped photo (cut-off faces, subject hidden behind text), awkward empty space, misalignment, and anything that looks generic or template-like rather than crafted for this brand.
+Check each size for: text cut off or overflowing, decorative elements or devices clipped awkwardly by the ad's edge, headline letters touching or cut by the edge (keep at least 8px clear unless it is an unmistakable, intentional full-bleed treatment), overlapping elements, illegible text (contrast, size), a missing or tiny logo, a weak or missing call-to-action button, a badly cropped photo (cut-off faces, subject hidden behind text), awkward empty space, misalignment, and anything that looks generic or template-like rather than crafted for this brand.
 
 Return corrected HTML only for the sizes that clearly need it (at most 3), keeping what works, following the same technical rules (single root <div class="ad"> of exact size, scoped <style>, placeholders only, no JavaScript). Return an empty list if every size is already at a professional standard.`;
 

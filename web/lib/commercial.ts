@@ -188,7 +188,7 @@ export async function makeCommercial(c: CommercialInput): Promise<Buffer> {
     const draw = () => renderBanners([...htmls.map((html) => ({ w: W, h: H, html, fonts: c.fonts, assets, transparent: true })), { w: W, h: H, html: endHtml, fonts: c.fonts, assets }]);
     let pngs = await draw();
     // Creative director's check: each overlay over its real footage, fixed if anything is cut off or hard to read.
-    if (ov) {
+    if (ov) try {
       const bgs = await Promise.all(c.spot.scenes.map(async (_, i) => {
         try {
           if (clips[i]) { const r = await fetch(clips[i]!.thumb, { signal: AbortSignal.timeout(8_000) }); return await sharp(Buffer.from(await r.arrayBuffer())).resize(W, H, { fit: "cover" }).toBuffer(); }
@@ -196,14 +196,18 @@ export async function makeCommercial(c: CommercialInput): Promise<Buffer> {
         } catch {}
         return await sharp({ create: { width: W, height: H, channels: 3, background: c.colors[0] || "#1F3A5F" } }).png().toBuffer();
       }));
-      const frames = await Promise.all(htmls.map(async (_, i) => (await sharp(bgs[i]).composite([{ input: pngs[i] }]).resize(960, 540).jpeg({ quality: 82 }).toBuffer()).toString("base64")));
+      // (sharp resizes before it composites, so layer first, then shrink in a second step.)
+      const frames = await Promise.all(htmls.map(async (_, i) => {
+        const full = await sharp(bgs[i]).resize(W, H, { fit: "cover" }).composite([{ input: pngs[i] }]).png().toBuffer();
+        return (await sharp(full).resize(960, 540).jpeg({ quality: 82 }).toBuffer()).toString("base64");
+      }));
       const endFrame = (await sharp(pngs[htmls.length]).resize(960, 540).jpeg({ quality: 82 }).toBuffer()).toString("base64");
       const fixes = await reviewOverlays(c.spot, c.brief, htmls, endHtml, frames, endFrame).catch((e) => { console.error("overlay review failed", e); return []; });
       if (fixes.length) {
         for (const f of fixes) { if (f.shot === 0) endHtml = f.html; else if (htmls[f.shot - 1]) htmls[f.shot - 1] = f.html; }
         pngs = await draw();
       }
-    }
+    } catch (e) { console.error("overlay review step failed", e); }
     await Promise.all(pngs.map((p, i) => writeFile(path.join(dir, `ov${i}.png`), p)));
     await writeFile(path.join(dir, "wm.png"), await sharp(Buffer.from(watermarkSvg(W, H, c.lang, true))).png().toBuffer());
 

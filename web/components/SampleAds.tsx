@@ -54,7 +54,8 @@ export default function SampleAds({ id, mode = "plan" }: { id: string; mode?: "p
         if (v.ready && v.spots.length && !videosAsked.current) {
           videosAsked.current = true;
           for (const sec of v.spots.map((x) => x.seconds)) {
-            if (!v.videos.some((x) => x.seconds === sec)) {
+            const have = v.videos.find((x) => x.seconds === sec);
+            if (!have || (have.status === "failed" && !(have as { retried?: boolean }).retried)) {
               const r = await fetch("/api/creative/video", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, seconds: sec }) }).catch(() => null);
               const j = r?.ok ? await r.json() : null;
               if (j?.video) v = { ...v, videos: [...v.videos.filter((x) => x.seconds !== sec), j.video] };
