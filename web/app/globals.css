@@ -163,7 +163,7 @@ li[data-on] .pl-dot{border-color:var(--blue);border-top-color:transparent;animat
 .plan-offer legend{font-weight:700;color:var(--ink);padding:0 6px;font-size:15px}
 .plan-offer p{margin:0;font-size:14px;line-height:1.5;color:var(--body)}
 .mi-star{color:#E0A800}
-/* Inside the demo account its own heading and text colours must not win over the plan's dark header */
+/* Inside the demo account its own heading and text colors must not win over the plan's dark header */
 .pv .pv-top .pv-title{color:#fff}
 .pv .pv-top .pv-lead{color:#E3EAF7;font-size:17px;line-height:1.5}
 .pv .pv-top .pv-goal span:not(.pv-pill){color:#C9D6EE}
@@ -208,6 +208,8 @@ li[data-on] .pl-dot{border-color:var(--blue);border-top-color:transparent;animat
 .sap-len b{font:600 12px var(--font-mono),monospace;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:4px;padding:3px 8px}
 .sap-bar{position:absolute;left:16px;right:16px;bottom:14px;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}
 .sap-bar i{display:block;width:38%;height:100%;border-radius:2px;background:#fff}
-.sap-sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:start}
-.sap-size{border:1px dashed var(--soft);border-radius:6px;background:var(--ground);display:flex;align-items:center;justify-content:center;min-height:28px;max-height:150px;width:100%}
-.sap-size span{font:500 11px var(--font-mono),monospace;color:var(--muted);white-space:nowrap}
+.sap-sizes{display:grid;gap:12px}
+.sap-row{display:flex;gap:2.5%;align-items:flex-end}
+.sap-row figure{margin:0;min-width:0}
+.sap-size{border:1px dashed var(--soft);border-radius:4px;background:var(--ground);width:100%}
+.sap-row figcaption{font:500 11px var(--font-mono),monospace;color:var(--muted);margin-top:4px;white-space:nowrap}

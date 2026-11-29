@@ -78,7 +78,7 @@ export default function SampleAds({ id, mode = "plan" }: { id: string; mode?: "p
     return (
       <div className="sa-making">
         <Countdown from={left} label={t("Our ad studio is designing your sample ads from your website. Stand by.", "Nuestro estudio está diseñando sus anuncios de muestra a partir de su sitio web. Un momento.")} />
-        <p className="small">{t("We study your brand (logo, colours, fonts and photos), set three creative directions, design every banner size by hand and review each one. You can keep reading your plan; they appear here when ready.", "Estudiamos su marca (logotipo, colores, tipografías y fotos), definimos tres direcciones creativas, diseñamos cada tamaño de banner y revisamos cada uno. Puede seguir leyendo su plan; aparecerán aquí cuando estén listos.")}</p>
+        <p className="small">{t("We study your brand (logo, colors, fonts and photos), set three creative directions, design every banner size by hand and review each one. You can keep reading your plan; they appear here when ready.", "Estudiamos su marca (logotipo, colores, tipografías y fotos), definimos tres direcciones creativas, diseñamos cada tamaño de banner y revisamos cada uno. Puede seguir leyendo su plan; aparecerán aquí cuando estén listos.")}</p>
       </div>
     );
   }
@@ -105,7 +105,7 @@ export default function SampleAds({ id, mode = "plan" }: { id: string; mode?: "p
 
   return (
     <div className="sa" onContextMenu={block}>
-      <p className="pv-p">{t("Designed for your business from your website: your logo, your colours, your fonts and your own photos. They're watermarked samples; the final ads are made once your account is open and funded, and you approve every ad before it runs.", "Diseñados para su negocio a partir de su sitio web: su logotipo, sus colores, sus tipografías y sus propias fotos. Son muestras con marca de agua; los anuncios finales se hacen cuando su cuenta esté abierta y con fondos, y usted aprueba cada anuncio antes de que salga.")}</p>
+      <p className="pv-p">{t("Designed for your business from your website: your logo, your colors, your fonts and your own photos. They're watermarked samples; the final ads are made once your account is open and funded, and you approve every ad before it runs.", "Diseñados para su negocio a partir de su sitio web: su logotipo, sus colores, sus tipografías y sus propias fotos. Son muestras con marca de agua; los anuncios finales se hacen cuando su cuenta esté abierta y con fondos, y usted aprueba cada anuncio antes de que salga.")}</p>
 
       <div className="sa-head">
         <h4>{t("Banner ads", "Anuncios de banner")} <span className="small">{t("6 standard sizes", "6 tamaños estándar")}</span></h4>

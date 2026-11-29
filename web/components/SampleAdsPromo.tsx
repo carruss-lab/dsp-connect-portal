@@ -13,7 +13,7 @@ const COPY = {
     en: {
       eyebrow: "Sample ads, free with your plan",
       title: "See your ads before you spend a dollar.",
-      lead: "Your free ad plan now comes with sample ads designed for your business from your website: your logo, your colours, your fonts and your own photos. Not a template.",
+      lead: "Your free ad plan now comes with sample ads designed for your business from your website: your logo, your colors, your fonts and your own photos. Not a template.",
       points: [
         "Banner ads in the 6 standard sizes, in three different design directions.",
         "A 15- and a 30-second streaming TV commercial, cut from real stock footage, with the script the narration will read.",
@@ -41,7 +41,7 @@ const COPY = {
     en: {
       eyebrow: "New in your sales tool",
       title: "Show owners their own ads in the first meeting.",
-      lead: "Every plan from your planner link now comes with sample ads designed in the owner's own brand, from their website: their logo, colours, fonts and photos.",
+      lead: "Every plan from your planner link now comes with sample ads designed in the owner's own brand, from their website: their logo, colors, fonts and photos.",
       points: [
         "Banner ads in 6 sizes, in three design directions, ready in about 2½ minutes.",
         "A 15- and a 30-second streaming TV commercial with real footage, and the narration script underneath.",
@@ -69,7 +69,7 @@ const COPY = {
     en: {
       eyebrow: "Creative in the pitch",
       title: "Pitch with the prospect's ads already made.",
-      lead: "Every plan now comes with sample ads designed in the prospect's own brand, from their website: their logo, colours, fonts and photos, in three design directions.",
+      lead: "Every plan now comes with sample ads designed in the prospect's own brand, from their website: their logo, colors, fonts and photos, in three design directions.",
       points: [
         "Banner ads in the 6 standard sizes, so the display and retargeting lines of the plan have creative behind them.",
         "A 15- and a 30-second streaming TV commercial with real stock footage and a narration script.",
@@ -95,7 +95,8 @@ const COPY = {
   },
 } as const;
 
-const SIZES: [number, number][] = [[300, 250], [728, 90], [160, 600], [300, 600], [970, 250], [320, 50]];
+// The six sizes drawn to true scale against one another (970 px = full width), tall ones first, then the wide ones.
+const SIZE_ROWS: [number, number][][] = [[[160, 600], [300, 600], [300, 250]], [[728, 90], [320, 50]], [[970, 250]]];
 
 function Picture({ es }: { es: boolean }) {
   const mark = es ? "MUESTRA" : "SAMPLE";
@@ -108,9 +109,14 @@ function Picture({ es }: { es: boolean }) {
         <span className="sap-bar"><i /></span>
       </div>
       <div className="sap-sizes">
-        {SIZES.map(([w, h]) => (
-          <div key={`${w}x${h}`} className="sap-size" style={{ aspectRatio: `${w} / ${h}`, gridColumn: w > h * 2.5 ? "span 2" : undefined }}>
-            <span>{w}×{h}</span>
+        {SIZE_ROWS.map((row, r) => (
+          <div key={r} className="sap-row">
+            {row.map(([w, h]) => (
+              <figure key={`${w}x${h}`} style={{ width: `${(w / 1000) * 100}%` }}>
+                <div className="sap-size" style={{ aspectRatio: `${w} / ${h}` }} />
+                <figcaption>{w}×{h}</figcaption>
+              </figure>
+            ))}
           </div>
         ))}
       </div>

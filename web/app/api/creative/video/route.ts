@@ -49,7 +49,7 @@ export async function POST(req: Request) {
       const host = adHost(row.website);
       const brief = [
         `Business: ${hostNote(row.business, host)}. Offer: ${row.plan.learned.offer}. Area: ${row.plan.learned.area}.`,
-        `Brand colours: ${colors.join(", ") || "derive from the logo"}.`,
+        `Brand colors: ${colors.join(", ") || "derive from the logo"}.`,
         d ? `The campaign's look (match it): "${d.name}". ${d.idea} ${d.direction || ""}` : "",
         row.lang === "es" ? "The on-screen text is in Spanish (final, use as given)." : "",
       ].filter(Boolean).join("\n");

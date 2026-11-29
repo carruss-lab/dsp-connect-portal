@@ -15,7 +15,7 @@ export const HOME_FAQ: QA[] = [
   ["How do I know it is working?", "You get your own login showing views, clicks and spend, plus tracking on your website that counts leads and sales."],
   ["How does the campaign improve over time?", "Automatic rules drop the apps and sites that are not performing and move your budget to the ones that are."],
   ["What does it cost?", "No monthly platform fee. Our fee is included in the price of your ads."],
-  ["Can I see my ads before I pay?", "Yes. Get a free ad plan from your website and it comes with sample ads designed for your business, using your logo, colours, fonts and photos: banner ads in the 6 standard sizes and a 15- and a 30-second streaming TV commercial. They're watermarked previews; your final ads are made once your account is open and funded, and you approve every ad before it runs."],
+  ["Can I see my ads before I pay?", "Yes. Get a free ad plan from your website and it comes with sample ads designed for your business, using your logo, colors, fonts and photos: banner ads in the 6 standard sizes and a 15- and a 30-second streaming TV commercial. They're watermarked previews; your final ads are made once your account is open and funded, and you approve every ad before it runs."],
 ];
 
 export const PARTNER_FAQ: QA[] = [
