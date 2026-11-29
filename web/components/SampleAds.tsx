@@ -9,7 +9,7 @@ import { tr } from "@/lib/i18n";
 
 type Banner = { w: number; h: number; v: number; name: string; src: string };
 type Spot = { seconds: 15 | 30; scenes: { onscreen: string; say: string }[] };
-type Video = { seconds: 15 | 30; status: "rendering" | "ready" | "failed"; url?: string; started?: number; eta?: number };
+type Video = { seconds: 15 | 30; status: "rendering" | "ready" | "failed"; url?: string; started?: number; eta?: number; retried?: boolean; stale?: boolean };
 type View = { ready: boolean; status: string; started: number | null; eta: number; looks: { v: number; name: string; idea: string }[]; banners: Banner[]; spots: Spot[]; videos: Video[] };
 const EMPTY: View = { ready: false, status: "none", started: null, eta: 150, looks: [], banners: [], spots: [], videos: [] };
 const block = (e: React.SyntheticEvent) => e.preventDefault();
@@ -55,7 +55,7 @@ export default function SampleAds({ id, mode = "plan" }: { id: string; mode?: "p
           videosAsked.current = true;
           for (const sec of v.spots.map((x) => x.seconds)) {
             const have = v.videos.find((x) => x.seconds === sec);
-            if (!have || (have.status === "failed" && !(have as { retried?: boolean }).retried)) {
+            if (!have || have.stale || (have.status === "failed" && !have.retried)) {
               const r = await fetch("/api/creative/video", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, seconds: sec }) }).catch(() => null);
               const j = r?.ok ? await r.json() : null;
               if (j?.video) v = { ...v, videos: [...v.videos.filter((x) => x.seconds !== sec), j.video] };

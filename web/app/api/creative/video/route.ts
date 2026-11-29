@@ -2,7 +2,7 @@ import { put } from "@vercel/blob";
 import { after, NextResponse } from "next/server";
 import { studioAssets } from "@/lib/bannerAssets";
 import { makeCommercial } from "@/lib/commercial";
-import { adHost, hostNote, type Creative, type Video } from "@/lib/creative";
+import { adHost, hostNote, VIDEO_VERSION, videoStale, type Creative, type Video } from "@/lib/creative";
 import type { Plan } from "@/lib/plan";
 import { isUuid, secretRpc } from "@/lib/server";
 
@@ -31,9 +31,10 @@ export async function POST(req: Request) {
   // Made once per business; a failed preview gets one automatic retry, and a stuck one is restarted.
   const stuck = have?.status === "rendering" && Date.now() - (have.started || 0) > 8 * 60_000;
   const retry = have?.status === "failed" && !have.retried;
-  if (have && !stuck && !retry) return NextResponse.json({ ok: true, video: have });
+  const stale = videoStale(have);
+  if (have && !stuck && !retry && !stale) return NextResponse.json({ ok: true, video: have });
 
-  const started: Video = { seconds, status: "rendering", started: Date.now(), eta: ETA[seconds], ...(retry || have?.retried ? { retried: true } : {}) };
+  const started: Video = { seconds, status: "rendering", started: Date.now(), eta: ETA[seconds], ver: VIDEO_VERSION, ...(!stale && (retry || have?.retried) ? { retried: true } : {}) };
   await secretRpc("strategy_creative_set", { p_id: id, p_creative: { [field]: started } });
 
   const sid = id, row = s;
@@ -55,10 +56,10 @@ export async function POST(req: Request) {
       const mp4 = await makeCommercial({ spot, creative: c, business: row.business, host, lang: row.lang === "es" ? "es" : "en", logo, photos, colors,
         fonts: [d?.headFont || "Montserrat", d?.bodyFont || "Inter"], brief });
       const blob = await put(`sample-ads/${sid}/spot-${seconds}-${Date.now().toString(36)}.mp4`, mp4, { access: "public", contentType: "video/mp4", addRandomSuffix: true });
-      v = { seconds, status: "ready", url: blob.url, started: started.started, retried: started.retried };
+      v = { seconds, status: "ready", url: blob.url, started: started.started, retried: started.retried, ver: VIDEO_VERSION };
     } catch (e) {
       console.error("commercial failed", sid, seconds, e);
-      v = { seconds, status: "failed", started: started.started, retried: started.retried };
+      v = { seconds, status: "failed", started: started.started, retried: started.retried, ver: VIDEO_VERSION };
     }
     await secretRpc("strategy_creative_set", { p_id: sid, p_creative: { [field]: v } }).catch(() => {});
   });

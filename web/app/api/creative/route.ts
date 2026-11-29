@@ -1,6 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { STUDIO_ETA, runStudio } from "@/lib/adStudio";
-import { BANNER_SIZES, VARIANTS, type Creative } from "@/lib/creative";
+import { BANNER_SIZES, VARIANTS, videoStale, type Creative } from "@/lib/creative";
 import { isUuid, secretRpc } from "@/lib/server";
 
 // Sample ads for a saved ad plan. POST starts the ad studio once (it keeps working after the reply);
@@ -23,7 +23,7 @@ function view(id: string, c: Creative | null) {
     banners: ready ? looks.flatMap((l) => BANNER_SIZES.map((s) => ({ w: s.w, h: s.h, v: l.v, name: s.name, src: `/api/creative/banner?id=${id}&s=${s.w}x${s.h}&v=${l.v}&r=${c?.finished || 0}` }))) : [],
     // The narration is shown as text; the voice is chosen once the account is open and funded.
     spots: ready ? (copy?.spots || []).map((s) => ({ seconds: s.seconds, scenes: s.scenes.map((x) => ({ onscreen: x.onscreen, say: x.say })) })) : [],
-    videos: [c?.v15, c?.v30].filter(Boolean),
+    videos: [c?.v15, c?.v30].filter(Boolean).map((v) => ({ ...v!, stale: videoStale(v) })),
   };
 }
 
