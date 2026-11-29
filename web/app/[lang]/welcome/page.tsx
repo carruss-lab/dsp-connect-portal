@@ -5,6 +5,7 @@ import { messengerJwt } from "@/lib/chatId";
 import { Remember } from "@/components/Personal";
 import IntakeForm from "@/components/IntakeForm";
 import PlanView from "@/components/PlanView";
+import PlanEditor from "@/components/PlanEditor";
 import { CHANNELS, type Plan } from "@/lib/plan";
 import { isUuid, secretRpc } from "@/lib/server";
 import { HELP_URL, SETUP_DAYS, SUPPORT_EMAIL } from "@/lib/site";
@@ -17,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type Status = {
   email: string; business: string | null; name: string | null; paid_at: string; amount_paid: number | null; setup_due: string | null; website: string | null;
-  step_account_at: string | null; step_tracking_at: string | null; step_ads_at: string | null; step_audience_at: string | null; live_at: string | null; intake_at: string | null; plan_sent_at?: string | null; plan_approved_at?: string | null;
+  step_account_at: string | null; step_tracking_at: string | null; step_ads_at: string | null; step_audience_at: string | null; live_at: string | null; intake_at: string | null; plan_sent_at?: string | null; plan_approved_at?: string | null; plan_edited_at?: string | null;
   intake: Record<string, string> | null; formats: string | null; market: string | null; goals: string | null;
   strategy_id?: string | null; plan?: Plan | null; industry?: string | null;
 };
@@ -117,6 +118,7 @@ export default async function Welcome({ searchParams }: PageProps<"/[lang]/welco
             <h2 id="plan-h" className="h3" style={{ fontSize: 19 }}>{t("Your ad plan", "Su plan de anuncios")}</h2>
             <p className="p" style={{ fontSize: 14 }}>{t("The plan you made from your website before you signed up, with your sample ads. This is what we build. Confirm it with the answers below.", "El plan que hizo a partir de su sitio web antes de registrarse, con sus anuncios de muestra. Esto es lo que armamos. Confírmelo con las respuestas de abajo.")}</p>
             <PlanView compact saved={{ id: s.strategy_id, business: s.business || "", website: s.website || "", industry: "", market: s.market || "", plan: s.plan }} />
+            {!s.live_at && <PlanEditor key={s.plan_edited_at || "0"} lead={id} plan={s.plan} edited={s.plan_edited_at} />}
           </section>
         )}
 
@@ -126,11 +128,11 @@ export default async function Welcome({ searchParams }: PageProps<"/[lang]/welco
               <h2 className="h2" style={{ fontSize: 24 }}>{s.plan && s.strategy_id ? (s.intake_at ? t("Your confirmed plan answers", "Las respuestas confirmadas de su plan") : t("Confirm your plan: check these answers and send", "Confirme su plan: revise estas respuestas y envíe")) : s.intake_at ? t("Your campaign brief", "El resumen de su campaña") : t("Your campaign brief: tell us what you want to achieve", "El resumen de su campaña: cuéntenos qué quiere lograr")}</h2>
               <p className="p">
                 {s.intake_at ? t(`You sent this on ${day(s.intake_at)}. Until launch you can change anything below and send it again; we load the change in for you.`, `Lo envió el ${day(s.intake_at)}. Hasta el lanzamiento puede cambiar lo que quiera abajo y enviarlo de nuevo; nosotros cargamos el cambio.`)
-                  : s.plan && s.strategy_id ? t("We filled these in from the ad plan you made. Check them, change anything, and add what the plan could not know. Sending this is your go-ahead: we build your campaign from it, and make your final ads from your sample designs, which you approve before they run. About three minutes; only a few answers are required. To change the plan itself (the channels or how the budget is split), say so in the last box.", "Llenamos esto a partir del plan de anuncios que hizo. Revíselo, cambie lo que quiera y agregue lo que el plan no podía saber. Al enviarlo nos da su visto bueno: armamos su campaña a partir de él, y hacemos sus anuncios finales a partir de sus diseños de muestra, que usted aprueba antes de que salgan. Unos tres minutos; solo algunas respuestas son obligatorias. Para cambiar el plan en sí (los canales o cómo se reparte el presupuesto), dígalo en la última casilla.")
+                  : s.plan && s.strategy_id ? t("We filled these in from the ad plan you made. Check them, change anything, and add what the plan could not know. Sending this is your go-ahead: we build your campaign from it, and make your final ads from your sample designs, which you approve before they run. About three minutes; only a few answers are required. To change the plan itself (the goal, the channels or how the budget is split), use “Change this plan” above.", "Llenamos esto a partir del plan de anuncios que hizo. Revíselo, cambie lo que quiera y agregue lo que el plan no podía saber. Al enviarlo nos da su visto bueno: armamos su campaña a partir de él, y hacemos sus anuncios finales a partir de sus diseños de muestra, que usted aprueba antes de que salgan. Unos tres minutos; solo algunas respuestas son obligatorias. Para cambiar el plan en sí (la meta, los canales o cómo se reparte el presupuesto), use “Cambiar este plan” arriba.")
                   : t("These are the questions an advertising consultant asks before building a first campaign. Your answers decide what we build, who we aim it at and what we count as a result. It takes about ten minutes, and only a few answers are required. The rest help us do a better job.", "Estas son las preguntas que hace un consultor de publicidad antes de armar una primera campaña. Sus respuestas deciden qué construimos, a quién lo dirigimos y qué contamos como resultado. Toma unos diez minutos, y solo algunas respuestas son obligatorias. Las demás nos ayudan a hacer un mejor trabajo.")}
               </p>
             </div>
-            <IntakeForm lead={id} saved={s.intake} defaults={{ ...fromPlan(s.plan), landing_page: s.website || "", ...(s.market && !s.plan ? { areas: s.market } : {}), ...(s.formats ? { formats: s.formats } : {}), other_goals: s.goals || "" }} />
+            <IntakeForm lead={id} ownPlan={!!(s.plan && s.strategy_id)} saved={s.intake} defaults={{ ...fromPlan(s.plan), landing_page: s.website || "", ...(s.market && !s.plan ? { areas: s.market } : {}), ...(s.formats ? { formats: s.formats } : {}), other_goals: s.goals || "" }} />
           </section>
         )}
 

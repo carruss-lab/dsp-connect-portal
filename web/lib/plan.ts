@@ -34,6 +34,8 @@ export type Plan = {
   creative: { format: string; spec: string; message: string }[];
   launch: string[];
   questions: string[];
+  /** What the client asked for when they changed the plan on their setup page. */
+  clientNote?: string;
 };
 export type SavedPlan = { id: string; business: string; website: string; industry: string; market: string; plan: Plan; created_at?: string };
 
@@ -68,3 +70,38 @@ export type BuilderPreset = ReturnType<typeof builderPreset>;
 /** One line about a plan, for the team's email and Intercom. */
 export const planSummary = (p: Plan) =>
   `$${planBudget(p).toLocaleString()} budget. ${p.goal}: ${split(p.channels, planBudget(p)).map((c) => `${CHANNELS[c.key].name} ${c.pct}%`).join(", ")}. ${p.headline}`.slice(0, 250);
+
+/** Words for a channel the client adds to their plan themselves (the planner wrote the others). */
+export const CHANNEL_DEFAULT: Record<ChannelKey, { en: [string, string, string]; es: [string, string, string] }> = {
+  ctv: { en: ["On the big screen at home", "Your commercial plays on streaming TV in the homes you choose.", "15 or 30-second commercial (16:9)"], es: ["En la pantalla grande de casa", "Su comercial sale en TV por streaming en los hogares que usted elija.", "Comercial de 15 o 30 segundos (16:9)"] },
+  video: { en: ["Video on phones and computers", "Your video plays before and during the online videos people in your area watch.", "15 or 30-second video"], es: ["Video en teléfonos y computadoras", "Su video sale antes y durante los videos en línea que ve la gente de su zona.", "Video de 15 o 30 segundos"] },
+  display: { en: ["Visible every day", "Banner ads on the websites and apps your customers already use.", "Banners in the six standard sizes"], es: ["Visible todos los días", "Banners en los sitios web y apps que sus clientes ya usan.", "Banners en los seis tamaños estándar"] },
+  native: { en: ["Part of what they read", "Ads that sit inside the articles and feeds people are reading.", "Image, headline and short text"], es: ["Parte de lo que leen", "Anuncios dentro de los artículos y feeds que la gente está leyendo.", "Imagen, titular y texto corto"] },
+  retargeting: { en: ["Bring visitors back", "Ads shown to people who already visited your website.", "Banners in the six standard sizes"], es: ["Traer de vuelta a los visitantes", "Anuncios para las personas que ya visitaron su sitio web.", "Banners en los seis tamaños estándar"] },
+};
+
+export type PlanEdit = { goal?: string; channels?: { key: string; share: number }[]; locations?: string; ages?: string; action?: string; note?: string };
+
+/** Applies a client's changes to their plan. Keeps everything the planner wrote that they did not touch. Null when nothing valid is left. */
+export function applyPlanEdit(p: Plan, e: PlanEdit, lang: "en" | "es"): Plan | null {
+  const seen = new Set<string>();
+  const picked = (e.channels || []).filter((c) => c && c.key in CHANNELS && Number(c.share) > 0 && !seen.has(c.key) && seen.add(c.key)).map((c) => ({ key: c.key as ChannelKey, share: Math.min(100, Math.max(1, Math.round(Number(c.share)))) }));
+  if (!picked.length) return null;
+  const total = picked.reduce((t, c) => t + c.share, 0);
+  const channels: PlanChannel[] = picked.map((c) => {
+    const old = p.channels.find((x) => x.key === c.key);
+    const [role, why, ads] = CHANNEL_DEFAULT[c.key][lang];
+    return { key: c.key, share: Math.max(1, Math.round((c.share / total) * 100)), role: old?.role || role, why: old?.why || why, ads: old?.ads || ads };
+  }).sort((a, b) => b.share - a.share);
+  const goal = (GOAL_OPTIONS as readonly string[]).includes(e.goal || "") ? (e.goal as Plan["goal"]) : p.goal;
+  const locations = (e.locations || "").split(/[,\n;]+/).map((x) => x.trim().slice(0, 80)).filter(Boolean).slice(0, 12);
+  const clean = (v: string | undefined, max: number, keep: string) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : keep);
+  return {
+    ...p, goal,
+    goalWhy: goal === p.goal ? p.goalWhy : lang === "es" ? "Usted eligió esta meta." : "You chose this goal.",
+    channels,
+    targeting: { ...p.targeting, locations: locations.length ? locations : p.targeting.locations, ages: clean(e.ages, 60, p.targeting.ages) },
+    tracking: { ...p.tracking, action: clean(e.action, 200, p.tracking.action) },
+    clientNote: typeof e.note === "string" ? e.note.trim().slice(0, 1000) : p.clientNote,
+  };
+}

@@ -856,12 +856,12 @@ export async function briefReceived(id: string, email: string, name: string | nu
           `<ol><li><b>Armamos su campaña a partir de su plan:</b> cuenta, seguimiento, anuncios y audiencia. Le escribimos al terminar cada paso.</li>` +
           `<li><b>Hacemos sus anuncios finales a partir de sus diseños de muestra,</b> sin marca de agua, y usted aprueba cada uno antes de que salga.</li>` +
           `<li><b>Sus anuncios salen</b> dentro de los ${SETUP_DAYS} días desde su pago, y le avisamos ese mismo día.</li></ol>` +
-          `<p><b>¿Quiere cambiar algo?</b> Hasta el lanzamiento puede cambiar sus respuestas en <a href="${page}">su página de configuración</a> y enviarlas de nuevo, o responder a este correo con el cambio. Nosotros lo cargamos. Si vemos algo en su plan que conviene ajustar, le escribimos antes de hacerlo.</p>`
+          `<p><b>¿Quiere cambiar algo?</b> Hasta el lanzamiento puede cambiar el plan en sí en <a href="${page}">su página de configuración</a> (la meta, los canales, cómo se reparte el presupuesto, dónde y a quién), o responder a este correo con el cambio. Nosotros lo cargamos. Si vemos algo en su plan que conviene ajustar, le escribimos antes de hacerlo.</p>`
         : `<p>Thank you. You confirmed your ad plan, and that is the go-ahead we needed. There is no second plan to approve.</p>` +
           `<ol><li><b>We build your campaign from your plan:</b> account, tracking, ads and audience. We email you as each step is finished.</li>` +
           `<li><b>We make your final ads from your sample designs,</b> without the watermark, and you approve each one before it runs.</li>` +
           `<li><b>Your ads go live</b> within ${SETUP_DAYS} days of your payment, and we tell you the same day.</li></ol>` +
-          `<p><b>Want to change something?</b> Until launch you can change your answers on <a href="${page}">your setup page</a> and send them again, or reply to this email with the change. We load it in for you. If we see something in your plan worth adjusting, we email you before we do it.</p>`), lang);
+          `<p><b>Want to change something?</b> Until launch you can change the plan itself on <a href="${page}">your setup page</a> (the goal, the channels, how the budget is split, where and who), or reply to this email with the change. We load it in for you. If we see something in your plan worth adjusting, we email you before we do it.</p>`), lang);
     return;
   }
   await deliver(r, id, "lead", "brief_received", email, es ? "Recibimos el resumen de su campaña: esto es lo que sigue" : "We have your campaign brief: here is what happens next",

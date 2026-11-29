@@ -8,7 +8,7 @@ import { tr } from "@/lib/i18n";
 type Saved = Record<string, string> | null;
 
 /** The campaign brief: what we need to know before building a client's first campaign. */
-export default function IntakeForm({ lead, saved, defaults }: { lead: string; saved: Saved; defaults: Record<string, string> }) {
+export default function IntakeForm({ lead, saved, defaults, ownPlan = false }: { lead: string; saved: Saved; defaults: Record<string, string>; ownPlan?: boolean }) {
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
   const [error, setError] = useState("");
   const start = { ...defaults, ...(saved || {}) };
@@ -30,7 +30,7 @@ export default function IntakeForm({ lead, saved, defaults }: { lead: string; sa
   }
 
   if (state === "done")
-    return <p className="note note-ok" role="status">{t("Thank you. We have your campaign brief. Next, we review it and email you your campaign plan to approve. You can come back to this page at any time to see progress or update your answers.", "Gracias. Tenemos el resumen de su campaña. Ahora lo revisamos y le enviamos por correo el plan de su campaña para que lo apruebe. Puede volver a esta página cuando quiera para ver el avance o actualizar sus respuestas.")}</p>;
+    return <p className="note note-ok" role="status">{ownPlan ? t("Thank you. Your plan is confirmed and we are building your campaign from it. There is no second plan to approve. Until launch you can come back to this page to change your plan or your answers.", "Gracias. Su plan está confirmado y estamos armando su campaña a partir de él. No hay un segundo plan que aprobar. Hasta el lanzamiento puede volver a esta página para cambiar su plan o sus respuestas.") : t("Thank you. We have your campaign brief. Next, we review it and email you your campaign plan to approve. You can come back to this page at any time to see progress or update your answers.", "Gracias. Tenemos el resumen de su campaña. Ahora lo revisamos y le enviamos por correo el plan de su campaña para que lo apruebe. Puede volver a esta página cuando quiera para ver el avance o actualizar sus respuestas.")}</p>;
 
   const input = (f: Field) => {
     const id = `b-${f.key}`, v = start[f.key] || "";
@@ -67,7 +67,7 @@ export default function IntakeForm({ lead, saved, defaults }: { lead: string; sa
       ))}
       {error && <p className="note note-err" role="alert">{error}</p>}
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-        <button className="btn btn-ink" disabled={state === "busy"}>{state === "busy" ? t("Sending…", "Enviando…") : saved ? t("Update my campaign brief", "Actualizar el resumen de mi campaña") : t("Send my campaign brief", "Enviar el resumen de mi campaña")}</button>
+        <button className="btn btn-ink" disabled={state === "busy"}>{state === "busy" ? t("Sending…", "Enviando…") : ownPlan ? (saved ? t("Update my answers", "Actualizar mis respuestas") : t("Confirm my plan", "Confirmar mi plan")) : saved ? t("Update my campaign brief", "Actualizar el resumen de mi campaña") : t("Send my campaign brief", "Enviar el resumen de mi campaña")}</button>
         <span className="small">{t("You can come back and change any answer later.", "Puede volver y cambiar cualquier respuesta más tarde.")}</span>
       </div>
     </form>
