@@ -19,26 +19,82 @@ import sharp from "sharp";
 const run = promisify(execFile);
 const W = 1280, H = 720, FPS = 30;
 
-type Clip = { url: string; w: number; h: number; dur: number; id: number };
+type Clip = { url: string; thumb: string; dur: number; id: number };
 
-/** Stock footage for one shot from Pixabay (free for commercial use), widest suitable clip first. */
-async function findClip(query: string, used: Set<number>, minDur: number): Promise<Clip | null> {
+/** Candidate clips for one search: landscape, at least 1280 wide, long enough, each with a thumbnail. */
+async function candidates(query: string, minDur: number): Promise<Clip[]> {
   const key = process.env.PIXABAY_API_KEY;
-  if (!key) return null;
-  const tries = [query, query.split(" ").slice(0, 2).join(" ")].filter((q, i, a) => q && a.indexOf(q) === i);
-  for (const q of tries) {
+  if (!key || !query.trim()) return [];
+  try {
+    const r = await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(key)}&q=${encodeURIComponent(query)}&video_type=film&safesearch=true&per_page=12&order=popular`, { signal: AbortSignal.timeout(10_000) });
+    if (!r.ok) return [];
+    const j = (await r.json()) as { hits?: { id: number; duration: number; videos: Record<string, { url: string; width: number; height: number; thumbnail?: string }> }[] };
+    return (j.hits || []).flatMap((h) => {
+      if (h.duration < minDur) return [];
+      const v = [h.videos.medium, h.videos.large].find((x) => x?.url && x.width >= 1280 && x.width >= x.height * 1.5);
+      const thumb = h.videos.medium?.thumbnail || h.videos.small?.thumbnail || h.videos.tiny?.thumbnail || v?.thumbnail;
+      return v && thumb ? [{ url: v.url, thumb, dur: h.duration, id: h.id }] : [];
+    });
+  } catch { return []; }
+}
+
+const searchSchema = z.object({ shots: z.array(z.object({ queries: z.array(z.string()).describe("3 stock-footage searches for this shot, concrete and visual, 2-5 words each.") })) });
+const pickSchema = z.object({ picks: z.array(z.object({ shot: z.number().int(), choice: z.number().int().describe("The number of the best clip, or 0 if none is good enough."), why: z.string() })) });
+
+const EDITOR_SYSTEM = `You are the editor of a streaming TV commercial for a local business. You choose stock footage for each shot.
+Choose footage that a top agency would use: clearly on-topic for this business and its customers, positive and aspirational, well lit, modern, people and settings that match the area (e.g. a Phoenix home, not a European street). Reject anything off-topic, gloomy, dated, run-down, foreign-looking for a local US business, showing other brands or logos, text, or watermarks. Prefer one consistent look across the shots. It is better to answer 0 (none) than to use a weak clip.`;
+
+/** Picks footage for every shot like an editor: better searches, then a look at the candidates' thumbnails. */
+async function chooseFootage(spot: Spot, brief: string, minDur: number[]): Promise<(Clip | null)[]> {
+  const model = claude(DESIGN_MODEL);
+  let queries: string[][] = spot.scenes.map((s) => [s.footage]);
+  if (model) {
     try {
-      const r = await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(key)}&q=${encodeURIComponent(q)}&video_type=film&safesearch=true&per_page=20&order=popular`, { signal: AbortSignal.timeout(10_000) });
-      if (!r.ok) continue;
-      const j = (await r.json()) as { hits?: { id: number; duration: number; videos: Record<string, { url: string; width: number; height: number }> }[] };
-      for (const h of j.hits || []) {
-        if (used.has(h.id) || h.duration < minDur) continue;
-        const v = [h.videos.medium, h.videos.large, h.videos.small].find((x) => x?.url && x.width >= 1280 && x.width >= x.height * 1.5);
-        if (v) { used.add(h.id); return { url: v.url, w: v.width, h: v.height, dur: h.duration, id: h.id }; }
-      }
-    } catch {}
+      const { output } = await generateText({
+        model, system: EDITOR_SYSTEM, output: Output.object({ schema: searchSchema }), maxOutputTokens: 1500, maxRetries: 1, abortSignal: AbortSignal.timeout(40_000),
+        prompt: `${brief}\n\nShots:\n${spot.scenes.map((s, i) => `${i + 1}. on screen "${s.onscreen}"; narration "${s.say}"; first idea for footage: "${s.footage}"`).join("\n")}\n\nWrite 3 stock-footage searches per shot (in English), in order.`,
+      });
+      queries = (output as z.infer<typeof searchSchema>).shots.map((x, i) => [...x.queries, spot.scenes[i]?.footage || ""].filter(Boolean));
+    } catch (e) { console.error("footage searches failed", e); }
   }
-  return null;
+  // Up to 12 distinct candidates per shot.
+  const pools = await Promise.all(spot.scenes.map(async (_, i) => {
+    const lists = await Promise.all((queries[i] || []).slice(0, 4).map((q) => candidates(q, minDur[i])));
+    const seen = new Set<number>(); const out: Clip[] = [];
+    for (let k = 0; out.length < 12 && k < 12; k++) for (const l of lists) { const c = l[k]; if (c && !seen.has(c.id)) { seen.add(c.id); out.push(c); } }
+    return out.slice(0, 12);
+  }));
+  if (!model) return pools.map((p) => p[0] || null);
+  // One numbered contact sheet per shot for the editor to look at.
+  const sheets = await Promise.all(pools.map(async (pool) => {
+    if (!pool.length) return null;
+    const tiles = await Promise.all(pool.map(async (c, n) => {
+      try {
+        const r = await fetch(c.thumb, { signal: AbortSignal.timeout(8_000) });
+        const img = await sharp(Buffer.from(await r.arrayBuffer())).resize(320, 180, { fit: "cover" }).jpeg().toBuffer();
+        const label = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect x="0" y="0" width="44" height="34" fill="#000" fill-opacity=".75"/><text x="22" y="25" text-anchor="middle" font-family="Arial" font-size="22" font-weight="700" fill="#fff">${n + 1}</text></svg>`);
+        return { input: await sharp(img).composite([{ input: label }]).toBuffer(), left: (n % 4) * 324, top: Math.floor(n / 4) * 184 };
+      } catch { return null; }
+    }));
+    const t = tiles.filter((x) => !!x) as { input: Buffer; left: number; top: number }[];
+    if (!t.length) return null;
+    return (await sharp({ create: { width: 4 * 324, height: Math.ceil(pool.length / 4) * 184, channels: 3, background: "#222" } }).composite(t).jpeg({ quality: 80 }).toBuffer()).toString("base64");
+  }));
+  try {
+    const content = spot.scenes.flatMap((s, i) => sheets[i] ? [{ type: "text" as const, text: `Shot ${i + 1}: on screen "${s.onscreen}"; narration "${s.say}". Candidates:` }, { type: "file" as const, data: sheets[i]!, mediaType: "image/jpeg" }] : [{ type: "text" as const, text: `Shot ${i + 1}: no candidates.` }]);
+    const { output } = await generateText({
+      model, system: EDITOR_SYSTEM, output: Output.object({ schema: pickSchema }), maxOutputTokens: 1500, maxRetries: 1, abortSignal: AbortSignal.timeout(60_000),
+      messages: [{ role: "user", content: [{ type: "text", text: `${brief}\n\nPick the clip for each shot (number, or 0 for none).` }, ...content] }],
+    });
+    const picks = (output as z.infer<typeof pickSchema>).picks;
+    const used = new Set<number>();
+    return spot.scenes.map((_, i) => {
+      const n = picks.find((p) => p.shot === i + 1)?.choice || 0;
+      const c = n > 0 ? pools[i][n - 1] : undefined;
+      if (!c || used.has(c.id)) return null;
+      used.add(c.id); return c;
+    });
+  } catch (e) { console.error("footage pick failed", e); return pools.map(() => null); }
 }
 
 const overlaySchema = z.object({
@@ -66,6 +122,24 @@ async function designOverlays(spot: Spot, brief: string, fonts: [string, string]
   return output as z.infer<typeof overlaySchema>;
 }
 
+const ovFixSchema = z.object({ fixes: z.array(z.object({ shot: z.number().int().describe("Shot number, or 0 for the end card."), problem: z.string(), html: z.string() })) });
+
+/** Looks at each overlay composited over its footage (and the end card) and returns fixed HTML where needed. */
+async function reviewOverlays(spot: Spot, brief: string, htmls: string[], endHtml: string, frames: string[], endFrame: string) {
+  const model = claude(DESIGN_MODEL);
+  if (!model) return [];
+  const content = [
+    ...frames.flatMap((f, i) => [{ type: "text" as const, text: `Shot ${i + 1} as it will appear ("${spot.scenes[i].onscreen}"):` }, { type: "file" as const, data: f, mediaType: "image/jpeg" }]),
+    { type: "text" as const, text: "End card:" }, { type: "file" as const, data: endFrame, mediaType: "image/jpeg" },
+    { type: "text" as const, text: `${brief}\n\nThe overlay HTML:\n${htmls.map((h, i) => `--- shot ${i + 1} ---\n${h}`).join("\n")}\n--- end card ---\n${endHtml}\n\nReview these frames as the creative director. Fix any shot where text is cut off, runs outside the 64px title-safe area, overlaps another element badly, or is hard to read over the footage, and the end card if needed. Return only the fixes, with complete corrected HTML (same rules: root <div class="ov"> 1280x720, scoped <style>, {{LOGO}} only). Return an empty list if all are broadcast-ready.` },
+  ];
+  const { output } = await generateText({
+    model, system: MOTION_SYSTEM, output: Output.object({ schema: ovFixSchema }), maxOutputTokens: 8000, maxRetries: 1, abortSignal: AbortSignal.timeout(90_000),
+    messages: [{ role: "user", content }],
+  });
+  return (output as z.infer<typeof ovFixSchema>).fixes.filter((f) => f.html.includes('class="ov'));
+}
+
 /** Splits the spot's length across its shots in proportion to their narration, after the end card. */
 function timings(spot: Spot) {
   const end = spot.seconds === 15 ? 3 : 4;
@@ -76,17 +150,14 @@ function timings(spot: Spot) {
   return { shots: d.map((x) => Math.round(x * scale * 100) / 100), end };
 }
 
-export type CommercialInput = { spot: Spot; creative: Creative; business: string; host: string; lang: "en" | "es"; logo: string | null; colors: string[]; fonts: [string, string]; brief: string };
+export type CommercialInput = { spot: Spot; creative: Creative; business: string; host: string; lang: "en" | "es"; logo: string | null; photos: string[]; colors: string[]; fonts: [string, string]; brief: string };
 
 /** Makes one watermarked sample commercial and returns the MP4. */
 export async function makeCommercial(c: CommercialInput): Promise<Buffer> {
   const dir = await mkdtemp(path.join(tmpdir(), "spot-"));
   try {
     const { shots, end } = timings(c.spot);
-    const used = new Set<number>();
-    const clips: (Clip | null)[] = [];
-    for (let i = 0; i < c.spot.scenes.length; i++) clips.push(await findClip(c.spot.scenes[i].footage, used, shots[i] + 1));
-    // Download the footage.
+    const clips = await chooseFootage(c.spot, c.brief, shots.map((d) => d + 1));
     const files = await Promise.all(clips.map(async (clip, i) => {
       if (!clip) return null;
       try {
@@ -97,14 +168,42 @@ export async function makeCommercial(c: CommercialInput): Promise<Buffer> {
         return f;
       } catch { return null; }
     }));
+    // Shots without good footage use the business's own photos (slow push-in), else a brand colour field.
+    let p = 0;
+    const stills = await Promise.all(files.map(async (f, i) => {
+      if (f || !c.photos.length) return null;
+      const src = c.photos[p++ % c.photos.length];
+      const out = path.join(dir, `still${i}.jpg`);
+      await writeFile(out, await sharp(Buffer.from(src.split(",")[1], "base64")).resize(2560, 1440, { fit: "cover", position: "attention" }).jpeg({ quality: 88 }).toBuffer());
+      return out;
+    }));
 
     // The on-screen text and end card, designed for the brand, rendered as transparent stills.
     const ov = await designOverlays(c.spot, c.brief, c.fonts, !!c.logo).catch((e) => { console.error("overlay design failed", e); return null; });
     const assets: Record<string, string> = c.logo ? { LOGO: c.logo } : {};
     const fallbackScene = (t: string) => `<div class="ov"><style>.ov{width:1280px;height:720px;position:relative}.ov .t{position:absolute;left:64px;bottom:72px;max-width:900px;padding:18px 26px;background:${c.colors[0] || "#1F3A5F"};color:#fff;font:800 52px/1.05 '${c.fonts[0]}',sans-serif}</style><div class="t">${t.replace(/</g, "&lt;")}</div></div>`;
     const fallbackEnd = `<div class="ov"><style>.ov{width:1280px;height:720px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:${c.colors[0] || "#1F3A5F"};color:#fff;font-family:'${c.fonts[1]}',sans-serif}.ov img{max-width:520px;max-height:200px}.ov .w{font:700 40px '${c.fonts[0]}',sans-serif}</style>${c.logo ? '<img src="{{LOGO}}">' : `<div class="w">${c.business.replace(/</g, "&lt;")}</div>`}<div class="w">${c.host}</div></div>`;
-    const htmls = c.spot.scenes.map((s, i) => ov?.scenes[i]?.html || fallbackScene(s.onscreen));
-    const pngs = await renderBanners([...htmls.map((html) => ({ w: W, h: H, html, fonts: c.fonts, assets, transparent: true })), { w: W, h: H, html: ov?.endcard || fallbackEnd, fonts: c.fonts, assets }]);
+    const htmls: string[] = c.spot.scenes.map((s, i) => ov?.scenes[i]?.html || fallbackScene(s.onscreen));
+    let endHtml = ov?.endcard || fallbackEnd;
+    const draw = () => renderBanners([...htmls.map((html) => ({ w: W, h: H, html, fonts: c.fonts, assets, transparent: true })), { w: W, h: H, html: endHtml, fonts: c.fonts, assets }]);
+    let pngs = await draw();
+    // Creative director's check: each overlay over its real footage, fixed if anything is cut off or hard to read.
+    if (ov) {
+      const bgs = await Promise.all(c.spot.scenes.map(async (_, i) => {
+        try {
+          if (clips[i]) { const r = await fetch(clips[i]!.thumb, { signal: AbortSignal.timeout(8_000) }); return await sharp(Buffer.from(await r.arrayBuffer())).resize(W, H, { fit: "cover" }).toBuffer(); }
+          if (stills[i]) return await sharp(stills[i]!).resize(W, H, { fit: "cover" }).toBuffer();
+        } catch {}
+        return await sharp({ create: { width: W, height: H, channels: 3, background: c.colors[0] || "#1F3A5F" } }).png().toBuffer();
+      }));
+      const frames = await Promise.all(htmls.map(async (_, i) => (await sharp(bgs[i]).composite([{ input: pngs[i] }]).resize(960, 540).jpeg({ quality: 82 }).toBuffer()).toString("base64")));
+      const endFrame = (await sharp(pngs[htmls.length]).resize(960, 540).jpeg({ quality: 82 }).toBuffer()).toString("base64");
+      const fixes = await reviewOverlays(c.spot, c.brief, htmls, endHtml, frames, endFrame).catch((e) => { console.error("overlay review failed", e); return []; });
+      if (fixes.length) {
+        for (const f of fixes) { if (f.shot === 0) endHtml = f.html; else if (htmls[f.shot - 1]) htmls[f.shot - 1] = f.html; }
+        pngs = await draw();
+      }
+    }
     await Promise.all(pngs.map((p, i) => writeFile(path.join(dir, `ov${i}.png`), p)));
     await writeFile(path.join(dir, "wm.png"), await sharp(Buffer.from(watermarkSvg(W, H, c.lang, true))).png().toBuffer());
 
@@ -116,12 +215,17 @@ export async function makeCommercial(c: CommercialInput): Promise<Buffer> {
     const segs: string[] = [];
     shots.forEach((d, i) => {
       const f = files[i];
+      const still = stills[i];
       if (f) args.push("-ss", "0.3", "-t", String(d), "-i", f);
+      else if (still) args.push("-loop", "1", "-t", String(d), "-i", still);
       else args.push("-f", "lavfi", "-t", String(d), "-i", `color=c=${(c.colors[0] || "#1F3A5F").replace("#", "0x")}:s=${W}x${H}:r=${FPS}`);
       const vi = n++;
       args.push("-loop", "1", "-t", String(d), "-i", path.join(dir, `ov${i}.png`));
       const oi = n++;
-      filters.push(`[${vi}:v]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},fps=${FPS},setsar=1,format=yuv420p,trim=duration=${d},setpts=PTS-STARTPTS[b${i}]`);
+      const frames = Math.round(d * FPS);
+      filters.push(stills[i] && !f
+        ? `[${vi}:v]zoompan=z='min(zoom+0.0007,1.15)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=${FPS},setsar=1,format=yuv420p,trim=duration=${d},setpts=PTS-STARTPTS[b${i}]`
+        : `[${vi}:v]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},fps=${FPS},setsar=1,format=yuv420p,trim=duration=${d},setpts=PTS-STARTPTS[b${i}]`);
       filters.push(`[${oi}:v]format=rgba,fade=t=in:st=0.3:d=0.45:alpha=1[o${i}]`);
       filters.push(`[b${i}][o${i}]overlay=0:0:shortest=1,fade=t=in:st=0:d=0.2,fade=t=out:st=${Math.max(0, d - 0.2)}:d=0.2[s${i}]`);
       segs.push(`[s${i}]`);

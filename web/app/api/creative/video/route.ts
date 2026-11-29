@@ -10,7 +10,7 @@ import { isUuid, secretRpc } from "@/lib/server";
 // the reply; the page polls /api/creative and shows a countdown until the video is ready. One of each per business.
 
 export const maxDuration = 300;
-const ETA: Record<15 | 30, number> = { 15: 120, 30: 180 };
+const ETA: Record<15 | 30, number> = { 15: 170, 30: 230 };
 
 type Row = { business: string; website: string; lang?: string; plan: Plan; creative: Creative | null };
 
@@ -39,7 +39,9 @@ export async function POST(req: Request) {
     try {
       const d = c.designs?.[0];
       const colors = d?.palette?.length ? d.palette : c.brand?.colors || [];
-      const logo = (await studioAssets({ logo: c.brand?.logo, icon: c.brand?.icon, images: [] })).find((a) => a.key === "LOGO")?.dataUrl || null;
+      const assets = await studioAssets({ logo: c.brand?.logo, icon: c.brand?.icon, images: c.brand?.images || [] });
+      const logo = assets.find((a) => a.key === "LOGO")?.dataUrl || null;
+      const photos = assets.filter((a) => a.key.startsWith("PHOTO")).map((a) => a.dataUrl);
       const host = row.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
       const brief = [
         `Business: ${row.business} (${host}). Offer: ${row.plan.learned.offer}. Area: ${row.plan.learned.area}.`,
@@ -47,7 +49,7 @@ export async function POST(req: Request) {
         d ? `The campaign's look (match it): "${d.name}". ${d.idea} ${d.direction || ""}` : "",
         row.lang === "es" ? "The on-screen text is in Spanish (final, use as given)." : "",
       ].filter(Boolean).join("\n");
-      const mp4 = await makeCommercial({ spot, creative: c, business: row.business, host, lang: row.lang === "es" ? "es" : "en", logo, colors,
+      const mp4 = await makeCommercial({ spot, creative: c, business: row.business, host, lang: row.lang === "es" ? "es" : "en", logo, photos, colors,
         fonts: [d?.headFont || "Montserrat", d?.bodyFont || "Inter"], brief });
       const blob = await put(`sample-ads/${sid}/spot-${seconds}-${Date.now().toString(36)}.mp4`, mp4, { access: "public", contentType: "video/mp4", addRandomSuffix: true });
       v = { seconds, status: "ready", url: blob.url, started: started.started };
