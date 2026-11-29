@@ -20,7 +20,9 @@ function view(id: string, c: Creative | null) {
     status: c?.status || "none",
     started: c?.started || null, eta: c?.eta || STUDIO_ETA,
     looks: ready ? looks : [],
-    banners: ready ? looks.flatMap((l) => BANNER_SIZES.map((s) => ({ w: s.w, h: s.h, v: l.v, name: s.name, src: `/api/creative/banner?id=${id}&s=${s.w}x${s.h}&v=${l.v}&r=${c?.finished || 0}` }))) : [],
+    // Only the sizes that exist: a studio size whose design failed is left out rather than shown broken.
+    banners: ready ? looks.flatMap((l) => BANNER_SIZES.filter((s) => c?.mode !== "studio" || !!c.designs?.find((d) => d.v === l.v)?.html[`${s.w}x${s.h}`])
+      .map((s) => ({ w: s.w, h: s.h, v: l.v, name: s.name, src: `/api/creative/banner?id=${id}&s=${s.w}x${s.h}&v=${l.v}&r=${c?.finished || 0}` }))) : [],
     // The narration is shown as text; the voice is chosen once the account is open and funded.
     spots: ready ? (copy?.spots || []).map((s) => ({ seconds: s.seconds, scenes: s.scenes.map((x) => ({ onscreen: x.onscreen, say: x.say })) })) : [],
     videos: [c?.v15, c?.v30].filter(Boolean).map((v) => ({ ...v!, stale: videoStale(v) })),

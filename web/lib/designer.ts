@@ -106,29 +106,37 @@ export async function artDirect(b: BrandBrief, assets: Asset[], copy: CreativeCo
 
 const htmlSchema = z.object({ html: z.string().describe("The complete HTML fragment for this size.") });
 
-/** One concept: the 300x250 first (the master that sets the look), then the other sizes from it, in parallel. */
-export async function designConcept(c: Concept, b: BrandBrief, assets: Asset[], copy: CreativeCopy): Promise<DesignedConcept> {
-  const model = claude(DESIGN_MODEL)!;
+function conceptBrief(c: Concept, b: BrandBrief, assets: Asset[], copy: CreativeCopy) {
   const angle: BannerCopy = copy.banners[c.angle] || copy.banners[0];
-  const brief = `${brandText(b, assets, copy)}
+  return `${brandText(b, assets, copy)}
 
 The concept to design: "${c.name}". ${c.idea}
 Art direction: ${c.direction}
 Fonts: headlines "${c.headFont}", body and button "${c.bodyFont}".
 Copy for every size: headline "${angle.headline}" | supporting line "${angle.line}" | button "${angle.cta}" | 320x50 line "${copy.short}".`;
-  const one = async (size: SizeKey, extra: string) => {
-    const { output } = await generateText({
-      model, system: DESIGN_SYSTEM, messages: withImages(brief, assets, extra),
-      output: Output.object({ schema: htmlSchema }), maxOutputTokens: 6000, maxRetries: 1, abortSignal: AbortSignal.timeout(110_000),
-    });
-    return (output as { html: string }).html;
-  };
-  const master = await one("300x250", "Design the 300x250 medium rectangle. It is the master that sets this concept's look for every other size.");
-  const rest = await Promise.all(SIZE_KEYS.filter((k) => k !== "300x250").map(async (k) => {
-    const html = await one(k, `Here is the approved 300x250 master for this concept:\n${master}\n\nNow design the ${k} size in the same visual language (same fonts, colours, devices and photo treatment), composed specifically for a ${k} format.`).catch(() => "");
-    return [k, html] as const;
-  }));
-  return { ...c, html: { "300x250": master, ...Object.fromEntries(rest) } };
+}
+
+async function designOne(brief: string, assets: Asset[], extra: string) {
+  const model = claude(DESIGN_MODEL)!;
+  const { output } = await generateText({
+    model, system: DESIGN_SYSTEM, messages: withImages(brief, assets, extra),
+    output: Output.object({ schema: htmlSchema }), maxOutputTokens: 6000, maxRetries: 1, abortSignal: AbortSignal.timeout(110_000),
+  });
+  return (output as { html: string }).html;
+}
+
+/** One size of a concept, in the visual language of its approved 300x250 master; one more try if the first fails. */
+export async function designSize(c: Concept, b: BrandBrief, assets: Asset[], copy: CreativeCopy, size: SizeKey, master: string) {
+  const extra = `Here is the approved 300x250 master for this concept:\n${master}\n\nNow design the ${size} size in the same visual language (same fonts, colours, devices and photo treatment), composed specifically for a ${size} format.`;
+  const brief = conceptBrief(c, b, assets, copy);
+  return designOne(brief, assets, extra).catch(() => designOne(brief, assets, extra)).catch((e) => { console.error("size design failed twice", c.name, size, e); return ""; });
+}
+
+/** One concept: the 300x250 first (the master that sets the look), then the other sizes from it, in parallel. */
+export async function designConcept(c: Concept, b: BrandBrief, assets: Asset[], copy: CreativeCopy): Promise<DesignedConcept> {
+  const master = await designOne(conceptBrief(c, b, assets, copy), assets, "Design the 300x250 medium rectangle. It is the master that sets this concept's look for every other size.");
+  const rest = await Promise.all(SIZE_KEYS.filter((k) => k !== "300x250").map(async (k) => [k, await designSize(c, b, assets, copy, k, master)] as const));
+  return { ...c, html: { "300x250": master, ...Object.fromEntries(rest.filter(([, h]) => h)) } };
 }
 
 export async function reviewConcept(d: DesignedConcept, renders: Record<string, Buffer>, b: BrandBrief, assets: Asset[], copy: CreativeCopy, measured: Record<string, string[]> = {}) {

@@ -35,9 +35,10 @@ export type Video = { seconds: 15 | 30; status: "rendering" | "ready" | "failed"
 export const VIDEO_VERSION = 4;
 const EDITOR_SINCE = 1795911257319;
 export const videoStale = (v?: Video | null) => !!v && v.status !== "rendering" && (v.ver ?? ((v.started || 0) >= EDITOR_SINCE ? 3 : 1)) < VIDEO_VERSION;
-/** The banner watermark's version: 2 = drawn with real fonts. Studio banners from before are re-drawn from their
- *  saved designs (no new design, same ads) the next time the plan is opened. */
-export const WATERMARK_VERSION = 2;
+/** The banner set's repair version: 2 = watermark drawn with real fonts; 3 = sizes whose design had failed are
+ *  designed and filled in. Older studio sets are re-drawn from their saved designs (same ads) the next time the
+ *  plan is opened. */
+export const WATERMARK_VERSION = 3;
 
 export type Creative = {
   /** Banner watermark version (see WATERMARK_VERSION) and when a re-draw started. */

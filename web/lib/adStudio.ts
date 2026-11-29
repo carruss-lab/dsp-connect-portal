@@ -1,6 +1,6 @@
 import { studioAssets } from "./bannerAssets";
 import { adHost, WATERMARK_VERSION, writeCreative, type Creative } from "./creative";
-import { artDirect, designConcept, reviewConcept, SIZE_KEYS, type BrandBrief, type DesignedConcept } from "./designer";
+import { artDirect, designConcept, designSize, reviewConcept, SIZE_KEYS, type BrandBrief, type DesignedConcept } from "./designer";
 import type { Plan } from "./plan";
 import { measureOverflow, renderBanners } from "./render";
 import type { Signals } from "./scan";
@@ -66,6 +66,8 @@ export async function runStudio(id: string) {
   }
 }
 
+const d0Ok = (ds: NonNullable<Creative["designs"]>) => ds.every((d) => !!d.html["300x250"]);
+
 /** Re-draws a finished studio set from its saved designs with the current watermark: the same ads, no new design. */
 export async function rewatermark(id: string) {
   const s = await secretRpc<Row | null>("strategy_get", { p_id: id });
@@ -75,6 +77,20 @@ export async function rewatermark(id: string) {
   try {
     const assets = await studioAssets(c.brand);
     const assetMap = Object.fromEntries(assets.map((a) => [a.key, a.dataUrl]));
+    // Sizes whose design failed the first time are designed now, from the concept's 300x250 master.
+    const missing = c.designs.some((d) => SIZE_KEYS.some((k) => !d.html[k]));
+    if (missing && c.copy && d0Ok(c.designs)) {
+      const host = adHost(s.website);
+      const brief: BrandBrief = {
+        business: s.business, host, industry: s.industry, area: s.plan.learned.area || s.market, offer: s.plan.learned.offer, customer: s.plan.learned.customer, lang,
+        colors: c.brand.colors, fonts: c.brand.fonts || [], serif: c.brand.serif, siteTitle: s.signals?.title || "", siteDescription: s.signals?.description || "", headings: s.signals?.headings || [],
+      };
+      await Promise.all(c.designs.flatMap((d) => SIZE_KEYS.filter((k) => !d.html[k]).map(async (k) => {
+        const html = await designSize({ name: d.name, idea: d.idea, direction: d.direction || "", headFont: d.headFont, bodyFont: d.bodyFont, angle: d.angle, palette: d.palette || [] }, brief, assets, c.copy!, k, d.html["300x250"]);
+        if (html) d.html[k] = html;
+      })));
+      await save(id, { designs: c.designs });
+    }
     for (const d of c.designs) {
       const keys = SIZE_KEYS.filter((k) => d.html[k]);
       const pngs = await renderBanners(keys.map((k) => { const [w, h] = dims(k); return { w, h, html: d.html[k], fonts: [d.headFont, d.bodyFont], assets: assetMap }; }));
