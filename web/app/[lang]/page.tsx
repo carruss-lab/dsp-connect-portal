@@ -159,7 +159,7 @@ export default async function Home() {
                   <li>{t(`${SHARE_PCT}% of the ad spend you manage`, `El ${SHARE_PCT}% del gasto publicitario que administra`)}</li>
                   <li>{t(`Each client set up within ${SETUP_DAYS} days`, `Cada cliente configurado en ${SETUP_DAYS} días`)}</li>
                 </ul>
-                <Link className="btn btn-line" href="/agencies" style={{ alignSelf: "flex-start" }}>{t("Ask about an agency agreement", "Pregunte por un acuerdo de agencia")}</Link>
+                <Link className="btn btn-line" href="/agencies" style={{ alignSelf: "flex-start" }}>{t("See the agency program", "Ver el programa para agencias")}</Link>
               </article>
             </div>
             <p className="small">{t("No monthly platform fee. Our fee is included in the price of your ads.", "Sin tarifa mensual de plataforma. Nuestra tarifa está incluida en el precio de sus anuncios.")}</p>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { Footer, Header, TalkBand } from "@/components/Chrome";
-import LeadForm from "@/components/LeadForm";
 import { PARTNERSTACK_AGENCY_URL, SETUP_DAYS, SHARE_PCT, PARTNER_PCT } from "@/lib/site";
 import VideoEmbed from "@/components/VideoEmbed";
 import PlannerVideo from "@/components/PlannerVideo";
@@ -55,10 +54,16 @@ export default async function Agencies() {
             </div>
             <div className="card formcard stack g16">
               <div className="stack g8">
-                <h2 className="h3" style={{ fontSize: 18 }}>{t("Ask about an agency agreement", "Pregunte por un acuerdo de agencia")}</h2>
-                <p className="small">{t("We reply within one business day.", "Respondemos en un día hábil.")}</p>
+                <h2 className="h3" style={{ fontSize: 18 }}>{t("Join in three steps", "Únase en tres pasos")}</h2>
+                <p className="small">{t("No form to fill in here and no waiting for a reply: you apply directly.", "Aquí no hay formulario que llenar ni respuesta que esperar: usted solicita directamente.")}</p>
               </div>
-              <LeadForm kind="agency" cta={t("Request agreement details", "Solicitar detalles del acuerdo")} />
+              <ol className="stack g12" style={{ margin: 0, paddingLeft: 20 }}>
+                <li><b>{t("Apply on PartnerStack.", "Solicite en PartnerStack.")}</b> {t("About two minutes. It is where you accept the program terms and set up your payouts.", "Unos dos minutos. Ahí acepta los términos del programa y configura sus pagos.")}</li>
+                <li><b>{t("Get your agency link.", "Reciba su enlace de agencia.")}</b> {t("PartnerStack emails you when you are approved. Every client you bring through your link is credited to your agency.", "PartnerStack le escribe cuando lo aprueban. Cada cliente que traiga con su enlace se acredita a su agencia.")}</li>
+                <li><b>{t("Bring your first client.", "Traiga a su primer cliente.")}</b> {t("Start with a free ad plan and sample ads in their brand, then open and fund their account. We do the setup.", "Empiece con un plan de anuncios gratis y anuncios de muestra con su marca; luego abra su cuenta y cárguela. Nosotros hacemos la configuración.")}</li>
+              </ol>
+              <a className="btn btn-blue" href={PARTNERSTACK_AGENCY_URL} target="_blank" rel="noopener noreferrer">{t("Join the agency program", "Unirse al programa de agencias")}</a>
+              <p className="small">{t("Questions first? Ask in the chat on this page, any hour.", "¿Preguntas antes? Use el chat de esta página, a cualquier hora.")} <Link href="/planner">{t("Try the free ad planner", "Pruebe el planificador gratis")}</Link>.</p>
             </div>
           </div>
         </section>

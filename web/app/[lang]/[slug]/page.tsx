@@ -88,7 +88,7 @@ export default async function ComparePage({ params }: PageProps<"/[lang]/[slug]"
                 <div key={s}><div className="money">{money(s)}</div><div className="small">{t(`a month at $${s / 1000}k spend`, `al mes con $${s / 1000} mil de gasto`)}</div></div>
               ))}
             </div>
-            <Link className="btn btn-line" href="/agencies" style={{ alignSelf: "flex-start" }}>{t("Ask about an agency agreement", "Pregunte por un acuerdo para agencias")}</Link>
+            <Link className="btn btn-line" href="/agencies" style={{ alignSelf: "flex-start" }}>{t("See the agency program", "Ver el programa para agencias")}</Link>
           </article>
         </section>
 

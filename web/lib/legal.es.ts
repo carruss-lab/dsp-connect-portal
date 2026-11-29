@@ -47,7 +47,7 @@ export const TERMS_ES: Part[] = [
 export const PRIVACY_ES: Part[] = [
   ["Quiénes somos", [`DSP Connect es un servicio de ${LEGAL_ENTITY}. Esta política cubre este sitio web y el servicio DSP Connect.`]],
   ["Qué recopilamos", [
-    "Lo que usted nos da: su nombre, nombre del negocio, correo, teléfono, sitio web, industria, zona, presupuesto y objetivos, cuando abre la demostración, abre una cuenta, pregunta por un acuerdo para agencias o nos escribe.",
+    "Lo que usted nos da: su nombre, nombre del negocio, correo, teléfono, sitio web, industria, zona, presupuesto y objetivos, cuando abre la demostración, hace un plan de anuncios, abre una cuenta o nos escribe.",
     "Datos de pago: su pago lo recibe Stripe. Nosotros recibimos la confirmación y el monto. Nunca vemos ni guardamos los datos completos de su tarjeta o de su banco.",
     "Cómo se usa el sitio: páginas visitadas, la página o campaña que lo trajo aquí, e información general del dispositivo y del navegador. La usamos de forma combinada para ver qué páginas son útiles. No usamos cookies publicitarias en este sitio web.",
     "Los datos que escribe en nuestros formularios (como su nombre, negocio, industria y zona) también se recuerdan en su propio navegador, para que el sitio pueda saludarlo, llenar formularios por usted y llevarlo de vuelta a su demostración o a su página de configuración. Se quedan en su dispositivo; use \"¿No es usted?\" en la parte superior de cualquier página para borrarlos.",

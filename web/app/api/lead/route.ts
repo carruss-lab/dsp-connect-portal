@@ -21,6 +21,8 @@ export async function POST(req: Request) {
   const t = (en: string, sp: string) => (es ? sp : en);
 
   const kind = clean(body.kind, 20);
+  // Agency enquiries were retired on 2026-11-29: agencies apply directly on PartnerStack.
+  if (kind === "agency") return NextResponse.json({ error: `Agencies now join directly: ${PARTNERSTACK_AGENCY_URL}` }, { status: 410 });
   if (!KINDS.includes(kind as (typeof KINDS)[number])) {
     return NextResponse.json({ error: t("Unknown form.", "Formulario desconocido.") }, { status: 400 });
   }

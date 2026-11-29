@@ -41,7 +41,7 @@ const saveLink = (subject: string, kind: string, channel: string, name: string) 
 
 /** The team's own channels. Fixed ids so each is created once and found again. */
 export const INTERNAL = {
-  leads: { id: "00000000-0000-4000-8000-000000000001", name: "dsp-leads", purpose: "New demo opens, ad plans, sign-ups and agency enquiries, as they happen." },
+  leads: { id: "00000000-0000-4000-8000-000000000001", name: "dsp-leads", purpose: "New demo opens, ad plans and sign-ups, as they happen." },
   payments: { id: "00000000-0000-4000-8000-000000000002", name: "dsp-payments", purpose: "Every payment received. Each one starts the 14-day setup clock." },
   setup: { id: "00000000-0000-4000-8000-000000000003", name: "dsp-client-setup", purpose: "Briefs, plan confirmations and plan changes from paying clients: what to build or change next." },
   daily: { id: "00000000-0000-4000-8000-000000000004", name: "dsp-daily", purpose: "The daily team list (8:00 Phoenix): what needs doing today, most urgent first." },
@@ -85,21 +85,27 @@ export async function ensureChannel(name: string, priv: boolean): Promise<{ id: 
 }
 
 let team: string[] | null = null;
-/** Everyone on the team (full members, not guests, not apps). */
+let finId: string | null = null;
+/** Everyone on the team (full members, not guests, not apps). Also finds Fin, Intercom's app in this workspace. */
 async function teamIds(): Promise<string[]> {
   if (team) return team;
   const r = await slack("users.list", { limit: "500" });
-  type U = { id: string; deleted?: boolean; is_bot?: boolean; is_restricted?: boolean; is_app_user?: boolean };
-  team = r.ok ? ((r.members as U[]) || []).filter((u) => !u.deleted && !u.is_bot && !u.is_app_user && !u.is_restricted && u.id !== "USLACKBOT").map((u) => u.id) : [];
+  type U = { id: string; name?: string; real_name?: string; deleted?: boolean; is_bot?: boolean; is_restricted?: boolean; is_app_user?: boolean };
+  const all = r.ok ? ((r.members as U[]) || []) : [];
+  team = all.filter((u) => !u.deleted && !u.is_bot && !u.is_app_user && !u.is_restricted && u.id !== "USLACKBOT").map((u) => u.id);
+  finId = process.env.SLACK_FIN_USER_ID || all.find((u) => !u.deleted && u.is_bot && /^fin$/i.test((u.real_name || u.name || "").trim()))?.id || null;
   return team;
 }
-/** Puts the team in a channel, and Fin too when asked (set SLACK_FIN_USER_ID to Fin's member id in Slack). */
-async function inviteTeam(channel: string, withFin: boolean) {
+/** Puts the team in a channel, and Fin too when asked, so Fin answers first there. */
+async function inviteTeam(channel: string, withFin: boolean): Promise<boolean> {
   const ids = [...(await teamIds())];
-  const fin = process.env.SLACK_FIN_USER_ID;
   if (ids.length) await slack("conversations.invite", { channel, users: ids.join(","), force: true }, ["already_in_channel", "cant_invite_self"]);
-  if (withFin && fin) await slack("conversations.invite", { channel, users: fin }, ["already_in_channel", "cant_invite_self"]);
+  if (!withFin || !finId) return false;
+  const r = await slack("conversations.invite", { channel, users: finId }, ["already_in_channel", "cant_invite_self"]);
+  return r.ok || r.error === "already_in_channel";
 }
+/** Whether Fin was found in the workspace. */
+export async function finFound(): Promise<boolean> { await teamIds(); return !!finId; }
 
 /** A team channel, created the first time it is needed. */
 export async function internal(key: InternalKey): Promise<string | null> {
@@ -217,6 +223,7 @@ export async function inviteExternal(subject: string, email?: string): Promise<{
   if (!link) return { ok: false, error: "no_channel" };
   const to = (email || (await subjectOf(subject))?.email || "").trim().toLowerCase();
   if (!to) return { ok: false, error: "no_email" };
+  await inviteTeam(link.channel_id, true); // the team and Fin are there before the guest arrives
   const r = await slack("conversations.inviteShared", { channel: link.channel_id, emails: [to], external_limited: true });
   if (!r.ok) return { ok: false, error: r.error, channel: link.channel_name || "" };
   await secretRpc("slack_link_invited", { p_subject: subject, p_email: to }).catch(() => null);
@@ -288,7 +295,7 @@ We keep clients by being proactive and over-communicating wins. Slack is where t
 |client-(business)|The business owner, our team, Fin|Welcome, every setup step, going live, the weekly summary, budget notices, wins|
 |partner-(name)|The Sales Partner and their reps, our team, Fin|A client they brought paid, went live or is running low; commission paid; wins for their clients|
 |agency-(name)|The agency's people, our team, Fin|One thread per client. We never contact an agency's clients|
-|dsp-leads|Team only|Demo opens, ad plans, sign-ups, agency enquiries|
+|dsp-leads|Team only|Demo opens, ad plans, sign-ups|
 |dsp-payments|Team only|Every payment|
 |dsp-client-setup|Team only|Briefs, plan confirmations, plan changes, new client channels|
 |dsp-daily|Team only|The daily list of what needs doing|
@@ -326,7 +333,12 @@ export async function setupWorkspace(): Promise<string[]> {
     const c = await slack("conversations.canvases.create", { channel_id: daily, document_content: { type: "markdown", markdown: PLAYBOOK } }, ["channel_canvas_already_exists"]);
     out.push(c.ok ? "Playbook added as the canvas of #dsp-daily." : c.error === "channel_canvas_already_exists" ? "Playbook canvas already there." : `Playbook canvas not added (${c.error}).`);
   }
-  out.push(process.env.SLACK_FIN_USER_ID ? "Fin will be added to each new client, partner and agency channel." : "Fin is not set yet (SLACK_FIN_USER_ID): new channels get the team only.");
+  // Fin joins every client, partner and agency channel that exists already, and each new one.
+  if (await finFound()) {
+    let n = 0;
+    for (const l of await allLinks()) if (l.kind !== "internal" && (await inviteTeam(l.channel_id, true))) n++;
+    out.push(`Fin is in the workspace and in ${n} client, partner and agency channel${n === 1 ? "" : "s"}; it is added to each new one.`);
+  } else out.push("Fin was not found in this Slack workspace: connect Slack in Intercom (Settings > Channels > Slack).");
   return out;
 }
 
