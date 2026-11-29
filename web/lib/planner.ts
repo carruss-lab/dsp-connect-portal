@@ -16,6 +16,8 @@ export const MODELS = (process.env.PLANNER_MODEL || "anthropic/claude-sonnet-5.5
 /** With our own Claude API key (ANTHROPIC_API_KEY) the planner calls Claude directly, billed to our Anthropic account,
  *  and only falls back to the AI Gateway models above if that fails (key revoked, spending limit reached). */
 const anthropic = process.env.ANTHROPIC_API_KEY ? createAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY }) : null;
+/** Claude called directly with our own key, or null when the key isn't set (the ad designer needs it). */
+export const claude = (id: string) => (anthropic ? (anthropic(id) as LanguageModel) : null);
 const DIRECT = anthropic ? (process.env.PLANNER_CLAUDE_MODEL || "claude-sonnet-5-5,claude-haiku-5-5").split(",").map((m) => m.trim()).filter(Boolean) : [];
 export const ATTEMPTS: { label: string; model: LanguageModel }[] = [
   ...DIRECT.map((id) => ({ label: `anthropic-direct/${id}`, model: anthropic!(id) as LanguageModel })),

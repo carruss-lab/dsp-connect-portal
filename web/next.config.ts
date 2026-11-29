@@ -5,6 +5,13 @@ const nextConfig: NextConfig = {
   turbopack: { root: path.join(__dirname) },
   // The site's root layout sits under [lang], so addresses that match no page get one 404 page of their own.
   experimental: { globalNotFound: true },
+  // The ad studio renders banners in a headless Chromium that ships as files, not as bundled code.
+  serverExternalPackages: ["@sparticuz/chromium", "playwright-core", "sharp"],
+  outputFileTracingIncludes: {
+    "/api/creative": ["./node_modules/@sparticuz/chromium/bin/**"],
+    "/api/creative/banner": ["./assets/fonts/**"],
+    "/api/creative/banner-test": ["./assets/fonts/**"],
+  },
   // Addresses from the old site that people may still have saved or that search engines still list.
   async redirects() {
     return [

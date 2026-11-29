@@ -58,3 +58,39 @@ export async function bannerFonts() {
 
 /** Unlocks the clean (unwatermarked) banners of one plan: for the team and the client's setup, never the public page. */
 export const cleanToken = (id: string) => createHmac("sha256", process.env.SERVER_SECRET || "dev").update(`banner:${id}`).digest("hex").slice(0, 24);
+
+export type StudioAsset = { key: string; dataUrl: string; w: number; h: number; note: string };
+
+/** The logo and up to 4 photos for the ad studio: shown to the designer, and swapped in for {{LOGO}} / {{PHOTO_n}}. */
+export async function studioAssets(brand: { logo?: string | null; icon?: string | null; images?: string[] } | undefined): Promise<StudioAsset[]> {
+  const out: StudioAsset[] = [];
+  const logoUrl = brand?.logo || brand?.icon;
+  if (logoUrl) {
+    const img = await fetchImage(logoUrl, 3_000_000);
+    if (img) {
+      try {
+        const buf = await sharp(img.bytes, { density: 300 }).trim({ threshold: 10 }).resize({ width: 800, height: 320, fit: "inside" }).png().toBuffer();
+        const m = await sharp(buf).metadata();
+        const stats = await sharp(buf).stats();
+        const light = stats.channels.slice(0, 3).every((c) => c.mean > 200) && !stats.isOpaque;
+        if ((m.width || 0) >= 24) out.push({ key: "LOGO", dataUrl: toData("image/png", buf), w: m.width || 0, h: m.height || 0, note: `the business's logo${!stats.isOpaque ? " (transparent background" + (light ? ", light-coloured: needs a dark background)" : ")") : " (solid background)"}` });
+      } catch {}
+    }
+  }
+  let n = 0;
+  for (const u of (brand?.images || []).slice(0, 8)) {
+    if (n >= 4) break;
+    const img = await fetchImage(u, 8_000_000);
+    if (!img) continue;
+    try {
+      const meta = await sharp(img.bytes).metadata();
+      if ((meta.width || 0) < 400 || (meta.height || 0) < 250) continue;
+      if ((await sharp(img.bytes).stats()).entropy < 4.5) continue;
+      const buf = await sharp(img.bytes).rotate().resize({ width: 1400, height: 1400, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer();
+      const m = await sharp(buf).metadata();
+      n++;
+      out.push({ key: `PHOTO_${n}`, dataUrl: toData("image/jpeg", buf), w: m.width || 0, h: m.height || 0, note: "photo from their website" });
+    } catch {}
+  }
+  return out;
+}

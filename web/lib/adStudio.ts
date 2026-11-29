@@ -1,0 +1,65 @@
+import { studioAssets } from "./bannerAssets";
+import { writeCreative, type Creative } from "./creative";
+import { artDirect, designConcept, reviewConcept, SIZE_KEYS, type BrandBrief, type DesignedConcept } from "./designer";
+import type { Plan } from "./plan";
+import { renderBanners } from "./render";
+import type { Signals } from "./scan";
+import { secretRpc } from "./server";
+import { watermark } from "./watermark";
+
+// Runs the ad studio for one saved plan: ad copy, art direction, design, render, review, watermark, store.
+// Without our own Claude key it falls back to the brand templates so nobody is left without sample ads.
+
+export const STUDIO_ETA = 150; // seconds, for the countdown
+type Row = { business: string; website: string; industry: string; market: string; lang?: string; plan: Plan; signals: Signals | null; creative: Creative | null };
+
+const save = (id: string, c: Partial<Creative>) => secretRpc("strategy_creative_set", { p_id: id, p_creative: c });
+const dims = (k: string) => k.split("x").map(Number) as [number, number];
+
+export async function runStudio(id: string) {
+  const s = await secretRpc<Row | null>("strategy_get", { p_id: id });
+  if (!s?.plan) return;
+  const lang = s.lang === "es" ? "es" : "en";
+  const host = s.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
+  const brand = { ...(s.signals?.brand || { logo: null, icon: null, colors: [], images: [], serif: false, fonts: [] }), name: s.business };
+  try {
+    let copy = s.creative?.copy;
+    let copyModel = s.creative?.copy_model;
+    if (!copy) ({ copy, model: copyModel } = await writeCreative(s.plan, s.business, s.website, s.signals, lang));
+    await save(id, { copy, copy_model: copyModel, brand });
+
+    const assets = await studioAssets(brand);
+    const brief: BrandBrief = {
+      business: s.business, host, industry: s.industry, area: s.plan.learned.area || s.market, offer: s.plan.learned.offer, customer: s.plan.learned.customer, lang,
+      colors: brand.colors, fonts: brand.fonts || [], serif: brand.serif, siteTitle: s.signals?.title || "", siteDescription: s.signals?.description || "", headings: s.signals?.headings || [],
+    };
+    const concepts = await artDirect(brief, assets, copy).catch((e) => { console.error("art direction failed", e); return null; });
+    if (!concepts) { await save(id, { status: "ready", mode: "template", finished: Date.now() }); return; }
+
+    const assetMap = Object.fromEntries(assets.map((a) => [a.key, a.dataUrl]));
+    const done: DesignedConcept[] = [];
+    await Promise.all(concepts.map(async (c, v) => {
+      let d: DesignedConcept;
+      try { d = await designConcept(c, brief, assets, copy); } catch (e) { console.error("design failed", c.name, e); return; }
+      const keys = SIZE_KEYS.filter((k) => d.html[k]);
+      const fonts = [d.headFont, d.bodyFont];
+      const draw = (ks: string[]) => renderBanners(ks.map((k) => { const [w, h] = dims(k); return { w, h, html: d.html[k], fonts, assets: assetMap }; }));
+      const first = await draw(keys);
+      const renders: Record<string, Buffer> = Object.fromEntries(keys.map((k, i) => [k, first[i]]));
+      // The creative director's review of the actual images, then the fixes re-drawn.
+      const fixes = await reviewConcept(d, renders, brief, assets, copy).catch((e) => { console.error("review failed", e); return []; });
+      if (fixes.length) {
+        for (const f of fixes) d.html[f.size] = f.html;
+        const again = await draw(fixes.map((f) => f.size));
+        fixes.forEach((f, i) => { renders[f.size] = again[i]; });
+      }
+      await Promise.all(keys.map(async (k) => secretRpc("creative_image_put", { p_id: id, p_key: `${v}-${k}`, p_b64: (await watermark(renders[k], lang)).toString("base64") })));
+      done[v] = d;
+    }));
+    const designs = done.map((d, v) => (d ? { v, name: d.name, idea: d.idea, headFont: d.headFont, bodyFont: d.bodyFont, angle: d.angle, html: d.html } : null)).filter(Boolean);
+    await save(id, designs.length ? { status: "ready", mode: "studio", designs: designs as Creative["designs"], finished: Date.now() } : { status: "ready", mode: "template", finished: Date.now() });
+  } catch (e) {
+    console.error("ad studio failed", id, e);
+    await save(id, { status: "ready", mode: "template", finished: Date.now() }).catch(() => {});
+  }
+}

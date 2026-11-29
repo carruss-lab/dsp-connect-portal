@@ -10,9 +10,8 @@ import { tr } from "@/lib/i18n";
 type Banner = { w: number; h: number; v: number; name: string; src: string };
 type Spot = { seconds: 15 | 30; scenes: { onscreen: string; say: string }[] };
 type Video = { seconds: 15 | 30; status: "rendering" | "ready" | "failed"; url?: string; started?: number; eta?: number };
-type View = { ready: boolean; banners: Banner[]; spots: Spot[]; videos: Video[] };
-
-const ADS_SECONDS = 25;
+type View = { ready: boolean; status: string; started: number | null; eta: number; looks: { v: number; name: string; idea: string }[]; banners: Banner[]; spots: Spot[]; videos: Video[] };
+const EMPTY: View = { ready: false, status: "none", started: null, eta: 150, looks: [], banners: [], spots: [], videos: [] };
 const block = (e: React.SyntheticEvent) => e.preventDefault();
 
 function Countdown({ from, label }: { from: number; label: string }) {
@@ -37,33 +36,47 @@ export default function SampleAds({ id, mode = "plan" }: { id: string; mode?: "p
 
   useEffect(() => {
     let live = true;
-    (async () => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const poll = async () => {
       try {
-        const r = await fetch(`/api/creative?id=${id}`);
-        const v: View = r.ok ? await r.json() : { ready: false, banners: [], spots: [], videos: [] };
+        const r = await fetch(`/api/creative?id=${id}`, { cache: "no-store" });
+        let v: View = r.ok ? await r.json() : EMPTY;
         if (!live) return;
-        setView(v);
-        if (!v.ready && !asked.current) {
+        if (v.status === "none" && !asked.current) {
           asked.current = true;
           const p = await fetch("/api/creative", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
           if (!live) return;
-          if (p.ok) setView(await p.json()); else setErr(t("We could not make your sample ads just now. Refresh the page to try again.", "No pudimos crear sus anuncios de muestra en este momento. Actualice la página para intentarlo de nuevo."));
+          if (!p.ok) { setErr(t("We could not make your sample ads just now. Refresh the page to try again.", "No pudimos crear sus anuncios de muestra en este momento. Actualice la página para intentarlo de nuevo.")); return; }
+          v = await p.json();
         }
-      } catch { if (live) setErr(t("We could not load your sample ads.", "No pudimos cargar sus anuncios de muestra.")); }
-    })();
-    return () => { live = false; };
+        setView(v);
+        // Keep checking while the studio is designing, or a commercial is still being made.
+        if (!v.ready || v.videos.some((x) => x.status === "rendering")) timer = setTimeout(poll, 5000);
+      } catch { if (live) timer = setTimeout(poll, 8000); }
+    };
+    poll();
+    return () => { live = false; if (timer) clearTimeout(timer); };
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (err) return <p className="note note-err" role="alert">{err}</p>;
-  if (!view || !view.ready) return <Countdown from={ADS_SECONDS} label={t("Making your sample ads from your website. Stand by.", "Estamos creando sus anuncios de muestra a partir de su sitio web. Un momento.")} />;
+  if (!view || !view.ready) {
+    const left = view?.started ? Math.max(10, Math.round((view.started + view.eta * 1000 - Date.now()) / 1000)) : view?.eta || 150;
+    return (
+      <div className="sa-making">
+        <Countdown from={left} label={t("Our ad studio is designing your sample ads from your website. Stand by.", "Nuestro estudio está diseñando sus anuncios de muestra a partir de su sitio web. Un momento.")} />
+        <p className="small">{t("We study your brand (logo, colours, fonts and photos), set three creative directions, design every banner size by hand and review each one. You can keep reading your plan; they appear here when ready.", "Estudiamos su marca (logotipo, colores, tipografías y fotos), definimos tres direcciones creativas, diseñamos cada tamaño de banner y revisamos cada uno. Puede seguir leyendo su plan; aparecerán aquí cuando estén listos.")}</p>
+      </div>
+    );
+  }
 
-  const looks = [...new Set(view.banners.map((b) => b.v))];
-  const shown = view.banners.filter((b) => b.v === look);
+  const looks = view.looks;
+  const cur = looks.find((l) => l.v === look) || looks[0];
+  const shown = view.banners.filter((b) => b.v === cur?.v);
 
   if (mode === "assets") {
     return (
       <div className="sa-assets" onContextMenu={block}>
-        {view.banners.filter((b) => b.v === 0).map((b) => (
+        {view.banners.filter((b) => b.v === (looks[0]?.v ?? 0)).map((b) => (
           <figure key={b.src} className="sa-asset">
             <div className="sa-frame" style={{ aspectRatio: `${b.w} / ${b.h}`, maxWidth: Math.min(b.w, 320) }}>
               <img src={b.src} alt={`${b.name} sample banner`} width={b.w} height={b.h} draggable={false} loading="lazy" onContextMenu={block} onDragStart={block} />
@@ -78,16 +91,17 @@ export default function SampleAds({ id, mode = "plan" }: { id: string; mode?: "p
 
   return (
     <div className="sa" onContextMenu={block}>
-      <p className="pv-p">{t("We made these from your website: your logo, your colours and your own photos. They're watermarked samples; the final ads are made once your account is open and funded, and you approve every ad before it runs.", "Los hicimos a partir de su sitio web: su logotipo, sus colores y sus propias fotos. Son muestras con marca de agua; los anuncios finales se hacen cuando su cuenta esté abierta y con fondos, y usted aprueba cada anuncio antes de que salga.")}</p>
+      <p className="pv-p">{t("Designed for your business from your website: your logo, your colours, your fonts and your own photos. They're watermarked samples; the final ads are made once your account is open and funded, and you approve every ad before it runs.", "Diseñados para su negocio a partir de su sitio web: su logotipo, sus colores, sus tipografías y sus propias fotos. Son muestras con marca de agua; los anuncios finales se hacen cuando su cuenta esté abierta y con fondos, y usted aprueba cada anuncio antes de que salga.")}</p>
 
       <div className="sa-head">
         <h4>{t("Banner ads", "Anuncios de banner")} <span className="small">{t("6 standard sizes", "6 tamaños estándar")}</span></h4>
         {looks.length > 1 && (
           <div className="sa-looks" role="tablist" aria-label={t("Designs", "Diseños")}>
-            {looks.map((v) => <button key={v} type="button" role="tab" aria-selected={v === look} data-on={v === look || undefined} onClick={() => setLook(v)}>{t("Design", "Diseño")} {v + 1}</button>)}
+            {looks.map((l, i) => <button key={l.v} type="button" role="tab" aria-selected={l.v === cur?.v} data-on={l.v === cur?.v || undefined} onClick={() => setLook(l.v)}>{l.name || `${t("Design", "Diseño")} ${i + 1}`}</button>)}
           </div>
         )}
       </div>
+      {cur?.idea ? <p className="small sa-idea">{cur.idea}</p> : null}
       <div className="sa-grid">
         {shown.map((b) => (
           <figure key={b.src} className={`sa-item sa-${b.w > b.h * 2.5 ? "wide" : b.h > b.w * 1.5 ? "tall" : "box"}`}>

@@ -3,6 +3,7 @@ import { CHANNELS, GOAL_ES, channelName, planBudget, split, type SavedPlan } fro
 import { useLang } from "@/lib/useLang";
 import { industryName, tr } from "@/lib/i18n";
 import "material-icons/iconfont/filled.css";
+import SampleAds from "./SampleAds";
 
 // An ad plan, laid out the way a media planner would walk a client through it. Used on the planner page,
 // inside the demo account and on the client's setup page.
@@ -80,6 +81,12 @@ export default function PlanView({ saved, actions, compact = false }: { saved: S
         <>
           <Sec n="04" t={t("The ads you need", "Los anuncios que necesita")}>
             <ul className="pv-list">{p.creative.map((c) => <li key={c.format + c.spec}><b>{c.format}</b> · {c.spec}<br /><span>{c.message}</span></li>)}</ul>
+            {saved.id && (
+              <div style={{ marginTop: 22 }}>
+                <h4 className="pv-subh">{t("Sample ads we designed for you", "Anuncios de muestra que diseñamos para usted")}</h4>
+                <SampleAds id={saved.id} />
+              </div>
+            )}
           </Sec>
           <Sec n="05" t={t("How we count results", "Cómo contamos los resultados")}>
             <p className="pv-p"><b>{t("The result:", "El resultado:")}</b> {p.tracking.action}</p>

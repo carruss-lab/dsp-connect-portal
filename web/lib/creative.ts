@@ -30,6 +30,14 @@ export type Creative = {
   copy?: CreativeCopy;
   brand?: Brand & { name: string };
   copy_model?: string;
+  /** designing → ready. "studio" = designed by the ad studio (stored images); "template" = brand templates. */
+  status?: "designing" | "ready";
+  mode?: "studio" | "template";
+  started?: number; finished?: number; eta?: number;
+  /** The studio's concepts and their HTML per size (kept to re-render clean files once the account is funded). */
+  designs?: { v: number; name: string; idea: string; headFont: string; bodyFont: string; angle: number; html: Record<string, string> }[];
+  /** When this business already had sample ads from an earlier plan, the plan they belong to. */
+  from?: string;
   /** The commercials, once rendered: watermarked preview URLs. */
   videos?: { seconds: 15 | 30; status: "rendering" | "ready" | "failed"; url?: string; started?: number; eta?: number }[];
 };

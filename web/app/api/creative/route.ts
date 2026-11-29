@@ -1,32 +1,33 @@
-import { NextResponse } from "next/server";
-import { BANNER_SIZES, VARIANTS, writeCreative, type Creative } from "@/lib/creative";
-import type { Plan } from "@/lib/plan";
-import type { Signals } from "@/lib/scan";
+import { after, NextResponse } from "next/server";
+import { STUDIO_ETA, runStudio } from "@/lib/adStudio";
+import { BANNER_SIZES, VARIANTS, type Creative } from "@/lib/creative";
 import { isUuid, secretRpc } from "@/lib/server";
 
-// Sample ads for a saved ad plan. POST writes them once (copy for the banners and the two commercials) and
-// stores them with the plan; GET returns what exists. Banners are drawn on request by /api/creative/banner.
+// Sample ads for a saved ad plan. POST starts the ad studio once (it keeps working after the reply);
+// GET reports progress and, when ready, the banners and commercial scripts. Before an account is funded,
+// a business gets one set: a later plan for the same website shows the same ads.
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
-type Row = { business: string; website: string; lang?: string; plan: Plan; signals: Signals | null; creative: Creative | null };
+type Row = { creative: Creative | null };
 
 function view(id: string, c: Creative | null) {
   const copy = c?.copy;
+  const ready = c?.status === "ready" && !!copy?.banners?.length;
+  const looks = c?.mode === "studio" ? (c.designs || []).map((d) => ({ v: d.v, name: d.name, idea: d.idea })) : Array.from({ length: Math.min(VARIANTS, copy?.banners?.length || 0) }, (_, v) => ({ v, name: "", idea: "" }));
   return {
-    ready: !!copy?.banners?.length,
-    banners: copy?.banners?.length
-      ? BANNER_SIZES.flatMap((s) => Array.from({ length: Math.min(VARIANTS, copy.banners.length) }, (_, v) => ({ w: s.w, h: s.h, v, name: s.name, src: `/api/creative/banner?id=${id}&s=${s.w}x${s.h}&v=${v}` })))
-      : [],
+    ready,
+    status: c?.status || "none",
+    started: c?.started || null, eta: c?.eta || STUDIO_ETA,
+    looks: ready ? looks : [],
+    banners: ready ? looks.flatMap((l) => BANNER_SIZES.map((s) => ({ w: s.w, h: s.h, v: l.v, name: s.name, src: `/api/creative/banner?id=${id}&s=${s.w}x${s.h}&v=${l.v}&r=${c?.finished || 0}` }))) : [],
     // The narration is shown as text; the voice is chosen once the account is open and funded.
-    spots: (copy?.spots || []).map((s) => ({ seconds: s.seconds, scenes: s.scenes.map((x) => ({ onscreen: x.onscreen, say: x.say })) })),
+    spots: ready ? (copy?.spots || []).map((s) => ({ seconds: s.seconds, scenes: s.scenes.map((x) => ({ onscreen: x.onscreen, say: x.say })) })) : [],
     videos: c?.videos || [],
   };
 }
 
-async function load(id: string) {
-  return secretRpc<Row | null>("strategy_get", { p_id: id });
-}
+const load = (id: string) => secretRpc<Row | null>("strategy_get", { p_id: id });
 
 export async function GET(req: Request) {
   const id = new URL(req.url).searchParams.get("id") || "";
@@ -34,7 +35,15 @@ export async function GET(req: Request) {
   try {
     const s = await load(id);
     if (!s) return NextResponse.json({ error: "not found" }, { status: 404 });
-    return NextResponse.json(view(id, s.creative), { headers: { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" } });
+    // A plan whose business already had ads shows those.
+    let c = s.creative?.from ? (await load(s.creative.from))?.creative || s.creative : s.creative;
+    // A run that died part-way (the server stopped it) falls back to the brand templates rather than waiting forever.
+    if (c?.status === "designing" && c.started && Date.now() - c.started > 7 * 60_000 && c.copy?.banners?.length) {
+      const patch: Partial<Creative> = { status: "ready", mode: "template", finished: Date.now() };
+      await secretRpc("strategy_creative_set", { p_id: s.creative?.from || id, p_creative: patch }).catch(() => {});
+      c = { ...c, ...patch };
+    }
+    return NextResponse.json(view(s.creative?.from || id, c), { headers: { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" } });
   } catch {
     return NextResponse.json({ error: "not available" }, { status: 503 });
   }
@@ -46,14 +55,17 @@ export async function POST(req: Request) {
   if (!isUuid(id)) return NextResponse.json({ error: "not found" }, { status: 404 });
   let s: Row | null;
   try { s = await load(id); } catch { return NextResponse.json({ error: "not available" }, { status: 503 }); }
-  if (!s?.plan) return NextResponse.json({ error: "not found" }, { status: 404 });
-  if (s.creative?.copy?.banners?.length) return NextResponse.json(view(id, s.creative));
+  if (!s) return NextResponse.json({ error: "not found" }, { status: 404 });
+  // Already started, finished, or linked to this business's earlier set: just report.
+  if (s.creative?.status || s.creative?.from) return GET(new Request(`${new URL(req.url).origin}/api/creative?id=${id}`));
 
-  const lang = s.lang === "es" ? "es" : "en";
-  const { copy, model } = await writeCreative(s.plan, s.business, s.website, s.signals, lang);
-  const brand = s.signals?.brand ? { ...s.signals.brand, name: s.business } : { logo: null, icon: null, colors: [], images: [], serif: false, name: s.business };
-  const creative: Creative = { copy, brand, copy_model: model };
-  try { await secretRpc("strategy_creative_set", { p_id: id, p_creative: creative }); }
-  catch (err) { console.error("creative save failed", err); return NextResponse.json({ error: "not saved" }, { status: 502 }); }
-  return NextResponse.json(view(id, creative));
+  const prior = await secretRpc<{ id: string; creative: Creative } | null>("creative_prior", { p_id: id }).catch(() => null);
+  if (prior) {
+    await secretRpc("strategy_creative_set", { p_id: id, p_creative: { from: prior.id } });
+    return NextResponse.json(view(prior.id, prior.creative));
+  }
+  const started: Partial<Creative> = { status: "designing", started: Date.now(), eta: STUDIO_ETA };
+  await secretRpc("strategy_creative_set", { p_id: id, p_creative: started });
+  after(() => runStudio(id));
+  return NextResponse.json(view(id, started as Creative));
 }

@@ -24,6 +24,13 @@ export async function GET(req: Request) {
   const copy = s?.creative?.copy;
   if (!s || !copy?.banners?.length) return new Response("Not ready", { status: 404, headers: { "Cache-Control": "no-store" } });
 
+  // Designed by the ad studio: the finished, watermarked image is stored; serve it as is.
+  if (s.creative?.mode === "studio" && !clean) {
+    const b64 = await secretRpc<string | null>("creative_image_get", { p_id: id, p_key: `${v}-${w}x${h}` }).catch(() => null);
+    if (!b64) return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
+    return new Response(new Uint8Array(Buffer.from(b64, "base64")), { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400, s-maxage=31536000, immutable", "X-Robots-Tag": "noindex", "Content-Disposition": "inline" } });
+  }
+
   const brand = s.creative?.brand || s.signals?.brand;
   const [logo, photo, fonts] = await Promise.all([logoData(brand?.logo || brand?.icon), photoData(brand?.images, w, h), bannerFonts()]);
   const lang = s.lang === "es" ? "es" : "en";

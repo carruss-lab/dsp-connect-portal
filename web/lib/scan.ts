@@ -18,7 +18,7 @@ export type Signals = {
   /** What the sample ads are built from: the business's own logo, colours and photos (absolute URLs). */
   brand?: Brand;
 };
-export type Brand = { logo: string | null; icon: string | null; colors: string[]; images: string[]; serif: boolean };
+export type Brand = { logo: string | null; icon: string | null; colors: string[]; images: string[]; serif: boolean; fonts?: string[] };
 
 /** Normalises what a visitor typed ("acme.com", "www.acme.com/shop") into a URL, or null. */
 export function normaliseUrl(input: string): URL | null {
@@ -210,7 +210,15 @@ async function brandOf(home: { url: URL; html: string }): Promise<Brand> {
   const fam = (css.match(/h1[^{]*\{[^}]*font-family\s*:\s*([^;}]+)/i) || css.match(/font-family\s*:\s*([^;}]+)/i) || [])[1] || "";
   const serif = /serif/i.test(fam) && !/sans-serif/i.test(fam.split(",")[0] + fam) || /playfair|garamond|georgia|times|merriweather|lora|baskerville|cormorant|libre caslon|dm serif/i.test(fam);
 
-  return { logo, icon, colors, images: images.slice(0, 6), serif };
+  // The fonts the site uses (Google Fonts it loads, then the families its styles name), so the ads can match.
+  const GENERIC = /^(inherit|initial|unset|sans-serif|serif|monospace|system-ui|-apple-system|blinkmacsystemfont|segoe ui|roboto|helvetica( neue)?|arial|ui-sans-serif|ui-serif|apple color emoji|segoe ui emoji|noto color emoji|var\(.*|font awesome.*|fontawesome.*|dashicons|icomoon|eicons|swiper-icons|star|wcicons|woocommerce)$/i;
+  const fonts: string[] = [];
+  const addFont = (f: string) => { const n = decodeURIComponent(f).replace(/\+/g, " ").replace(/["']/g, "").split(":")[0].trim(); if (n && !GENERIC.test(n) && !fonts.includes(n) && fonts.length < 4) fonts.push(n); };
+  for (const m of (html + css).matchAll(/fonts\.googleapis\.com\/css2?\?[^"')\s]*?family=([^"')\s]+)/g)) for (const fam of m[1].split(/&family=|\|/)) addFont(fam.split("&")[0]);
+  for (const m of css.matchAll(/(?:h1|h2|body|html)[^{]{0,40}\{[^}]*?font-family\s*:\s*([^;}]+)/gi)) addFont(m[1].split(",")[0]);
+  for (const m of css.matchAll(/--[\w-]*font[\w-]*\s*:\s*([^;}]+)/gi)) addFont(m[1].split(",")[0]);
+
+  return { logo, icon, colors, images: images.slice(0, 6), serif, fonts };
 }
 
 export async function scanSite(input: string): Promise<Signals | null> {
@@ -286,6 +294,6 @@ export async function scanSite(input: string): Promise<Signals | null> {
       walk(JSON.parse(m[1]));
     } catch {}
   }
-  s.brand = await brandOf(home).catch(() => ({ logo: null, icon: null, colors: [], images: [], serif: false }));
+  s.brand = await brandOf(home).catch(() => ({ logo: null, icon: null, colors: [], images: [], serif: false, fonts: [] }));
   return s;
 }

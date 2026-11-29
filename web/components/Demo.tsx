@@ -4,6 +4,7 @@ import Link from "@/components/Link";
 import { useEffect, useMemo, useState } from "react";
 import LeadForm from "./LeadForm";
 import PlanView from "./PlanView";
+import SampleAds from "./SampleAds";
 import PlannerForm, { PlanProgress } from "./PlannerForm";
 import { builderPreset, type BuilderPreset, type SavedPlan } from "@/lib/plan";
 import { accountHref, askAboutPlan, loadPlan, requestPlan, storedPlan, type PlanRequest } from "@/lib/planClient";
@@ -572,6 +573,12 @@ export default function Demo({ industry, market, agency = false }: { industry: s
               </div>
               <div className="dm-col">
                 <Head title="Creative Assets"><Add label="Upload" /></Head>
+                {plan?.id && (
+                  <div className="dm-card" style={{ marginBottom: 16 }}>
+                    <div style={{ padding: "14px 16px 0", fontWeight: 600 }}>{t("Sample ads designed for your business", "Anuncios de muestra diseñados para su negocio")}</div>
+                    <SampleAds id={plan.id} mode="assets" />
+                  </div>
+                )}
                 <div className="dm-tabs">{(["Images", "Videos", "HTML5"] as const).map((t) => <button key={t} type="button" data-on={assetTab === t || undefined} onClick={() => setAssetTab(t)}>{t} ({{ Images: 5, Videos: 2, HTML5: 0 }[t]})</button>)}</div>
                 <Table head={["Image", "Name", "Preview", "Dimensions", "File Size (KB)", "Type"]} num={[4]}
                   rows={(assetTab === "Images" ? [["300x250", 46, "JPG"], ["320x50", 18, "PNG"], ["728x90", 39, "JPG"], ["160x600", 52, "JPG"], ["1200x627", 112, "PNG"]] : assetTab === "Videos" ? [["1920x1080", 14200, "MP4", "30s"], ["1920x1080", 7400, "MP4", "15s"]] : []).map(([dim, kb, type, len], i) => [
