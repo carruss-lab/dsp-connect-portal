@@ -337,7 +337,7 @@ async function planFollowUpsEs(r: Report, d: Demo, step: number, hello: string, 
     await deliver(r, d.id, "lead", "demo_2", d.email, "De su plan de anuncios a anuncios activos: qué sigue",
       hello + `<p>Si decide seguir adelante con su plan, esto es lo que pasa, en orden:</p>` +
       `<ol><li>Abre su cuenta con el plan incluido y paga su presupuesto inicial.</li><li>Su plan se convierte en el inicio del resumen de su campaña, así que hay menos que llenar.</li><li>Creamos su cuenta, colocamos el seguimiento en su sitio web, revisamos sus anuncios y armamos su audiencia${where}.</li><li>Sus anuncios se activan en ${SETUP_DAYS} días, y le avisamos por correo al terminar cada paso.</li></ol>` +
-      `<p>¿Prefiere la versión corta? <a href="https://www.youtube.com/watch?v=0GoHR6bVzpA">Este video de un minuto y medio</a> recorre un plan de principio a fin.</p>` +
+      `<p>¿Prefiere la versión corta? <a href="https://www.youtube.com/watch?v=kp4etkGzXOI">Este video de un minuto y medio</a> recorre un plan de principio a fin.</p>` +
       `<p>Sin cuota mensual de plataforma. Nuestra tarifa está incluida en el precio de sus anuncios. Sin contrato a largo plazo; nuestra <a href="${origin()}/es/refunds">política de reembolsos</a> explica qué pasa si cambia de opinión.</p>` +
       `<p><a href="${open}">Abra su cuenta con este plan</a> cuando esté listo. No hay prisa: su plan queda guardado.</p>` + foot(false), "es");
   } else {
@@ -512,7 +512,7 @@ async function planFollowUps(r: Report, d: Demo, step: number, hello: string, fo
       hello + `<p>If you decide to go ahead with your plan, here is what happens, in order:</p>` +
       `<ol><li>You open your account with the plan attached and pay your starting budget.</li><li>Your plan becomes the start of your campaign brief, so there is less to fill in.</li><li>We create your account, place tracking on your website, review your ads and build your audience${where}.</li><li>Your ads go live within ${SETUP_DAYS} days, and you get an email as each step is finished.</li></ol>` +
       `<p>No monthly platform fee. Our fee is included in the price of your ads. No long-term contract; our <a href="${origin()}/refunds">refund policy</a> explains what happens if you change your mind.</p>` +
-      `<p>Want the short version? <a href="https://www.youtube.com/watch?v=xgLxVnZ55c0">This one-minute video</a> walks through a plan from start to finish.</p>` +
+      `<p>Want the short version? <a href="https://www.youtube.com/watch?v=7nS9qKPk-xE">This one-minute video</a> walks through a plan from start to finish.</p>` +
       `<p><a href="${open}">Open your account with this plan</a> when you are ready. There is no rush: your plan stays saved.</p>` + foot(false));
   } else {
     const qs = p.questions.length ? `<p>Before anything runs, we would confirm a few things with you:</p><ul>${p.questions.map((q) => `<li>${esc(q)}</li>`).join("")}</ul><p>If you know the answers, just reply to this email with them.</p>` : "";
