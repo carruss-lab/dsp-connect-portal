@@ -8,7 +8,7 @@ import { z } from "zod";
 import type { Creative, Spot } from "./creative";
 import { DESIGN_MODEL } from "./designer";
 import { claude } from "./planner";
-import { renderBanners } from "./render";
+import { measureOverflow, renderBanners, wrapGuard } from "./render";
 import { watermarkSvg } from "./watermark";
 import sharp from "sharp";
 
@@ -45,56 +45,79 @@ const EDITOR_SYSTEM = `You are the editor of a streaming TV commercial for a loc
 Choose footage that a top agency would use: clearly on-topic for this business and its customers, positive and aspirational, well lit, modern, people and settings that match the area (e.g. a Phoenix home, not a European street). Reject anything off-topic, gloomy, dated, run-down, foreign-looking for a local US business, showing other brands or logos, text, or watermarks. Prefer one consistent look across the shots. It is better to answer 0 (none) than to use a weak clip.`;
 
 /** Picks footage for every shot like an editor: better searches, then a look at the candidates' thumbnails. */
+/** One numbered contact sheet of a shot's candidate clips, for the editor to look at. */
+async function contactSheet(pool: Clip[]) {
+  if (!pool.length) return null;
+  const tiles = await Promise.all(pool.map(async (c, n) => {
+    try {
+      const r = await fetch(c.thumb, { signal: AbortSignal.timeout(8_000) });
+      const img = await sharp(Buffer.from(await r.arrayBuffer())).resize(320, 180, { fit: "cover" }).jpeg().toBuffer();
+      const label = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect x="0" y="0" width="44" height="34" fill="#000" fill-opacity=".75"/><text x="22" y="25" text-anchor="middle" font-family="Arial" font-size="22" font-weight="700" fill="#fff">${n + 1}</text></svg>`);
+      return { input: await sharp(img).composite([{ input: label }]).toBuffer(), left: (n % 4) * 324, top: Math.floor(n / 4) * 184 };
+    } catch { return null; }
+  }));
+  const t = tiles.filter((x) => !!x) as { input: Buffer; left: number; top: number }[];
+  if (!t.length) return null;
+  return (await sharp({ create: { width: 4 * 324, height: Math.ceil(pool.length / 4) * 184, channels: 3, background: "#222" } }).composite(t).jpeg({ quality: 80 }).toBuffer()).toString("base64");
+}
+
+/** Up to 12 distinct candidates for one shot from its searches, leaving out clips already looked at. */
+async function poolFor(queries: string[], minDur: number, skip: Set<number>) {
+  const lists = await Promise.all(queries.slice(0, 4).map((q) => candidates(q, minDur)));
+  const seen = new Set<number>(skip); const out: Clip[] = [];
+  for (let k = 0; out.length < 12 && k < 12; k++) for (const l of lists) { const c = l[k]; if (c && !seen.has(c.id)) { seen.add(c.id); out.push(c); } }
+  return out.slice(0, 12);
+}
+
 async function chooseFootage(spot: Spot, brief: string, minDur: number[]): Promise<(Clip | null)[]> {
   const model = claude(DESIGN_MODEL);
   let queries: string[][] = spot.scenes.map((s) => [s.footage]);
+  const shotList = (only?: number[]) => spot.scenes.map((s, i) => (!only || only.includes(i)) ? `${i + 1}. on screen "${s.onscreen}"; narration "${s.say}"; first idea for footage: "${s.footage}"` : "").filter(Boolean).join("\n");
   if (model) {
     try {
       const { output } = await generateText({
         model, system: EDITOR_SYSTEM, output: Output.object({ schema: searchSchema }), maxOutputTokens: 1500, maxRetries: 1, abortSignal: AbortSignal.timeout(40_000),
-        prompt: `${brief}\n\nShots:\n${spot.scenes.map((s, i) => `${i + 1}. on screen "${s.onscreen}"; narration "${s.say}"; first idea for footage: "${s.footage}"`).join("\n")}\n\nWrite 3 stock-footage searches per shot (in English), in order.`,
+        prompt: `${brief}\n\nShots:\n${shotList()}\n\nWrite 3 stock-footage searches per shot (in English), in order.`,
       });
       queries = (output as z.infer<typeof searchSchema>).shots.map((x, i) => [...x.queries, spot.scenes[i]?.footage || ""].filter(Boolean));
     } catch (e) { console.error("footage searches failed", e); }
   }
-  // Up to 12 distinct candidates per shot.
-  const pools = await Promise.all(spot.scenes.map(async (_, i) => {
-    const lists = await Promise.all((queries[i] || []).slice(0, 4).map((q) => candidates(q, minDur[i])));
-    const seen = new Set<number>(); const out: Clip[] = [];
-    for (let k = 0; out.length < 12 && k < 12; k++) for (const l of lists) { const c = l[k]; if (c && !seen.has(c.id)) { seen.add(c.id); out.push(c); } }
-    return out.slice(0, 12);
-  }));
+  const looked = spot.scenes.map(() => new Set<number>());
+  const pools = await Promise.all(spot.scenes.map((_, i) => poolFor(queries[i] || [], minDur[i], looked[i])));
   if (!model) return pools.map((p) => p[0] || null);
-  // One numbered contact sheet per shot for the editor to look at.
-  const sheets = await Promise.all(pools.map(async (pool) => {
-    if (!pool.length) return null;
-    const tiles = await Promise.all(pool.map(async (c, n) => {
-      try {
-        const r = await fetch(c.thumb, { signal: AbortSignal.timeout(8_000) });
-        const img = await sharp(Buffer.from(await r.arrayBuffer())).resize(320, 180, { fit: "cover" }).jpeg().toBuffer();
-        const label = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect x="0" y="0" width="44" height="34" fill="#000" fill-opacity=".75"/><text x="22" y="25" text-anchor="middle" font-family="Arial" font-size="22" font-weight="700" fill="#fff">${n + 1}</text></svg>`);
-        return { input: await sharp(img).composite([{ input: label }]).toBuffer(), left: (n % 4) * 324, top: Math.floor(n / 4) * 184 };
-      } catch { return null; }
-    }));
-    const t = tiles.filter((x) => !!x) as { input: Buffer; left: number; top: number }[];
-    if (!t.length) return null;
-    return (await sharp({ create: { width: 4 * 324, height: Math.ceil(pool.length / 4) * 184, channels: 3, background: "#222" } }).composite(t).jpeg({ quality: 80 }).toBuffer()).toString("base64");
-  }));
-  try {
-    const content = spot.scenes.flatMap((s, i) => sheets[i] ? [{ type: "text" as const, text: `Shot ${i + 1}: on screen "${s.onscreen}"; narration "${s.say}". Candidates:` }, { type: "file" as const, data: sheets[i]!, mediaType: "image/jpeg" }] : [{ type: "text" as const, text: `Shot ${i + 1}: no candidates.` }]);
+  const used = new Set<number>();
+  const result: (Clip | null)[] = spot.scenes.map(() => null);
+
+  // The editor looks at each shot's contact sheet and picks a clip, or none if nothing is good enough.
+  const pick = async (shots: number[], ps: Clip[][], note: string) => {
+    const sheets = await Promise.all(shots.map((i) => contactSheet(ps[i])));
+    const content = shots.flatMap((i, k) => sheets[k] ? [{ type: "text" as const, text: `Shot ${i + 1}: on screen "${spot.scenes[i].onscreen}"; narration "${spot.scenes[i].say}". Candidates:` }, { type: "file" as const, data: sheets[k]!, mediaType: "image/jpeg" }] : [{ type: "text" as const, text: `Shot ${i + 1}: no candidates.` }]);
     const { output } = await generateText({
       model, system: EDITOR_SYSTEM, output: Output.object({ schema: pickSchema }), maxOutputTokens: 1500, maxRetries: 1, abortSignal: AbortSignal.timeout(60_000),
-      messages: [{ role: "user", content: [{ type: "text", text: `${brief}\n\nPick the clip for each shot (number, or 0 for none).` }, ...content] }],
+      messages: [{ role: "user", content: [{ type: "text", text: `${brief}\n\n${note}Pick the clip for each shot (number, or 0 for none).` }, ...content] }],
     });
-    const picks = (output as z.infer<typeof pickSchema>).picks;
-    const used = new Set<number>();
-    return spot.scenes.map((_, i) => {
-      const n = picks.find((p) => p.shot === i + 1)?.choice || 0;
-      const c = n > 0 ? pools[i][n - 1] : undefined;
-      if (!c || used.has(c.id)) return null;
-      used.add(c.id); return c;
+    for (const i of shots) {
+      ps[i].forEach((c) => looked[i].add(c.id));
+      const n = (output as z.infer<typeof pickSchema>).picks.find((p) => p.shot === i + 1)?.choice || 0;
+      const c = n > 0 ? ps[i][n - 1] : undefined;
+      if (c && !used.has(c.id)) { used.add(c.id); result[i] = c; }
+    }
+  };
+  try { await pick(spot.scenes.map((_, i) => i), pools, ""); } catch (e) { console.error("footage pick failed", e); return result; }
+
+  // Shots where nothing was good enough get one more round: broader, more common searches that still fit.
+  const missing = spot.scenes.map((_, i) => i).filter((i) => !result[i]);
+  if (missing.length) try {
+    const { output } = await generateText({
+      model, system: EDITOR_SYSTEM, output: Output.object({ schema: searchSchema }), maxOutputTokens: 1200, maxRetries: 1, abortSignal: AbortSignal.timeout(30_000),
+      prompt: `${brief}\n\nThe first searches found nothing good enough for these shots:\n${shotList(missing)}\n\nAlready tried: ${missing.map((i) => (queries[i] || []).join(", ")).join(" | ")}\n\nWrite 3 different, broader searches per shot (in English, in this order) for footage that is common in stock libraries and still clearly fits this business and message: the everyday scene, the customer, the result or the place, rather than a very specific moment.`,
     });
-  } catch (e) { console.error("footage pick failed", e); return pools.map(() => null); }
+    const more = (output as z.infer<typeof searchSchema>).shots;
+    const pools2: Clip[][] = spot.scenes.map(() => []);
+    await Promise.all(missing.map(async (i, k) => { pools2[i] = await poolFor(more[k]?.queries || [], minDur[i], looked[i]); }));
+    await pick(missing.filter((i) => pools2[i].length), pools2, "Second round, broader searches. ");
+  } catch (e) { console.error("second footage round failed", e); }
+  return result;
 }
 
 const overlaySchema = z.object({
@@ -109,7 +132,9 @@ Rules:
 - Use the brand's colours (exact hex) and the fonts given (they are loaded for you), with a generic fallback.
 - The on-screen text for each shot is given; use it exactly. Keep it readable over any footage: a brand-colour panel, a band, a soft gradient scrim at one edge, or strong text shadow. Keep text inside the title-safe area (64px from every edge). Vary placement and treatment across shots so it feels designed, but keep one consistent visual system.
 - The end card has a solid or richly designed brand background (no footage), the logo ({{LOGO}}, if provided) large and centred or composed, the call to action and the website address (only if the brief gives one; otherwise the business name).
-- Images: only {{LOGO}} as src. No other URLs. No JavaScript.`;
+- Images: only {{LOGO}} as src. No other URLs. No JavaScript.
+- Plain text only: no arrows, emoji, icons or special symbols (fonts don't have them). Draw any arrow or icon with CSS shapes.
+- Keep every line of text at least 64px inside the frame. Size long lines (like a list of services) so they fit, or break them over two lines.`;
 
 async function designOverlays(spot: Spot, brief: string, fonts: [string, string], hasLogo: boolean) {
   const model = claude(DESIGN_MODEL);
@@ -125,13 +150,13 @@ async function designOverlays(spot: Spot, brief: string, fonts: [string, string]
 const ovFixSchema = z.object({ fixes: z.array(z.object({ shot: z.number().int().describe("Shot number, or 0 for the end card."), problem: z.string(), html: z.string() })) });
 
 /** Looks at each overlay composited over its footage (and the end card) and returns fixed HTML where needed. */
-async function reviewOverlays(spot: Spot, brief: string, htmls: string[], endHtml: string, frames: string[], endFrame: string) {
+async function reviewOverlays(spot: Spot, brief: string, htmls: string[], endHtml: string, frames: string[], endFrame: string, measured: string[][] = []) {
   const model = claude(DESIGN_MODEL);
   if (!model) return [];
   const content = [
     ...frames.flatMap((f, i) => [{ type: "text" as const, text: `Shot ${i + 1} as it will appear ("${spot.scenes[i].onscreen}"):` }, { type: "file" as const, data: f, mediaType: "image/jpeg" }]),
     { type: "text" as const, text: "End card:" }, { type: "file" as const, data: endFrame, mediaType: "image/jpeg" },
-    { type: "text" as const, text: `${brief}\n\nThe overlay HTML:\n${htmls.map((h, i) => `--- shot ${i + 1} ---\n${h}`).join("\n")}\n--- end card ---\n${endHtml}\n\nReview these frames as the creative director. Fix any shot where text is cut off, runs outside the 64px title-safe area, overlaps another element badly, or is hard to read over the footage, and the end card if needed. Return only the fixes, with complete corrected HTML (same rules: root <div class="ov"> 1280x720, scoped <style>, {{LOGO}} only). Return an empty list if all are broadcast-ready.` },
+    { type: "text" as const, text: `${brief}\n\nThe overlay HTML:\n${htmls.map((h, i) => `--- shot ${i + 1} ---\n${h}`).join("\n")}\n--- end card ---\n${endHtml}\n\nReview these frames as the creative director. Fix any shot where text is cut off, runs outside the 64px title-safe area, overlaps another element badly, or is hard to read over the footage, and the end card if needed. Return only the fixes, with complete corrected HTML (same rules: root <div class="ov"> 1280x720, scoped <style>, {{LOGO}} only). Return an empty list if all are broadcast-ready.${measured.some((m) => m.length) ? `\n\nMeasured from the browser's layout (exact, trust these over your eye; each of these must be fixed):\n${measured.map((m, i) => m.length ? `${i < htmls.length ? `Shot ${i + 1}` : "End card"}: ${m.join("; ")}` : "").filter(Boolean).join("\n")}` : ""}` },
   ];
   const { output } = await generateText({
     model, system: MOTION_SYSTEM, output: Output.object({ schema: ovFixSchema }), maxOutputTokens: 8000, maxRetries: 1, abortSignal: AbortSignal.timeout(90_000),
@@ -202,11 +227,15 @@ export async function makeCommercial(c: CommercialInput): Promise<Buffer> {
         return (await sharp(full).resize(960, 540).jpeg({ quality: 82 }).toBuffer()).toString("base64");
       }));
       const endFrame = (await sharp(pngs[htmls.length]).resize(960, 540).jpeg({ quality: 82 }).toBuffer()).toString("base64");
-      const fixes = await reviewOverlays(c.spot, c.brief, htmls, endHtml, frames, endFrame).catch((e) => { console.error("overlay review failed", e); return []; });
-      if (fixes.length) {
-        for (const f of fixes) { if (f.shot === 0) endHtml = f.html; else if (htmls[f.shot - 1]) htmls[f.shot - 1] = f.html; }
-        pngs = await draw();
-      }
+      const jobs = () => [...htmls, endHtml].map((html) => ({ w: W, h: H, html, fonts: c.fonts, assets }));
+      const measured = await measureOverflow(jobs(), 48).catch(() => [] as string[][]);
+      const fixes = await reviewOverlays(c.spot, c.brief, htmls, endHtml, frames, endFrame, measured).catch((e) => { console.error("overlay review failed", e); return []; });
+      if (fixes.length) for (const f of fixes) { if (f.shot === 0) endHtml = f.html; else if (htmls[f.shot - 1]) htmls[f.shot - 1] = f.html; }
+      // Anything still running off the frame after the fixes gets its lines wrapped rather than cut.
+      const again = await measureOverflow(jobs(), 0).catch(() => [] as string[][]);
+      let guarded = false;
+      again.forEach((m, i) => { if (m.some((x) => /past the/.test(x))) { guarded = true; if (i < htmls.length) htmls[i] = wrapGuard(htmls[i]); else endHtml = wrapGuard(endHtml); } });
+      if (fixes.length || guarded) pngs = await draw();
     } catch (e) { console.error("overlay review step failed", e); }
     await Promise.all(pngs.map((p, i) => writeFile(path.join(dir, `ov${i}.png`), p)));
     await writeFile(path.join(dir, "wm.png"), await sharp(Buffer.from(watermarkSvg(W, H, c.lang, true))).png().toBuffer());

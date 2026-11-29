@@ -29,10 +29,12 @@ export type Mood = (typeof MOODS)[number];
 export type Video = { seconds: 15 | 30; status: "rendering" | "ready" | "failed"; url?: string; started?: number; eta?: number; retried?: boolean; ver?: number; stale?: boolean };
 
 /** The commercial maker's version. A preview made by an older one is remade once, automatically, the next time
- *  its plan is opened. 2 = the editor that looks at every clip before using it (from 2026-11-28 23:54 UTC). */
-export const VIDEO_VERSION = 2;
+ *  its plan is opened. 2 = the footage editor (2026-11-28 23:54 UTC); 3 = measured title-safe check, symbol
+ *  clean-up and a second, broader footage round. Previews from the editor build saved without a version number
+ *  (the first ones, e.g. Cartel Coffee Lab) passed review and are kept as they are. */
+export const VIDEO_VERSION = 3;
 const EDITOR_SINCE = 1795911257319;
-export const videoStale = (v?: Video | null) => !!v && v.status !== "rendering" && (v.ver ?? ((v.started || 0) >= EDITOR_SINCE ? 2 : 1)) < VIDEO_VERSION;
+export const videoStale = (v?: Video | null) => !!v && v.status !== "rendering" && (v.ver ?? ((v.started || 0) >= EDITOR_SINCE ? VIDEO_VERSION : 1)) < VIDEO_VERSION;
 export type Creative = {
   copy?: CreativeCopy;
   brand?: Brand & { name: string };

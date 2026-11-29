@@ -2,7 +2,7 @@ import { studioAssets } from "./bannerAssets";
 import { adHost, writeCreative, type Creative } from "./creative";
 import { artDirect, designConcept, reviewConcept, SIZE_KEYS, type BrandBrief, type DesignedConcept } from "./designer";
 import type { Plan } from "./plan";
-import { renderBanners } from "./render";
+import { measureOverflow, renderBanners } from "./render";
 import type { Signals } from "./scan";
 import { secretRpc } from "./server";
 import { watermark } from "./watermark";
@@ -47,7 +47,9 @@ export async function runStudio(id: string) {
       const first = await draw(keys);
       const renders: Record<string, Buffer> = Object.fromEntries(keys.map((k, i) => [k, first[i]]));
       // The creative director's review of the actual images, then the fixes re-drawn.
-      const fixes = await reviewConcept(d, renders, brief, assets, copy).catch((e) => { console.error("review failed", e); return []; });
+      const measuredList = await measureOverflow(keys.map((k) => { const [w, h] = dims(k); return { w, h, html: d.html[k], fonts, assets: assetMap }; }), 6).catch(() => [] as string[][]);
+      const measured = Object.fromEntries(keys.map((k, i) => [k, measuredList[i] || []]));
+      const fixes = await reviewConcept(d, renders, brief, assets, copy, measured).catch((e) => { console.error("review failed", e); return []; });
       if (fixes.length) {
         for (const f of fixes) d.html[f.size] = f.html;
         const again = await draw(fixes.map((f) => f.size));

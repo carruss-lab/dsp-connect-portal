@@ -36,6 +36,9 @@ export function sanitize(html: string) {
     .replace(/@import\s+url\((?!["']?https:\/\/fonts\.googleapis\.com)[^)]*\)\s*;?/gi, "");
 }
 
+/** Arrows, dingbats, emoji and other symbols most web fonts don't have (they render as a "?" box): removed. */
+export const cleanGlyphs = (html: string) => html.replace(/[\u2190-\u21FF\u2300-\u23FF\u2600-\u27BF\u2900-\u297F\u2B00-\u2BFF\uFE0F\u{1F000}-\u{1FAFF}]/gu, "");
+
 export function googleFontsLink(families: string[]) {
   const fams = [...new Set(families.map((f) => f.trim()).filter((f) => /^[A-Za-z0-9 ]{2,40}$/.test(f)))].slice(0, 4);
   if (!fams.length) return "";
@@ -57,7 +60,7 @@ export async function renderBanners(jobs: RenderJob[], scale = 1): Promise<Buffe
       const page = await ctx.newPage();
       try {
         await page.setViewportSize({ width: j.w, height: j.h });
-        let body = sanitize(j.html);
+        let body = cleanGlyphs(sanitize(j.html));
         for (const [k, v] of Object.entries(j.assets)) body = body.split(`{{${k}}}`).join(v);
         body = body.replace(/\{\{[A-Z0-9_]+\}\}/g, "data:,");
         const doc = `<!doctype html><html><head><meta charset="utf-8">${googleFontsLink(j.fonts)}<style>html,body{margin:0;padding:0;width:${j.w}px;height:${j.h}px;overflow:hidden;background:${j.transparent ? "transparent" : "#fff"}}*{box-sizing:border-box;-webkit-font-smoothing:antialiased}</style></head><body>${body}</body></html>`;
@@ -75,3 +78,52 @@ export async function renderBanners(jobs: RenderJob[], scale = 1): Promise<Buffe
     return out;
   } finally { await ctx.close().catch(() => {}); }
 }
+
+/** Where text runs off the frame or into the margin, measured from the browser's own layout (not by eye): one line
+ *  per problem, for the creative director's review. Our measuring script only; the designed HTML still has none. */
+export async function measureOverflow(jobs: RenderJob[], margin: number): Promise<string[][]> {
+  const b = await getBrowser();
+  const ctx = await b.newContext({ javaScriptEnabled: true, viewport: { width: 1000, height: 700 } });
+  await ctx.route("**/*", (route) => (ALLOWED.test(route.request().url()) ? route.continue() : route.abort()));
+  try {
+    const out: string[][] = [];
+    for (const j of jobs) {
+      const page = await ctx.newPage();
+      try {
+        await page.setViewportSize({ width: j.w, height: j.h });
+        let body = cleanGlyphs(sanitize(j.html));
+        for (const [k, v] of Object.entries(j.assets)) body = body.split(`{{${k}}}`).join(v);
+        body = body.replace(/\{\{[A-Z0-9_]+\}\}/g, "data:,");
+        await page.setContent(`<!doctype html><html><head><meta charset="utf-8">${googleFontsLink(j.fonts)}<style>html,body{margin:0;padding:0}*{box-sizing:border-box}</style></head><body>${body}</body></html>`, { waitUntil: "networkidle", timeout: 15_000 }).catch(() => {});
+        const issues = await page.evaluate(`(async () => {
+          await (document.fonts ? document.fonts.ready : 0);
+          const W = ${j.w}, H = ${j.h}, M = ${margin}, found = [];
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            const text = n.textContent.trim(); if (!text) continue;
+            const el = n.parentElement, cs = getComputedStyle(el);
+            if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) continue;
+            const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect();
+            if (!b.width) continue;
+            const t = text.length > 40 ? text.slice(0, 40) + "…" : text, p = [];
+            if (b.right > W) p.push("runs past the right edge (to x=" + Math.round(b.right) + ", frame is " + W + "px)");
+            else if (b.right > W - M) p.push("ends " + Math.round(W - b.right) + "px from the right edge (keep " + M + "px clear)");
+            if (b.left < 0) p.push("starts past the left edge");
+            else if (b.left < M) p.push("starts " + Math.round(b.left) + "px from the left edge (keep " + M + "px clear)");
+            if (b.bottom > H) p.push("runs past the bottom edge");
+            else if (b.bottom > H - M) p.push("ends " + Math.round(H - b.bottom) + "px from the bottom (keep " + M + "px clear)");
+            if (b.top < 0) p.push("runs past the top edge");
+            else if (b.top < M) p.push("starts " + Math.round(b.top) + "px from the top (keep " + M + "px clear)");
+            if (p.length) found.push('"' + t + '" ' + p.join(", "));
+          }
+          return found.slice(0, 8);
+        })()`).catch(() => []) as string[];
+        out.push(issues);
+      } finally { await page.close().catch(() => {}); }
+    }
+    return out;
+  } finally { await ctx.close().catch(() => {}); }
+}
+
+/** A last resort for text the designer couldn't fit: let long lines wrap instead of running off the frame. */
+export const wrapGuard = (html: string) => html.replace(/<\/div>\s*$/, '<style>.ov *,.ad *{white-space:normal!important;overflow-wrap:break-word!important}</style></div>');

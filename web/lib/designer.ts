@@ -55,7 +55,7 @@ Craft:
 - Text over a photo must stay clearly readable (overlay, scrim, panel or careful placement).
 - Every size shows the logo, the headline and a clear call-to-action button. The supporting line is optional on 728x90, 320x50 and 160x600 if space is tight; on 320x50 use the short line instead of the headline. Minimum text size 11px (10px allowed on 320x50).
 - Use the copy exactly as given. Do not add claims, prices, ratings, badges, phone numbers or words of your own.
-- No emoji, no clip art, no fake UI, no lorem ipsum.
+- No emoji, arrows, icons or special symbols in text (fonts don't have them; draw an arrow with CSS if needed), no clip art, no fake UI, no lorem ipsum.
 
 Technical rules:
 - For each size return one HTML fragment: a single root <div class="ad"> exactly that many pixels wide and tall (position:relative; overflow:hidden), with one <style> element inside it. Scope every CSS rule under .ad. Use px units.
@@ -131,10 +131,10 @@ Copy for every size: headline "${angle.headline}" | supporting line "${angle.lin
   return { ...c, html: { "300x250": master, ...Object.fromEntries(rest) } };
 }
 
-export async function reviewConcept(d: DesignedConcept, renders: Record<string, Buffer>, b: BrandBrief, assets: Asset[], copy: CreativeCopy) {
+export async function reviewConcept(d: DesignedConcept, renders: Record<string, Buffer>, b: BrandBrief, assets: Asset[], copy: CreativeCopy, measured: Record<string, string[]> = {}) {
   const model = claude(DESIGN_MODEL)!;
   const parts = SIZE_KEYS.flatMap((k) => renders[k] ? [{ type: "text" as const, text: `Rendered ${k}:` }, { type: "file" as const, data: renders[k].toString("base64"), mediaType: "image/png" }] : []);
-  const text = `Brand and copy:\n${brandText(b, assets, copy)}\n\nConcept "${d.name}": ${d.idea}\nArt direction: ${d.direction}\nFonts: "${d.headFont}" / "${d.bodyFont}".\n\nThe HTML of each size:\n${SIZE_KEYS.map((k) => `--- ${k} ---\n${d.html[k]}`).join("\n")}`;
+  const text = `Brand and copy:\n${brandText(b, assets, copy)}\n\nConcept "${d.name}": ${d.idea}\nArt direction: ${d.direction}\nFonts: "${d.headFont}" / "${d.bodyFont}".\n\nThe HTML of each size:\n${SIZE_KEYS.map((k) => `--- ${k} ---\n${d.html[k]}`).join("\n")}${Object.values(measured).some((m) => m.length) ? `\n\nMeasured from the browser's layout (exact, trust these over your eye; fix each one, they count toward the 3):\n${Object.entries(measured).filter(([, m]) => m.length).map(([k, m]) => `${k}: ${m.join("; ")}`).join("\n")}` : ""}`;
   const { output } = await generateText({
     model, system: REVIEW_SYSTEM,
     messages: [{ role: "user", content: [...parts, { type: "text", text }] }],
