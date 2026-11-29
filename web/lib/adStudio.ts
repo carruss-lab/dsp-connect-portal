@@ -1,5 +1,5 @@
 import { studioAssets } from "./bannerAssets";
-import { adHost, writeCreative, type Creative } from "./creative";
+import { adHost, WATERMARK_VERSION, writeCreative, type Creative } from "./creative";
 import { artDirect, designConcept, reviewConcept, SIZE_KEYS, type BrandBrief, type DesignedConcept } from "./designer";
 import type { Plan } from "./plan";
 import { measureOverflow, renderBanners } from "./render";
@@ -59,9 +59,27 @@ export async function runStudio(id: string) {
       done[v] = d;
     }));
     const designs = done.map((d, v) => (d ? { v, name: d.name, idea: d.idea, direction: d.direction, palette: d.palette, headFont: d.headFont, bodyFont: d.bodyFont, angle: d.angle, html: d.html } : null)).filter(Boolean);
-    await save(id, designs.length ? { status: "ready", mode: "studio", designs: designs as Creative["designs"], finished: Date.now() } : { status: "ready", mode: "template", finished: Date.now() });
+    await save(id, designs.length ? { status: "ready", mode: "studio", wm: WATERMARK_VERSION, designs: designs as Creative["designs"], finished: Date.now() } : { status: "ready", mode: "template", finished: Date.now() });
   } catch (e) {
     console.error("ad studio failed", id, e);
     await save(id, { status: "ready", mode: "template", finished: Date.now() }).catch(() => {});
   }
+}
+
+/** Re-draws a finished studio set from its saved designs with the current watermark: the same ads, no new design. */
+export async function rewatermark(id: string) {
+  const s = await secretRpc<Row | null>("strategy_get", { p_id: id });
+  const c = s?.creative;
+  if (!s || !c?.designs?.length || !c.brand) return;
+  const lang = s.lang === "es" ? "es" : "en";
+  try {
+    const assets = await studioAssets(c.brand);
+    const assetMap = Object.fromEntries(assets.map((a) => [a.key, a.dataUrl]));
+    for (const d of c.designs) {
+      const keys = SIZE_KEYS.filter((k) => d.html[k]);
+      const pngs = await renderBanners(keys.map((k) => { const [w, h] = dims(k); return { w, h, html: d.html[k], fonts: [d.headFont, d.bodyFont], assets: assetMap }; }));
+      await Promise.all(keys.map(async (k, i) => secretRpc("creative_image_put", { p_id: id, p_key: `${d.v}-${k}`, p_b64: (await watermark(pngs[i], lang)).toString("base64") })));
+    }
+    await save(id, { wm: WATERMARK_VERSION, finished: Date.now() });
+  } catch (e) { console.error("re-watermark failed", id, e); }
 }

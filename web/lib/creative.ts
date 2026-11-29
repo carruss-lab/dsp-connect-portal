@@ -30,12 +30,18 @@ export type Video = { seconds: 15 | 30; status: "rendering" | "ready" | "failed"
 
 /** The commercial maker's version. A preview made by an older one is remade once, automatically, the next time
  *  its plan is opened. 2 = the footage editor (2026-11-28 23:54 UTC); 3 = measured title-safe check, symbol
- *  clean-up and a second, broader footage round. Previews from the editor build saved without a version number
- *  (the first ones, e.g. Cartel Coffee Lab) passed review and are kept as they are. */
-export const VIDEO_VERSION = 3;
+ *  clean-up and a second, broader footage round; 4 = watermark text drawn with real fonts (before, the server
+ *  had none and the corner label came out as empty boxes), so every earlier preview is remade. */
+export const VIDEO_VERSION = 4;
 const EDITOR_SINCE = 1795911257319;
-export const videoStale = (v?: Video | null) => !!v && v.status !== "rendering" && (v.ver ?? ((v.started || 0) >= EDITOR_SINCE ? VIDEO_VERSION : 1)) < VIDEO_VERSION;
+export const videoStale = (v?: Video | null) => !!v && v.status !== "rendering" && (v.ver ?? ((v.started || 0) >= EDITOR_SINCE ? 3 : 1)) < VIDEO_VERSION;
+/** The banner watermark's version: 2 = drawn with real fonts. Studio banners from before are re-drawn from their
+ *  saved designs (no new design, same ads) the next time the plan is opened. */
+export const WATERMARK_VERSION = 2;
+
 export type Creative = {
+  /** Banner watermark version (see WATERMARK_VERSION) and when a re-draw started. */
+  wm?: number; wmStarted?: number;
   copy?: CreativeCopy;
   brand?: Brand & { name: string };
   copy_model?: string;

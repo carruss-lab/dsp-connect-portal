@@ -9,7 +9,7 @@ import type { Creative, Spot } from "./creative";
 import { DESIGN_MODEL } from "./designer";
 import { claude } from "./planner";
 import { measureOverflow, renderBanners, wrapGuard } from "./render";
-import { watermarkSvg } from "./watermark";
+import { watermarkPng } from "./watermark";
 import sharp from "sharp";
 
 // The sample commercials (15 and 30 seconds): real stock footage matched to each shot, the brand's own logo,
@@ -238,7 +238,7 @@ export async function makeCommercial(c: CommercialInput): Promise<Buffer> {
       if (fixes.length || guarded) pngs = await draw();
     } catch (e) { console.error("overlay review step failed", e); }
     await Promise.all(pngs.map((p, i) => writeFile(path.join(dir, `ov${i}.png`), p)));
-    await writeFile(path.join(dir, "wm.png"), await sharp(Buffer.from(watermarkSvg(W, H, c.lang, true))).png().toBuffer());
+    await writeFile(path.join(dir, "wm.png"), await watermarkPng(W, H, c.lang, true));
 
     // Assemble: each shot is its clip (or a slow push on a brand colour field if no clip was found) with its
     // overlay fading in, then the end card, all cut together with short fades, the watermark on top. No audio.

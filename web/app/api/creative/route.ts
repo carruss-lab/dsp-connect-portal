@@ -1,6 +1,6 @@
 import { after, NextResponse } from "next/server";
-import { STUDIO_ETA, runStudio } from "@/lib/adStudio";
-import { BANNER_SIZES, VARIANTS, videoStale, type Creative } from "@/lib/creative";
+import { STUDIO_ETA, rewatermark, runStudio } from "@/lib/adStudio";
+import { BANNER_SIZES, VARIANTS, videoStale, WATERMARK_VERSION, type Creative } from "@/lib/creative";
 import { isUuid, secretRpc } from "@/lib/server";
 
 // Sample ads for a saved ad plan. POST starts the ad studio once (it keeps working after the reply);
@@ -43,7 +43,13 @@ export async function GET(req: Request) {
       await secretRpc("strategy_creative_set", { p_id: s.creative?.from || id, p_creative: patch }).catch(() => {});
       c = { ...c, ...patch };
     }
-    return NextResponse.json(view(s.creative?.from || id, c), { headers: { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" } });
+    // Studio banners made with an older watermark are re-drawn from their saved designs (same ads), once.
+    const owner = s.creative?.from || id;
+    if (c?.status === "ready" && c.mode === "studio" && (c.wm || 1) < WATERMARK_VERSION && Date.now() - (c.wmStarted || 0) > 5 * 60_000) {
+      await secretRpc("strategy_creative_set", { p_id: owner, p_creative: { wmStarted: Date.now() } }).catch(() => {});
+      after(() => rewatermark(owner));
+    }
+    return NextResponse.json(view(owner, c), { headers: { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" } });
   } catch {
     return NextResponse.json({ error: "not available" }, { status: 503 });
   }
