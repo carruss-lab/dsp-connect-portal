@@ -214,3 +214,5 @@ li[data-on] .pl-dot{border-color:var(--blue);border-top-color:transparent;animat
 .sap-row figure{margin:0;min-width:0}
 .sap-size{border:1px dashed var(--soft);border-radius:4px;background:var(--ground);width:100%}
 .sap-row figcaption{font:500 11px var(--font-mono),monospace;color:var(--muted);margin-top:4px;white-space:nowrap}
+
+.sa-later{margin:0;padding:14px 16px;border:1px dashed var(--soft);border-radius:8px;background:var(--ground);color:var(--body)}

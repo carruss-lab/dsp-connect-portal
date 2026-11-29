@@ -4,7 +4,7 @@ import { useLang } from "@/lib/useLang";
 import { tr } from "@/lib/i18n";
 
 // The sample ads for an ad plan: a set of banners in the business's own brand, and the scripts (later the
-// videos) of a 15- and a 30-second commercial. Everything here is a watermarked preview that can't be
+// video) of a 15-second commercial; the 30-second one is shown as a script and made once the account is funded. Everything here is a watermarked preview that can't be
 // downloaded; the final files are made once the account is open and funded.
 
 type Banner = { w: number; h: number; v: number; name: string; src: string };
@@ -50,10 +50,11 @@ export default function SampleAds({ id, mode = "plan" }: { id: string; mode?: "p
           if (!p.ok) { setErr(t("We could not make your sample ads just now. Refresh the page to try again.", "No pudimos crear sus anuncios de muestra en este momento. Actualice la página para intentarlo de nuevo.")); return; }
           v = await p.json();
         }
-        // Once the banners are ready, start the two commercials (the server makes each one once per business).
+        // Once the banners are ready, start the 15-second commercial (made once per business). Before funding
+        // there is no 30-second video: its script is shown, and it's produced once the account is funded.
         if (v.ready && v.spots.length && !videosAsked.current) {
           videosAsked.current = true;
-          for (const sec of v.spots.map((x) => x.seconds)) {
+          for (const sec of v.spots.map((x) => x.seconds).filter((x) => x === 15)) {
             const have = v.videos.find((x) => x.seconds === sec);
             if (!have || have.stale || (have.status === "failed" && !have.retried)) {
               const r = await fetch("/api/creative/video", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, seconds: sec }) }).catch(() => null);
@@ -65,7 +66,7 @@ export default function SampleAds({ id, mode = "plan" }: { id: string; mode?: "p
         }
         setView(v);
         // Keep checking while the studio is designing, or a commercial is still being made.
-        if (!v.ready || v.videos.some((x) => x.status === "rendering")) timer = setTimeout(poll, 5000);
+        if (!v.ready || v.videos.some((x) => x.seconds === 15 && x.status === "rendering")) timer = setTimeout(poll, 5000);
       } catch { if (live) timer = setTimeout(poll, 8000); }
     };
     poll();
@@ -139,7 +140,9 @@ export default function SampleAds({ id, mode = "plan" }: { id: string; mode?: "p
               return (
                 <div key={s.seconds} className="sa-spot">
                   <div className="sa-spot-top"><b>{s.seconds} {t("seconds", "segundos")}</b><span className="small">{t("Sample", "Muestra")}</span></div>
-                  {v?.status === "ready" && v.url ? (
+                  {s.seconds === 30 ? (
+                    <p className="sa-later small">{t("Your 30-second commercial is produced once your account is open and funded, with music and the voice you choose. Here's the script it will follow.", "Su comercial de 30 segundos se produce cuando su cuenta esté abierta y con fondos, con música y la voz que usted elija. Este es el guion que seguirá.")}</p>
+                  ) : v?.status === "ready" && v.url ? (
                     <div className="sa-video">
                       <video src={v.url} controls playsInline preload="metadata" controlsList="nodownload noplaybackrate noremoteplayback" disablePictureInPicture onContextMenu={block} />
                     </div>
@@ -160,7 +163,7 @@ export default function SampleAds({ id, mode = "plan" }: { id: string; mode?: "p
               );
             })}
           </div>
-          <p className="small" style={{ marginTop: 12 }}>{t("Previews are silent: footage, your brand and on-screen text. Music and the voiceover come with your final commercials: once your account is open and funded, you choose the voice and we produce them with full audio.", "Las vistas previas no tienen sonido: imágenes, su marca y texto en pantalla. La música y la voz llegan con sus comerciales finales: cuando su cuenta esté abierta y con fondos, usted elige la voz y los producimos con audio completo.")}</p>
+          <p className="small" style={{ marginTop: 12 }}>{t("The preview is silent: footage, your brand and on-screen text. Music and the voiceover come with your final commercials: once your account is open and funded, you choose the voice and we produce the 15- and 30-second versions with full audio.", "La vista previa no tiene sonido: imágenes, su marca y texto en pantalla. La música y la voz llegan con sus comerciales finales: cuando su cuenta esté abierta y con fondos, usted elige la voz y producimos las versiones de 15 y 30 segundos con audio completo.")}</p>
         </>
       )}
       <p className="small" style={{ marginTop: 8 }}>{t("Once you're a client, you can also choose to get fresh ads every month or every quarter.", "Cuando sea cliente, también puede elegir recibir anuncios nuevos cada mes o cada trimestre.")}</p>

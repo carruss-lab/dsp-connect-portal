@@ -2,8 +2,8 @@
 import Link from "@/components/Link";
 import { useLang } from "@/lib/useLang";
 
-// The site-wide section about the sample ads every ad plan now comes with: banners in six sizes and a 15- and
-// 30-second commercial, designed in the business's own brand. One version per audience (owners, Sales Partners,
+// The site-wide section about the sample ads every ad plan now comes with: banners in six sizes and a 15-second
+// commercial (the 30-second one is made after funding), designed in the business's own brand. One version per audience (owners, Sales Partners,
 // agencies). The picture is drawn in CSS (sizes and a video frame), not a real business's ads.
 
 type Audience = "owners" | "partners" | "agencies";
@@ -16,8 +16,8 @@ const COPY = {
       lead: "Your free ad plan now comes with sample ads designed for your business from your website: your logo, your colors, your fonts and your own photos. Not a template.",
       points: [
         "Banner ads in the 6 standard sizes, in three different design directions.",
-        "A 15- and a 30-second streaming TV commercial, cut from real stock footage, with the script the narration will read.",
-        "Once your account is open and funded, your final commercials get music and the voice you choose, and you approve every ad before it runs.",
+        "A 15-second streaming TV commercial, cut from real stock footage, with the narration script underneath.",
+        "Once your account is open and funded, we also make your 30-second commercial, your final commercials get music and the voice you choose, and you approve every ad before it runs.",
         "As a client, you can choose to get fresh ads every month or every quarter.",
       ],
       cta: "Get your plan and sample ads",
@@ -29,8 +29,8 @@ const COPY = {
       lead: "Su plan de anuncios gratis ahora incluye anuncios de muestra diseñados para su negocio a partir de su sitio web: su logotipo, sus colores, sus tipografías y sus propias fotos. No es una plantilla.",
       points: [
         "Anuncios de banner en los 6 tamaños estándar, en tres direcciones de diseño distintas.",
-        "Un comercial de 15 y otro de 30 segundos para TV por streaming, hechos con imágenes reales de archivo, con el guion que leerá la narración.",
-        "Cuando su cuenta esté abierta y con fondos, sus comerciales finales llevan música y la voz que usted elija, y usted aprueba cada anuncio antes de que salga.",
+        "Un comercial de 15 segundos para TV por streaming, hecho con imágenes reales de archivo, con el guion de la narración debajo.",
+        "Cuando su cuenta esté abierta y con fondos, también hacemos su comercial de 30 segundos, sus comerciales finales llevan música y la voz que usted elija, y usted aprueba cada anuncio antes de que salga.",
         "Como cliente, puede elegir recibir anuncios nuevos cada mes o cada trimestre.",
       ],
       cta: "Obtenga su plan y sus anuncios de muestra",
@@ -44,7 +44,7 @@ const COPY = {
       lead: "Every plan from your planner link now comes with sample ads designed in the owner's own brand, from their website: their logo, colors, fonts and photos.",
       points: [
         "Banner ads in 6 sizes, in three design directions, ready in about 2½ minutes.",
-        "A 15- and a 30-second streaming TV commercial with real footage, and the narration script underneath.",
+        "A 15-second streaming TV commercial with real footage, and the narration script underneath. The 30-second version comes once they fund.",
         "Nothing to design or explain: the owner sees what their campaign would look like, on their phone or yours.",
         "The samples are watermarked and can't be downloaded. The final ads come once they open and fund their account.",
       ],
@@ -57,7 +57,7 @@ const COPY = {
       lead: "Cada plan de su enlace del planificador ahora incluye anuncios de muestra diseñados con la marca del dueño, a partir de su sitio web: su logotipo, sus colores, sus tipografías y sus fotos.",
       points: [
         "Anuncios de banner en 6 tamaños, en tres direcciones de diseño, listos en unos 2 minutos y medio.",
-        "Un comercial de 15 y otro de 30 segundos para TV por streaming con imágenes reales, y el guion de la narración debajo.",
+        "Un comercial de 15 segundos para TV por streaming con imágenes reales, y el guion de la narración debajo. La versión de 30 segundos llega cuando agrega fondos.",
         "Nada que diseñar ni explicar: el dueño ve cómo se vería su campaña, en su teléfono o en el suyo.",
         "Las muestras llevan marca de agua y no se pueden descargar. Los anuncios finales llegan cuando abre su cuenta y le agrega fondos.",
       ],
@@ -72,7 +72,7 @@ const COPY = {
       lead: "Every plan now comes with sample ads designed in the prospect's own brand, from their website: their logo, colors, fonts and photos, in three design directions.",
       points: [
         "Banner ads in the 6 standard sizes, so the display and retargeting lines of the plan have creative behind them.",
-        "A 15- and a 30-second streaming TV commercial with real stock footage and a narration script.",
+        "A 15-second streaming TV commercial with real stock footage and a narration script; the 30-second cut comes once the account is funded.",
         "Walk into the meeting with a plan and the creative, instead of a deck about what you could make.",
         "Watermarked samples; the final ads are produced once the account is open and funded.",
       ],
@@ -85,7 +85,7 @@ const COPY = {
       lead: "Cada plan ahora incluye anuncios de muestra diseñados con la marca del prospecto, a partir de su sitio web: su logotipo, sus colores, sus tipografías y sus fotos, en tres direcciones de diseño.",
       points: [
         "Anuncios de banner en los 6 tamaños estándar, para que las líneas de display y retargeting del plan tengan creatividad detrás.",
-        "Un comercial de 15 y otro de 30 segundos para TV por streaming con imágenes reales de archivo y un guion de narración.",
+        "Un comercial de 15 segundos para TV por streaming con imágenes reales de archivo y un guion de narración; la versión de 30 segundos llega cuando la cuenta tiene fondos.",
         "Llegue a la reunión con un plan y la creatividad, en lugar de una presentación sobre lo que podría hacer.",
         "Muestras con marca de agua; los anuncios finales se producen cuando la cuenta esté abierta y con fondos.",
       ],
@@ -105,7 +105,7 @@ function Picture({ es }: { es: boolean }) {
       <div className="sap-video">
         <span className="sap-wm">{mark}</span>
         <span className="sap-play" />
-        <span className="sap-len"><b>15s</b><b>30s</b></span>
+        <span className="sap-len"><b>15s</b></span>
         <span className="sap-bar"><i /></span>
       </div>
       <div className="sap-sizes">

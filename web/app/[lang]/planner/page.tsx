@@ -18,21 +18,21 @@ const content = (lang: Lang) => {
     ["Lo que aprendimos de su sitio web", "Qué vende, quién lo compra, dónde están y qué hacen en su sitio."],
     ["Su mezcla de canales", `TV por streaming (CTV), video en línea, display, native y retargeting: cuáles le convienen y cómo repartir el presupuesto inicial que elija (desde $${MIN_BUDGET}).`],
     ["A quién llegamos", "Ubicaciones, edades, audiencias y el contenido que ven y leen."],
-    ["Los anuncios que necesita", "Formatos, tamaños y duraciones, y el mensaje de cada uno, con anuncios de muestra diseñados con su marca: banners en 6 tamaños y comerciales de 15 y 30 segundos."],
+    ["Los anuncios que necesita", "Formatos, tamaños y duraciones, y el mensaje de cada uno, con anuncios de muestra diseñados con su marca: banners en 6 tamaños y un comercial de 15 segundos (el de 30 segundos se hace cuando su cuenta tiene fondos)."],
     ["Cómo se cuentan los resultados", "El resultado que vamos a medir y cómo se configura el seguimiento."],
     ["Sus primeros 30 días", "Desde que abre su cuenta hasta que sus anuncios salen al aire y la primera revisión."],
   ] : [
     ["What we learned from your website", "What you sell, who buys it, where they are and what they do on your site."],
     ["Your channel mix", `Streaming TV (CTV), online video, display, native and retargeting: which fit you, and how to split the starting budget you choose (from $${MIN_BUDGET}).`],
     ["Who we reach", "Locations, ages, audiences and the content they watch and read."],
-    ["The ads you need", "Formats, sizes and lengths, and the message for each, with sample ads designed in your brand: banners in 6 sizes and 15- and 30-second commercials."],
+    ["The ads you need", "Formats, sizes and lengths, and the message for each, with sample ads designed in your brand: banners in 6 sizes and a 15-second commercial (the 30-second one is made once your account is funded)."],
     ["How results are counted", "The one result to track, and how tracking is set up."],
     ["Your first 30 days", "From opening your account to your ads going live and the first review."],
   ];
   const FAQ: [string, string][] = lang === "es" ? [
     ["¿Cómo funciona el planificador de anuncios?", "Usted escribe su sitio web, el nombre de su negocio, su industria, su zona y el presupuesto inicial que tiene en mente. Leemos su página principal y algunas páginas clave, como servicios, productos y contacto, y escribimos un plan inicial de anuncios para TV por streaming, video en línea, display, native y retargeting, repartido para ese presupuesto."],
     ["¿El plan de anuncios es gratis?", "Sí. El plan es gratis y se guarda con su correo. Lo acompaña si abre una cuenta, y lo usamos para su configuración y el resumen de su campaña."],
-    ["¿Qué son los anuncios de muestra?", "Con su plan diseñamos anuncios de muestra para su negocio a partir de su sitio web, con su logotipo, sus colores, sus tipografías y sus propias fotos: anuncios de banner en los 6 tamaños estándar, en tres direcciones de diseño, y un comercial de 15 y otro de 30 segundos para TV por streaming con imágenes reales de archivo. Están listos unos minutos después del plan. Son vistas previas con marca de agua y sin sonido, con el guion de la narración debajo; los anuncios finales, con música y la voz que usted elija, se producen cuando su cuenta esté abierta y con fondos, y usted aprueba cada anuncio antes de que salga. Un juego de muestras por negocio."],
+    ["¿Qué son los anuncios de muestra?", "Con su plan diseñamos anuncios de muestra para su negocio a partir de su sitio web, con su logotipo, sus colores, sus tipografías y sus propias fotos: anuncios de banner en los 6 tamaños estándar, en tres direcciones de diseño, y un comercial de 15 segundos para TV por streaming con imágenes reales de archivo. Están listos unos minutos después del plan. Son vistas previas con marca de agua y sin sonido, con el guion de la narración debajo; su comercial de 30 segundos y los anuncios finales, con música y la voz que usted elija, se producen cuando su cuenta esté abierta y con fondos, y usted aprueba cada anuncio antes de que salga. Un juego de muestras por negocio."],
     ["¿Qué es la publicidad CTV?", "La publicidad CTV (TV conectada) son anuncios de video en aplicaciones de TV por streaming que se ven en un televisor, como smart TVs y dispositivos de streaming. Se puede segmentar por ubicación, edad e intereses, igual que los anuncios en internet."],
     ["¿Cuánto cuesta poner el plan en marcha?", `Las cuentas empiezan desde un presupuesto de anuncios de $${MIN_BUDGET}. Sin tarifa mensual de plataforma. Nuestra tarifa está incluida en el precio de sus anuncios. Sus anuncios están activos en ${SETUP_DAYS} días después del pago.`],
     ["¿El plan predice mis resultados?", "No. La publicidad no puede garantizar resultados. El plan explica para qué sirve cada canal y cómo se cuentan los resultados. Lo confirmamos con usted antes de que salga cualquier anuncio."],
@@ -40,7 +40,7 @@ const content = (lang: Lang) => {
   ] : [
     ["How does the ad planner work?", "You enter your website, business name, industry, area and the starting budget you have in mind. We read your homepage and a few key pages, such as services, products and contact, then write a starting ad plan for streaming TV, online video, display, native and retargeting ads, split for that budget."],
     ["Is the ad plan free?", "Yes. The plan is free and saved to your email. It goes with you if you open an account, and we use it for your setup and campaign brief."],
-    ["What are the sample ads?", "With your plan, we design sample ads for your business from your website, using your logo, colors, fonts and your own photos: banner ads in the 6 standard sizes, in three design directions, and a 15- and a 30-second streaming TV commercial made with real stock footage. They're ready a few minutes after your plan. They're watermarked, silent previews, with the narration script shown underneath; your final ads, with music and the voice you choose, are produced once your account is open and funded, and you approve every ad before it runs. One set of samples per business."],
+    ["What are the sample ads?", "With your plan, we design sample ads for your business from your website, using your logo, colors, fonts and your own photos: banner ads in the 6 standard sizes, in three design directions, and a 15-second streaming TV commercial made with real stock footage. They're ready a few minutes after your plan. They're watermarked, silent previews, with the narration script shown underneath; your 30-second commercial and your final ads, with music and the voice you choose, are produced once your account is open and funded, and you approve every ad before it runs. One set of samples per business."],
     ["What is CTV advertising?", "CTV (connected TV) advertising means video ads on streaming TV apps watched on a television, such as smart TVs and streaming sticks. You can target it by location, age and interest, like online ads."],
     ["What does the plan cost to run?", `Accounts start from a $${MIN_BUDGET} ad budget. No monthly platform fee. Our fee is included in the price of your ads. Your ads are live within ${SETUP_DAYS} days of payment.`],
     ["Does the plan predict my results?", "No. Advertising can't guarantee results. The plan says what each channel is for and how results are counted. We confirm it with you before anything runs."],
@@ -75,13 +75,13 @@ export default async function Planner() {
       step: (lang === "es" ? [
         ["Escriba sus datos", `Escriba su sitio web, el nombre de su negocio, su correo, su industria, dónde están sus clientes y su presupuesto inicial (desde $${MIN_BUDGET}).`],
         ["Reciba su plan", "Leemos su sitio web y escribimos un plan: qué vende y quién lo compra, la mezcla de canales y el reparto del presupuesto, a quién llegar, los anuncios que necesita y cómo se cuentan los resultados."],
-        ["Vea sus anuncios de muestra", "Unos minutos después, el plan muestra anuncios de banner en 6 tamaños y comerciales de 15 y 30 segundos diseñados con su marca, a partir de su sitio web."],
+        ["Vea sus anuncios de muestra", "Unos minutos después, el plan muestra anuncios de banner en 6 tamaños y un comercial de 15 segundos diseñados con su marca, a partir de su sitio web."],
         ["Véalo en su cuenta de demostración", "Abra el plan en su cuenta de demostración y presione Crear esta campaña para llenar el creador de campañas a partir del plan."],
         ["Abra su cuenta con el plan", `Abra su cuenta con el plan adjunto. Lo usamos para su configuración, y sus anuncios están activos en ${SETUP_DAYS} días.`],
       ] : [
         ["Enter your details", "Enter your website, business name, email, industry, where your customers are and your starting budget (from $" + MIN_BUDGET + ")."],
         ["Get your plan", "We read your website and write a plan: what you sell and who buys it, the channel mix and budget split, who to reach, the ads you need and how results are counted."],
-        ["See your sample ads", "A few minutes later, the plan shows banner ads in 6 sizes and 15- and 30-second commercials designed in your brand, from your website."],
+        ["See your sample ads", "A few minutes later, the plan shows banner ads in 6 sizes and a 15-second commercial designed in your brand, from your website."],
         ["See it in your demo account", "Open the plan in your demo account and press Build this campaign to fill in the campaign builder from the plan."],
         ["Open your account with the plan", "Open your account with the plan attached. We use it for your setup, and your ads are live within " + SETUP_DAYS + " days."],
       ]).map(([name, text], i) => ({ "@type": "HowToStep", position: i + 1, name, text, url: `${URL}#app` })),
@@ -103,7 +103,7 @@ export default async function Planner() {
               </p>
               <ul className="list" style={{ fontSize: 15 }}>
                 <li>{t("Free, in about 30 seconds.", "Gratis, en unos 30 segundos.")}</li>
-                <li>{t("Sample banner ads and 15- and 30-second commercials in your own brand, a few minutes later.", "Anuncios de banner y comerciales de 15 y 30 segundos de muestra con su propia marca, unos minutos después.")}</li>
+                <li>{t("Sample banner ads and a 15-second commercial in your own brand, a few minutes later.", "Anuncios de banner y un comercial de 15 segundos de muestra con su propia marca, unos minutos después.")}</li>
                 <li>{t("Saved to your email, and it carries into your account.", "Guardado con su correo, y pasa a su cuenta.")}</li>
                 <li>{t("Open it in your demo account and build the campaign.", "Ábralo en su cuenta de demostración y arme la campaña.")}</li>
               </ul>

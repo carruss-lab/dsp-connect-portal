@@ -35,7 +35,7 @@ ${link("For agencies", "/agencies", `run client campaigns and earn ${SHARE_PCT}%
 ${link("Sales Partners", "/partners", `commission-only partner program for ISOs and independent sales reps: ${PARTNER_PCT}% of client ad spend, paid daily`)}
 ${link("Industries", "/industries", "how advertising is set up for each industry, and the rules that apply")}
 ${link("How we compare", "/compare", "DSP Connect side by side with other advertising platforms")}
-${link("Free ad planner", "/planner", `enter a website and get a free ad plan for streaming TV, online video, display, native and retargeting, split for the budget you choose (from $${MIN_BUDGET}), with sample ads designed in the business's own brand (banner ads in 6 sizes and 15- and 30-second streaming TV commercials)`)}
+${link("Free ad planner", "/planner", `enter a website and get a free ad plan for streaming TV, online video, display, native and retargeting, split for the budget you choose (from $${MIN_BUDGET}), with sample ads designed in the business's own brand (banner ads in 6 sizes and a 15-second streaming TV commercial; the 30-second commercial is made once the account is funded)`)}
 ${link("Videos", "/videos", `${LIB.length} free video lessons on programmatic advertising, with transcripts and chapters; new uploads appear automatically`)}
 
 ## Industries

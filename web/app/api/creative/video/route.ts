@@ -6,7 +6,7 @@ import { adHost, hostNote, VIDEO_VERSION, videoStale, type Creative, type Video 
 import type { Plan } from "@/lib/plan";
 import { isUuid, secretRpc } from "@/lib/server";
 
-// Starts one sample commercial (15 or 30 seconds) for a plan whose banners are ready. It keeps working after
+// Starts the 15-second sample commercial for a plan whose banners are ready. It keeps working after
 // the reply; the page polls /api/creative and shows a countdown until the video is ready. One of each per business.
 
 export const maxDuration = 800;
@@ -18,6 +18,8 @@ export async function POST(req: Request) {
   let body: { id?: string; seconds?: number } = {};
   try { body = await req.json(); } catch {}
   const seconds = body.seconds === 30 ? 30 : 15;
+  // Before funding, sample commercials are 15 seconds only; the 30-second commercial is made once the account is funded.
+  if (seconds === 30) return NextResponse.json({ error: "The 30-second commercial is made once the account is funded." }, { status: 403 });
   let id = String(body.id || "");
   if (!isUuid(id)) return NextResponse.json({ error: "not found" }, { status: 404 });
   let s = await secretRpc<Row | null>("strategy_get", { p_id: id }).catch(() => null);
