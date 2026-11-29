@@ -1,24 +1,48 @@
 import { studioAssets } from "./bannerAssets";
-import { adHost, WATERMARK_VERSION, writeCreative, type Creative } from "./creative";
+import { adHost, VIDEO_VERSION, WATERMARK_VERSION, writeCreative, type Creative } from "./creative";
 import { artDirect, designConcept, designSize, reviewConcept, SIZE_KEYS, type BrandBrief, type DesignedConcept } from "./designer";
 import type { Plan } from "./plan";
 import { measureOverflow, renderBanners } from "./render";
 import type { Signals } from "./scan";
 import { secretRpc } from "./server";
+import { done, emailReady, enqueue, kick } from "./studioQueue";
 import { watermark } from "./watermark";
 
 // Runs the ad studio for one saved plan: ad copy, art direction, design, render, review, watermark, store.
 // Without our own Claude key it falls back to the brand templates so nobody is left without sample ads.
 
 export const STUDIO_ETA = 150; // seconds, for the countdown
-type Row = { business: string; website: string; industry: string; market: string; lang?: string; plan: Plan; signals: Signals | null; creative: Creative | null };
+type Row = { email?: string; business: string; website: string; industry: string; market: string; lang?: string; plan: Plan; signals: Signals | null; creative: Creative | null };
 
 const save = (id: string, c: Partial<Creative>) => secretRpc("strategy_creative_set", { p_id: id, p_creative: c });
 const dims = (k: string) => k.split("x").map(Number) as [number, number];
 
-export async function runStudio(id: string) {
-  const s = await secretRpc<Row | null>("strategy_get", { p_id: id });
-  if (!s?.plan) return;
+/** One studio job from the line: marks it started (the page's countdown starts now), runs it, then takes it out of
+ *  line and starts the next. For an owner who was told we'd email them, the commercial is queued next and the
+ *  email goes out when it's done (or now, if there's no commercial to make). */
+export async function runStudio(id: string, notify = false) {
+  const s = await secretRpc<Row | null>("strategy_get", { p_id: id }).catch(() => null);
+  try {
+    if (!s?.plan) return;
+    await save(id, { status: "designing", started: Date.now(), eta: STUDIO_ETA });
+    await studio(id, s);
+  } finally {
+    const mail = (await done(id, "banners")) || notify;
+    if (mail && s) {
+      const after = await secretRpc<Row | null>("strategy_get", { p_id: id }).catch(() => null);
+      const hasSpot = !!after?.creative?.copy?.spots.some((x) => x.seconds === 15 && x.scenes.length);
+      if (hasSpot && !after?.creative?.v15) {
+        await secretRpc("strategy_creative_set", { p_id: id, p_creative: { v15: { seconds: 15, status: "queued", ver: VIDEO_VERSION } } }).catch(() => {});
+        await enqueue(id, "video", true).catch((e) => console.error("video enqueue failed", id, e));
+      } else {
+        await emailReady(id, s, after?.creative?.designs?.length || 1, after?.creative?.v15?.status === "ready").catch((e) => console.error("ready email failed", id, e));
+      }
+    }
+    await kick();
+  }
+}
+
+async function studio(id: string, s: Row) {
   const lang = s.lang === "es" ? "es" : "en";
   const host = adHost(s.website);
   const brand = { ...(s.signals?.brand || { logo: null, icon: null, colors: [], images: [], serif: false, fonts: [] }), name: s.business };

@@ -2,6 +2,7 @@ import { after, NextResponse } from "next/server";
 import { STUDIO_ETA, rewatermark, runStudio } from "@/lib/adStudio";
 import { BANNER_SIZES, VARIANTS, videoStale, WATERMARK_VERSION, type Creative } from "@/lib/creative";
 import { isUuid, secretRpc } from "@/lib/server";
+import { BUSY_AT, enqueue, kick, position } from "@/lib/studioQueue";
 
 // Sample ads for a saved ad plan. POST starts the ad studio once (it keeps working after the reply);
 // GET reports progress and, when ready, the banners and commercial scripts. Before an account is funded,
@@ -11,13 +12,15 @@ export const maxDuration = 800;
 
 type Row = { creative: Creative | null };
 
-function view(id: string, c: Creative | null) {
+function view(id: string, c: Creative | null, ahead: number | null = null) {
   const copy = c?.copy;
   const ready = c?.status === "ready" && !!copy?.banners?.length;
   const looks = c?.mode === "studio" ? (c.designs || []).map((d) => ({ v: d.v, name: d.name, idea: d.idea })) : Array.from({ length: Math.min(VARIANTS, copy?.banners?.length || 0) }, (_, v) => ({ v, name: "", idea: "" }));
   return {
     ready,
     status: c?.status || "none",
+    // Waiting in the studio line: how many jobs are ahead, and whether we've told the owner we'll email them.
+    queue: c?.status === "queued" || c?.v15?.status === "queued" ? { ahead: ahead ?? 0, email: (ahead ?? 0) >= BUSY_AT } : null,
     started: c?.started || null, eta: c?.eta || STUDIO_ETA,
     looks: ready ? looks : [],
     // Only the sizes that exist: a studio size whose design failed is left out rather than shown broken.
@@ -51,7 +54,16 @@ export async function GET(req: Request) {
       await secretRpc("strategy_creative_set", { p_id: owner, p_creative: { wmStarted: Date.now() } }).catch(() => {});
       after(() => rewatermark(owner));
     }
-    return NextResponse.json(view(owner, c), { headers: { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" } });
+    // Waiting in line: report the place, and make sure the line is moving.
+    let ahead: number | null = null;
+    const kind = c?.status === "queued" ? "banners" : c?.v15?.status === "queued" ? "video" : null;
+    if (kind) {
+      ahead = await position(owner, kind);
+      if (ahead === null) ahead = 0; // starting this moment
+      if (ahead >= BUSY_AT) await enqueue(owner, kind, true).catch(() => {});
+      after(kick);
+    }
+    return NextResponse.json(view(owner, c, ahead), { headers: { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" } });
   } catch {
     return NextResponse.json({ error: "not available" }, { status: 503 });
   }
@@ -72,8 +84,18 @@ export async function POST(req: Request) {
     await secretRpc("strategy_creative_set", { p_id: id, p_creative: { from: prior.id } });
     return NextResponse.json(view(prior.id, prior.creative));
   }
-  const started: Partial<Creative> = { status: "designing", started: Date.now(), eta: STUDIO_ETA };
-  await secretRpc("strategy_creative_set", { p_id: id, p_creative: started });
-  after(() => runStudio(id));
-  return NextResponse.json(view(id, started as Creative));
+  // Into the studio line; it starts at once when a slot is free. When the line is long, the owner is told we'll
+  // email the ads, and we do (see runStudio).
+  const queued: Partial<Creative> = { status: "queued", queued: Date.now(), eta: STUDIO_ETA };
+  await secretRpc("strategy_creative_set", { p_id: id, p_creative: queued });
+  let ahead = await enqueue(id, "banners").catch((e) => { console.error("studio line unavailable", e); return -1; });
+  if (ahead < 0) { after(() => runStudio(id)); ahead = 0; } // the line isn't reachable: run it now, as before
+  else {
+    if (ahead >= BUSY_AT) await enqueue(id, "banners", true).catch(() => {});
+    await kick();
+  }
+  // It may have started already.
+  const now = (await load(id))?.creative || (queued as Creative);
+  if (now.status !== "queued") ahead = 0;
+  return NextResponse.json(view(id, now, ahead));
 }

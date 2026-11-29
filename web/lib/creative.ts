@@ -26,7 +26,7 @@ export const MOODS = ["upbeat", "warm", "confident", "calm", "energetic"] as con
 export type Mood = (typeof MOODS)[number];
 
 /** What's stored with the plan (strategies.creative). */
-export type Video = { seconds: 15 | 30; status: "rendering" | "ready" | "failed"; url?: string; started?: number; eta?: number; retried?: boolean; ver?: number; stale?: boolean };
+export type Video = { seconds: 15 | 30; status: "queued" | "rendering" | "ready" | "failed"; url?: string; started?: number; eta?: number; retried?: boolean; ver?: number; stale?: boolean };
 
 /** The commercial maker's version. A preview made by an older one is remade once, automatically, the next time
  *  its plan is opened. 2 = the footage editor (2026-11-28 23:54 UTC); 3 = measured title-safe check, symbol
@@ -34,7 +34,7 @@ export type Video = { seconds: 15 | 30; status: "rendering" | "ready" | "failed"
  *  had none and the corner label came out as empty boxes), so every earlier preview is remade. */
 export const VIDEO_VERSION = 4;
 const EDITOR_SINCE = 1795911257319;
-export const videoStale = (v?: Video | null) => !!v && v.status !== "rendering" && (v.ver ?? ((v.started || 0) >= EDITOR_SINCE ? 3 : 1)) < VIDEO_VERSION;
+export const videoStale = (v?: Video | null) => !!v && v.status !== "rendering" && v.status !== "queued" && (v.ver ?? ((v.started || 0) >= EDITOR_SINCE ? 3 : 1)) < VIDEO_VERSION;
 /** The banner set's repair version: 2 = watermark drawn with real fonts; 3 = sizes whose design had failed are
  *  designed and filled in. Older studio sets are re-drawn from their saved designs (same ads) the next time the
  *  plan is opened. */
@@ -47,7 +47,9 @@ export type Creative = {
   brand?: Brand & { name: string };
   copy_model?: string;
   /** designing → ready. "studio" = designed by the ad studio (stored images); "template" = brand templates. */
-  status?: "designing" | "ready";
+  status?: "queued" | "designing" | "ready";
+  /** When it joined the studio line (status "queued"). */
+  queued?: number;
   mode?: "studio" | "template";
   started?: number; finished?: number; eta?: number;
   /** The studio's concepts and their HTML per size (kept to re-render clean files once the account is funded). */

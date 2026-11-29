@@ -11,6 +11,9 @@
     },
     "app/api/creative/route.ts": {
       "memory": 3009
+    },
+    "app/api/creative/pump/route.ts": {
+      "memory": 3009
     }
   }
 }

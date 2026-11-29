@@ -9,8 +9,9 @@ import { tr } from "@/lib/i18n";
 
 type Banner = { w: number; h: number; v: number; name: string; src: string };
 type Spot = { seconds: 15 | 30; scenes: { onscreen: string; say: string }[] };
-type Video = { seconds: 15 | 30; status: "rendering" | "ready" | "failed"; url?: string; started?: number; eta?: number; retried?: boolean; stale?: boolean };
-type View = { ready: boolean; status: string; started: number | null; eta: number; looks: { v: number; name: string; idea: string }[]; banners: Banner[]; spots: Spot[]; videos: Video[] };
+type Video = { seconds: 15 | 30; status: "queued" | "rendering" | "ready" | "failed"; url?: string; started?: number; eta?: number; retried?: boolean; stale?: boolean };
+type Queue = { ahead: number; email: boolean } | null;
+type View = { ready: boolean; status: string; queue?: Queue; started: number | null; eta: number; looks: { v: number; name: string; idea: string }[]; banners: Banner[]; spots: Spot[]; videos: Video[] };
 const EMPTY: View = { ready: false, status: "none", started: null, eta: 150, looks: [], banners: [], spots: [], videos: [] };
 const block = (e: React.SyntheticEvent) => e.preventDefault();
 
@@ -66,7 +67,7 @@ export default function SampleAds({ id, mode = "plan" }: { id: string; mode?: "p
         }
         setView(v);
         // Keep checking while the studio is designing, or a commercial is still being made.
-        if (!v.ready || v.videos.some((x) => x.seconds === 15 && x.status === "rendering")) timer = setTimeout(poll, 5000);
+        if (!v.ready || v.videos.some((x) => x.seconds === 15 && (x.status === "rendering" || x.status === "queued"))) timer = setTimeout(poll, v.queue?.email ? 15000 : 5000);
       } catch { if (live) timer = setTimeout(poll, 8000); }
     };
     poll();
@@ -74,6 +75,25 @@ export default function SampleAds({ id, mode = "plan" }: { id: string; mode?: "p
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (err) return <p className="note note-err" role="alert">{err}</p>;
+  // Waiting in the studio line: when it's long, we email the ads instead of asking the owner to wait here.
+  const wait = (minutes: number) => t(`about ${minutes} minutes`, `unos ${minutes} minutos`);
+  const eta = (ahead: number) => Math.max(5, Math.ceil(((ahead + 1) / 2) * 3) + 3);
+  if (view && !view.ready && view.status === "queued") {
+    const ahead = view.queue?.ahead ?? 0;
+    return (
+      <div className="sa-making">
+        <div className="sa-wait" role="status" aria-live="polite">
+          <span className="sa-spin" aria-hidden="true" />
+          <span>{view.queue?.email
+            ? t("Our ad studio is busy designing ads for other businesses right now. We'll email you your sample ads as soon as they're ready.", "Nuestro estudio está ocupado diseñando anuncios para otros negocios en este momento. Le enviaremos sus anuncios de muestra por correo en cuanto estén listos.")
+            : t("Your sample ads are next in line at our ad studio. Stand by.", "Sus anuncios de muestra son los siguientes en nuestro estudio. Un momento.")}</span>
+        </div>
+        <p className="small">{view.queue?.email
+          ? t(`That usually takes ${wait(eta(ahead))}. You can close this page: the email has your banners and a link to see everything, including your 15-second commercial. Or keep it open and they'll appear here.`, `Normalmente tarda ${wait(eta(ahead))}. Puede cerrar esta página: el correo trae sus banners y un enlace para ver todo, incluido su comercial de 15 segundos. O déjela abierta y aparecerán aquí.`)
+          : t("We design every set by hand from your brand, a couple at a time, so each one gets full attention. You can keep reading your plan.", "Diseñamos cada juego a mano a partir de su marca, de pocos en pocos, para que cada uno reciba toda la atención. Puede seguir leyendo su plan.")}</p>
+      </div>
+    );
+  }
   if (!view || !view.ready) {
     const left = view?.started ? Math.max(10, Math.round((view.started + view.eta * 1000 - Date.now()) / 1000)) : view?.eta || 150;
     return (
@@ -145,6 +165,13 @@ export default function SampleAds({ id, mode = "plan" }: { id: string; mode?: "p
                   ) : v?.status === "ready" && v.url ? (
                     <div className="sa-video">
                       <video src={v.url} controls playsInline preload="metadata" controlsList="nodownload noplaybackrate noremoteplayback" disablePictureInPicture onContextMenu={block} />
+                    </div>
+                  ) : v?.status === "queued" ? (
+                    <div className="sa-wait" role="status" aria-live="polite">
+                      <span className="sa-spin" aria-hidden="true" />
+                      <span>{view.queue?.email
+                        ? t("Your commercial is in line at our studio. We'll email you when it's ready.", "Su comercial está en fila en nuestro estudio. Le avisaremos por correo cuando esté listo.")
+                        : t("Your commercial is next in line. Stand by.", "Su comercial es el siguiente. Un momento.")}</span>
                     </div>
                   ) : v?.status === "rendering" || !v ? (
                     <Countdown from={Math.max(5, Math.round(((v?.started || Date.now()) + (v?.eta || 150) * 1000 - Date.now()) / 1000))} label={t("Your commercial is being made. Stand by.", "Su comercial se está creando. Un momento.")} />

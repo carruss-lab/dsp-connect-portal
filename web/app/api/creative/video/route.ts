@@ -1,8 +1,7 @@
-import { put } from "@vercel/blob";
 import { after, NextResponse } from "next/server";
-import { studioAssets } from "@/lib/bannerAssets";
-import { makeCommercial } from "@/lib/commercial";
-import { adHost, hostNote, VIDEO_VERSION, videoStale, type Creative, type Video } from "@/lib/creative";
+import { VIDEO_VERSION, videoStale, type Creative, type Video } from "@/lib/creative";
+import { runVideo, VIDEO_ETA as ETA } from "@/lib/videoJob";
+import { BUSY_AT, enqueue, kick } from "@/lib/studioQueue";
 import type { Plan } from "@/lib/plan";
 import { isUuid, secretRpc } from "@/lib/server";
 
@@ -10,7 +9,6 @@ import { isUuid, secretRpc } from "@/lib/server";
 // the reply; the page polls /api/creative and shows a countdown until the video is ready. One of each per business.
 
 export const maxDuration = 800;
-const ETA: Record<15 | 30, number> = { 15: 170, 30: 230 };
 
 type Row = { business: string; website: string; lang?: string; plan: Plan; creative: Creative | null };
 
@@ -36,34 +34,15 @@ export async function POST(req: Request) {
   const stale = videoStale(have);
   if (have && !stuck && !retry && !stale) return NextResponse.json({ ok: true, video: have });
 
-  const started: Video = { seconds, status: "rendering", started: Date.now(), eta: ETA[seconds], ver: VIDEO_VERSION, ...(!stale && (retry || have?.retried) ? { retried: true } : {}) };
-  await secretRpc("strategy_creative_set", { p_id: id, p_creative: { [field]: started } });
-
-  const sid = id, row = s;
-  after(async () => {
-    let v: Video;
-    try {
-      const d = c.designs?.[0];
-      const colors = d?.palette?.length ? d.palette : c.brand?.colors || [];
-      const assets = await studioAssets({ logo: c.brand?.logo, icon: c.brand?.icon, images: c.brand?.images || [] });
-      const logo = assets.find((a) => a.key === "LOGO")?.dataUrl || null;
-      const photos = assets.filter((a) => a.key.startsWith("PHOTO")).map((a) => a.dataUrl);
-      const host = adHost(row.website);
-      const brief = [
-        `Business: ${hostNote(row.business, host)}. Offer: ${row.plan.learned.offer}. Area: ${row.plan.learned.area}.`,
-        `Brand colors: ${colors.join(", ") || "derive from the logo"}.`,
-        d ? `The campaign's look (match it): "${d.name}". ${d.idea} ${d.direction || ""}` : "",
-        row.lang === "es" ? "The on-screen text is in Spanish (final, use as given)." : "",
-      ].filter(Boolean).join("\n");
-      const mp4 = await makeCommercial({ spot, creative: c, business: row.business, host, lang: row.lang === "es" ? "es" : "en", logo, photos, colors,
-        fonts: [d?.headFont || "Montserrat", d?.bodyFont || "Inter"], brief });
-      const blob = await put(`sample-ads/${sid}/spot-${seconds}-${Date.now().toString(36)}.mp4`, mp4, { access: "public", contentType: "video/mp4", addRandomSuffix: true });
-      v = { seconds, status: "ready", url: blob.url, started: started.started, retried: started.retried, ver: VIDEO_VERSION };
-    } catch (e) {
-      console.error("commercial failed", sid, seconds, e);
-      v = { seconds, status: "failed", started: started.started, retried: started.retried, ver: VIDEO_VERSION };
-    }
-    await secretRpc("strategy_creative_set", { p_id: sid, p_creative: { [field]: v } }).catch(() => {});
-  });
-  return NextResponse.json({ ok: true, video: started });
+  // Into the studio line (at most a few studio jobs run at once); it starts at once when a slot is free.
+  const queued: Video = { seconds, status: "queued", eta: ETA[seconds], ver: VIDEO_VERSION, ...(!stale && (retry || have?.retried) ? { retried: true } : {}) };
+  await secretRpc("strategy_creative_set", { p_id: id, p_creative: { [field]: queued } });
+  const ahead = await enqueue(id, "video").catch((e) => { console.error("studio line unavailable", e); return -1; });
+  if (ahead < 0) after(() => runVideo(id)); // the line isn't reachable: run it now, as before
+  else {
+    if (ahead >= BUSY_AT) await enqueue(id, "video", true).catch(() => {});
+    await kick();
+  }
+  const now = (await secretRpc<Row | null>("strategy_get", { p_id: id }).catch(() => null))?.creative?.[field] || queued;
+  return NextResponse.json({ ok: true, video: now });
 }
