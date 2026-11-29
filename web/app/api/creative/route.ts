@@ -7,7 +7,7 @@ import { isUuid, secretRpc } from "@/lib/server";
 // GET reports progress and, when ready, the banners and commercial scripts. Before an account is funded,
 // a business gets one set: a later plan for the same website shows the same ads.
 
-export const maxDuration = 300;
+export const maxDuration = 800;
 
 type Row = { creative: Creative | null };
 

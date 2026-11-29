@@ -9,7 +9,7 @@ import { isUuid, secretRpc } from "@/lib/server";
 // Starts one sample commercial (15 or 30 seconds) for a plan whose banners are ready. It keeps working after
 // the reply; the page polls /api/creative and shows a countdown until the video is ready. One of each per business.
 
-export const maxDuration = 300;
+export const maxDuration = 800;
 const ETA: Record<15 | 30, number> = { 15: 170, 30: 230 };
 
 type Row = { business: string; website: string; lang?: string; plan: Plan; creative: Creative | null };
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
   const field = seconds === 30 ? "v30" : "v15";
   const have = c[field];
   // Made once per business; a failed preview gets one automatic retry, and a stuck one is restarted.
-  const stuck = have?.status === "rendering" && Date.now() - (have.started || 0) > 8 * 60_000;
+  const stuck = have?.status === "rendering" && Date.now() - (have.started || 0) > 14 * 60_000;
   const retry = have?.status === "failed" && !have.retried;
   const stale = videoStale(have);
   if (have && !stuck && !retry && !stale) return NextResponse.json({ ok: true, video: have });
