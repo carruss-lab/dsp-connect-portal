@@ -118,7 +118,7 @@ export default async function Welcome({ searchParams }: PageProps<"/[lang]/welco
             <h2 id="plan-h" className="h3" style={{ fontSize: 19 }}>{t("Your ad plan", "Su plan de anuncios")}</h2>
             <p className="p" style={{ fontSize: 14 }}>{t("The plan you made from your website before you signed up, with your sample ads. This is what we build. Confirm it with the answers below.", "El plan que hizo a partir de su sitio web antes de registrarse, con sus anuncios de muestra. Esto es lo que armamos. Confírmelo con las respuestas de abajo.")}</p>
             <PlanView compact saved={{ id: s.strategy_id, business: s.business || "", website: s.website || "", industry: "", market: s.market || "", plan: s.plan }} />
-            {!s.live_at && <PlanEditor key={s.plan_edited_at || "0"} lead={id} plan={s.plan} edited={s.plan_edited_at} />}
+            {!s.live_at && <PlanEditor lead={id} plan={s.plan} edited={s.plan_edited_at} />}
           </section>
         )}
 
