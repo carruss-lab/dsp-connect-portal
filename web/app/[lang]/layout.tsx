@@ -19,11 +19,11 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   const es = (await params).lang === "es";
   return {
     title: {
-      default: es ? "DSP Connect | Publicidad programática empresarial, sin el contrato empresarial" : "DSP Connect | Enterprise programmatic advertising, without the enterprise contract",
+      default: es ? "DSP Connect | Publicidad programática sin contrato empresarial" : "DSP Connect | Enterprise programmatic advertising, without the enterprise contract",
       template: "%s | DSP Connect",
     },
     description: es
-      ? "TV por streaming, aplicaciones y sitios web en más de 50 exchanges de anuncios, abierto a cualquier negocio desde un presupuesto de $750. Configurado para usted y activo en 14 días. Sin contrato."
+      ? "TV por streaming, apps y sitios web en más de 50 exchanges, para cualquier negocio desde $750. Lo configuramos por usted, activo en 14 días. Sin contrato."
       : "Streaming TV, apps and websites across 50+ ad exchanges, open to any business from a $750 ad budget. Set up for you, live within 14 days. No contract.",
     metadataBase: new URL(SITE_URL),
     openGraph: { type: "website", siteName: "DSP Connect", locale: es ? "es_US" : "en_US", images: [{ url: "/og", width: 1200, height: 630, alt: es ? "DSP Connect. Configuración hecha por nosotros." : "DSP Connect. Done-for-you setup." }] },

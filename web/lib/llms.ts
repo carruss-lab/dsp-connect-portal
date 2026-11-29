@@ -2,9 +2,11 @@
 // (ChatGPT, Claude, Perplexity, Gemini, Copilot). Built from the same facts, questions and comparisons the
 // pages use, so the summary and the site can never disagree. Format: https://llmstxt.org
 import { CHECKED, COMPARISONS, compareFaq } from "./compare";
+import { comparisonFor } from "./compare.es";
 import { FACTS } from "./facts";
-import { HOME_FAQ, PARTNER_FAQ } from "./faq";
+import { HOME_FAQ, HOME_FAQ_ES, PARTNER_FAQ, PARTNER_FAQ_ES } from "./faq";
 import { INDUSTRY_PAGES } from "./industries";
+import { industryFor } from "./industries.es";
 import { INDUSTRY_SAMPLES } from "./industrySamples";
 import { PROFILES, SITE_URL, SLOGAN } from "./seo";
 import { EXCHANGES, HELP_URL, LEGAL_ENTITY, MIN_BUDGET, SETUP_DAYS, SHARE_PCT, PARTNER_PCT, SITE_UPDATED, SUPPORT_EMAIL } from "./site";
@@ -47,6 +49,23 @@ ${COMPARISONS.map((c) => link(`DSP Connect vs ${c.name}`, `/${c.slug}`, c.intro)
 
 ## Videos (${SITE_URL}/videos, YouTube: https://www.youtube.com/@getdspconnect)
 ${SECTIONS.filter((s) => LIB.some((v) => v.section === s.id)).map((s) => `### ${s.title}\n${LIB.filter((v) => v.section === s.id).map((v) => `- [${v.title}](${vlink(v)}): ${v.summary}`).join("\n")}`).join("\n\n")}
+
+## En español (Spanish version of every page)
+Every page has a Spanish version at the same address under /es (neutral US Spanish). Spanish-speaking business owners can plan, open an account, chat and get every email in Spanish.
+${link("Inicio", "/es", "qué es DSP Connect, cómo funciona y preguntas frecuentes")}
+${link("Acerca de", "/es/about", "la empresa y DSP Connect en resumen")}
+${link("Abra su cuenta", "/es/open-account", `empiece en línea desde un presupuesto de $${MIN_BUDGET}`)}
+${link("Planificador de anuncios gratis", "/es/planner", "escriba su sitio web y reciba gratis un plan de anuncios para TV por streaming, video, display, native y retargeting, con anuncios de muestra en español hechos con su marca")}
+${link("Para agencias", "/es/agencies", `campañas para sus clientes; gane el ${SHARE_PCT}% del gasto que maneja`)}
+${link("Socios de Ventas", "/es/partners", `programa de socios solo por comisión: ${PARTNER_PCT}% del gasto de sus clientes, pagado a diario`)}
+${link("Industrias", "/es/industries", "cómo se configura la publicidad para cada industria")}
+${INDUSTRY_PAGES.map((i) => { const e = industryFor(i, "es"); return link(`Publicidad programática para ${e.label.toLowerCase()}`, `/es/industries/${i.slug}`, e.intro); }).join("\n")}
+${link("Cómo nos comparamos", "/es/compare", "DSP Connect frente a otras plataformas de publicidad")}
+${COMPARISONS.map((c) => link(`DSP Connect vs ${c.name}`, `/es/${c.slug}`, comparisonFor(c, "es").intro)).join("\n")}
+${link("Videos", "/es/videos", "lecciones en video, incluidas versiones grabadas en español")}
+${link("Términos", "/es/terms", "el acuerdo para anunciantes (traducción; rige la versión en inglés)")}
+${link("Reembolsos", "/es/refunds", "cancelación y reembolso del presupuesto no gastado")}
+${link("Privacidad", "/es/privacy", "qué información se recopila y por qué")}
 
 ## Contact and profiles
 - Email: ${SUPPORT_EMAIL}
@@ -97,6 +116,12 @@ ${qa(HOME_FAQ)}
 
 ## Sales Partner program: questions
 ${qa(PARTNER_FAQ)}
+
+## Preguntas frecuentes (español)
+${qa(HOME_FAQ_ES)}
+
+## Programa de Socios de Ventas: preguntas (español)
+${qa(PARTNER_FAQ_ES)}
 
 ## Industries in full
 ${industries}

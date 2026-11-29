@@ -148,7 +148,7 @@ export const checkedFor = (lang: "en" | "es") => (lang === "es" ? CHECKED_ES : C
 
 export const compareMetaFor = (c: Comparison, lang: "en" | "es") =>
   lang === "es"
-    ? `DSP Connect vs ${c.name}: quién configura la cuenta, presupuesto para empezar, cuotas, contratos y reparto de ingresos para agencias. Revisado en ${CHECKED_ES}.`
+    ? `DSP Connect vs ${c.name}: quién configura la cuenta, presupuesto inicial, cuotas, contratos y pagos a agencias. Revisado en ${CHECKED_ES}.`
     : compareMeta(c);
 
 /** The page's questions in the reader's language (c must already be in that language). */

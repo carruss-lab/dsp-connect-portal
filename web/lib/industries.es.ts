@@ -18,7 +18,7 @@ const ES: Record<string, IndustryEs> = {
   healthcare: {
     label: "Salud", who: "consultorio o clínica",
     headline: "Llegue a pacientes de su zona en las apps y sitios web que usan todos los días.",
-    intro: "Para consultorios médicos, dentales, de visión y de bienestar que quieren solicitudes de pacientes nuevos de su propia zona, más allá de los buscadores y las redes sociales.",
+    intro: "Para consultorios médicos, dentales, de visión y de bienestar que quieren pacientes nuevos de su zona, más allá de buscadores y redes sociales.",
     counts: ["Solicitudes de cita y formularios de reservación", "Llamadas desde su sitio web", "Visitas a sus páginas de pacientes nuevos y de seguros"],
     campaigns: [
       ["Pacientes nuevos cerca de cada ubicación", "Anuncios en video y banners mostrados dentro de la distancia que la gente está dispuesta a recorrer hasta su consultorio, con un presupuesto separado para cada ubicación."],
@@ -69,7 +69,7 @@ const ES: Record<string, IndustryEs> = {
   automotive: {
     label: "Automotriz", who: "concesionario",
     headline: "Que los compradores locales lo vean mientras todavía están decidiendo.",
-    intro: "Para concesionarios, grupos de concesionarios y centros de servicio que quieren visitas a la sala de exhibición, citas de servicio y consultas de su propia zona de mercado.",
+    intro: "Para concesionarios y centros de servicio que quieren visitas a la sala de exhibición, citas de servicio y consultas de su propia zona.",
     counts: ["Vistas de páginas de detalle de vehículos", "Formularios de prueba de manejo y de intercambio", "Citas de servicio y llamadas"],
     campaigns: [
       ["Su zona de mercado, por ubicación", "Cada sucursal tiene su propia zona y presupuesto, para que las tiendas de un mismo grupo no compitan entre sí."],

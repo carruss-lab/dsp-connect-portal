@@ -4,7 +4,7 @@ import { Footer, Header } from "@/components/Chrome";
 import VideoCard from "@/components/VideoCard";
 import { ID, JsonLd, SITE_URL, pageGraph, pageMeta } from "@/lib/seo";
 import { MIN_BUDGET, SETUP_DAYS } from "@/lib/site";
-import { VIDEO_FAQ } from "@/lib/videoFaq";
+import { VIDEO_FAQ, VIDEO_FAQ_ES } from "@/lib/videoFaq";
 import { getLang } from "@/lib/lang";
 import { localePath, tr } from "@/lib/i18n";
 import { industryPagesFor } from "@/lib/industries.es";
@@ -55,7 +55,7 @@ export default async function Videos() {
     lang, path: "/videos", type: "CollectionPage", name: t("DSP Connect videos", "Videos de DSP Connect"), description: DESCRIPTION,
     trail: [[t("Home", "Inicio"), "/"], ["Videos", "/videos"]], about: [ID.ads, ID.org],
     // The questions are written in English, so only the English page carries them.
-    faq: es ? undefined : VIDEO_FAQ.map(([q, a]) => [q, a]),
+    faq: (es ? VIDEO_FAQ_ES : VIDEO_FAQ).map(([q, a]) => [q, a]),
     image: live[0] ? `https://i.ytimg.com/vi/${live[0].id}/maxresdefault.jpg` : undefined,
     modified: new Date(Math.max(...live.map((v) => +new Date(v.published)))),
     nodes: [
@@ -138,17 +138,17 @@ export default async function Videos() {
           </section>
         ))}
 
-        {!es && <section id="questions" className="vl-section section" aria-labelledby="q-h">
+        {<section id="questions" className="vl-section section" aria-labelledby="q-h">
           <div className="wrap narrow stack g24">
-            <h2 id="q-h" className="h2">Questions these videos answer</h2>
+            <h2 id="q-h" className="h2">{t("Questions these videos answer", "Preguntas que responden estos videos")}</h2>
             <div>
-              {VIDEO_FAQ.map(([q, a, key]) => {
+              {(es ? VIDEO_FAQ_ES : VIDEO_FAQ).map(([q, a, key]) => {
                 const v = byKey.get(key);
                 return (
                   <div key={q} className="faq stack g8">
                     <h3 className="h3">{q}</h3>
                     <p className="p faq-a">{a}</p>
-                    {v && <a className="small" href={`#${anchor(v)}`}>From the video: {v.title}</a>}
+                    {v && <a className="small" href={`#${anchor(v)}`}>{t("From the video:", "Del video:")} {v.title}</a>}
                   </div>
                 );
               })}

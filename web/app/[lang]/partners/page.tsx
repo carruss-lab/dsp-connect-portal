@@ -12,7 +12,7 @@ import { JsonLd, PARTNER_PROGRAM, SITE_URL, pageGraph, pageMeta } from "@/lib/se
 import { INDUSTRIES, LEGAL_ENTITY, MIN_BUDGET, SETUP_DAYS, PARTNER_PCT } from "@/lib/site";
 
 const desc = (t: ReturnType<typeof tr>) => t(`For ISOs, merchant-services agents and independent sales pros: earn ${PARTNER_PCT}% of your clients' ad spend, paid daily, with residuals for as long as they spend.`,
-  `Para ISOs, agentes de servicios para comerciantes y vendedores independientes: gane el ${PARTNER_PCT}% del gasto publicitario de sus clientes, pagado a diario, con residuales mientras sigan gastando.`);
+  `Para ISOs, agentes de pagos y vendedores independientes: gane el ${PARTNER_PCT}% del gasto en anuncios de sus clientes, pagado a diario, mientras sigan invirtiendo.`);
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang(); const t = tr(lang);
   return pageMeta({

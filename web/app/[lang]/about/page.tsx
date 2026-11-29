@@ -9,7 +9,7 @@ import { HELP_URL, LEGAL_ENTITY, MIN_BUDGET, SETUP_DAYS, SHARE_PCT, PARTNER_PCT,
 
 const DESC = {
   en: `About DSP Connect: programmatic advertising on streaming TV, apps and websites for any business from a $${MIN_BUDGET} ad budget, set up for you.`,
-  es: `Acerca de DSP Connect: publicidad programática en TV por streaming, apps y sitios web para cualquier negocio desde un presupuesto publicitario de $${MIN_BUDGET}, configurada por nosotros.`,
+  es: `Acerca de DSP Connect: publicidad programática en TV por streaming, apps y sitios web para cualquier negocio desde $${MIN_BUDGET}, configurada por nosotros.`,
 };
 const TITLE = { en: "About DSP Connect", es: "Acerca de DSP Connect" };
 export async function generateMetadata(): Promise<Metadata> {

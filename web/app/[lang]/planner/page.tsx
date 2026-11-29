@@ -13,8 +13,8 @@ import { localePath, tr, type Lang } from "@/lib/i18n";
 const PATH = "/planner";
 const content = (lang: Lang) => {
   const t = tr(lang);
-  const DESCRIPTION = t("Enter your website and get a free ad plan for streaming TV, video, display, native and retargeting, split for your budget, plus sample ads designed in your own brand.",
-    "Escriba su sitio web y reciba un plan de anuncios gratis para TV por streaming, video, display, native y retargeting, repartido para su presupuesto, más anuncios de muestra diseñados con su propia marca.");
+  const DESCRIPTION = t("Enter your website for a free ad plan for streaming TV, video, display, native and retargeting, split for your budget, plus sample ads in your own brand.",
+    "Escriba su sitio web y reciba gratis un plan de anuncios para TV por streaming, video y display, para su presupuesto, con anuncios de muestra con su marca.");
   const COVERS: [string, string][] = lang === "es" ? [
     ["Lo que aprendimos de su sitio web", "Qué vende, quién lo compra, dónde están y qué hacen en su sitio."],
     ["Su mezcla de canales", `TV por streaming (CTV), video en línea, display, native y retargeting: cuáles le convienen y cómo repartir el presupuesto inicial que elija (desde $${MIN_BUDGET}).`],
@@ -52,7 +52,7 @@ const content = (lang: Lang) => {
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang(); const { t, DESCRIPTION } = content(lang);
-  return pageMeta({ lang, title: t("Free Ad Planner for Streaming TV and Programmatic", "Planificador de anuncios gratis para TV por streaming y programática"), description: DESCRIPTION, path: PATH });
+  return pageMeta({ lang, title: t("Free Ad Planner for Streaming TV and Programmatic", "Planificador de anuncios gratis: TV por streaming"), description: DESCRIPTION, path: PATH });
 }
 
 export default async function Planner() {

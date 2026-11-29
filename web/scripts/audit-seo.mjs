@@ -36,7 +36,7 @@ for (const p of paths) {
   if (!page) issues.push("no WebPage node");
   else {
     if (page.url !== SITE + (p === "/" ? "/" : p)) issues.push(`WebPage url ${page.url}`);
-    if (p !== "/" && !graph.some((n) => n["@type"] === "BreadcrumbList")) issues.push("no breadcrumb");
+    if (p !== "/" && p !== "/es" && !graph.some((n) => n["@type"] === "BreadcrumbList")) issues.push("no breadcrumb");
     if (!page.dateModified) issues.push("no dateModified");
   }
   const org = graph.find((n) => n["@type"] === "Organization");

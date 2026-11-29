@@ -8,7 +8,7 @@ import { tr } from "@/lib/i18n";
 
 const DESC = {
   en: "Programmatic advertising set up for healthcare, legal, financial services, automotive, real estate, home services, franchise, hospitality and political.",
-  es: "Publicidad programática configurada para salud, legal, servicios financieros, automotriz, bienes raíces, servicios para el hogar, franquicias, hotelería y restaurantes, y política.",
+  es: "Publicidad programática para salud, legal, finanzas, automotriz, bienes raíces, servicios para el hogar, franquicias, hotelería y política.",
 };
 
 export async function generateMetadata(): Promise<Metadata> {

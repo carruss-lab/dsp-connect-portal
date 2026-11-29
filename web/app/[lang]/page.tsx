@@ -22,10 +22,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = tr(lang);
   return pageMeta({
     lang, path: "/",
-    title: t("DSP Connect | Enterprise programmatic advertising, without the enterprise contract", "DSP Connect | Publicidad programática empresarial, sin el contrato empresarial"),
-    ogTitle: t("DSP Connect | Enterprise programmatic advertising, without the enterprise contract", "DSP Connect | Publicidad programática empresarial, sin el contrato empresarial"),
+    title: t("DSP Connect | Enterprise programmatic advertising, without the enterprise contract", "DSP Connect | Publicidad programática sin contrato empresarial"),
+    ogTitle: t("DSP Connect | Enterprise programmatic advertising, without the enterprise contract", "DSP Connect | Publicidad programática sin contrato empresarial"),
     description: t(`Streaming TV, apps and websites across ${EXCHANGES} ad exchanges, open to any business from a $${MIN_BUDGET} ad budget. Set up for you, live within ${SETUP_DAYS} days. No contract.`,
-      `TV por streaming, aplicaciones y sitios web en ${EXCH_ES} exchanges de anuncios, abierto a cualquier negocio desde un presupuesto de $${MIN_BUDGET}. Configurado para usted y activo en ${SETUP_DAYS} días. Sin contrato.`),
+      `TV por streaming, apps y sitios web en ${EXCH_ES} exchanges, para cualquier negocio desde $${MIN_BUDGET}. Lo configuramos por usted, activo en ${SETUP_DAYS} días. Sin contrato.`),
   });
 }
 
@@ -54,7 +54,7 @@ export default async function Home() {
   ];
   return (
     <>
-      <JsonLd data={pageGraph({ lang, path: "/", name: t("DSP Connect | Enterprise programmatic advertising, without the enterprise contract", "DSP Connect | Publicidad programática empresarial, sin el contrato empresarial"), description: t(`Streaming TV, apps and websites across ${EXCHANGES} ad exchanges, open to any business from a $${MIN_BUDGET} ad budget. Set up for you, live within ${SETUP_DAYS} days. No contract.`, `TV por streaming, aplicaciones y sitios web en ${EXCH_ES} exchanges de anuncios, abierto a cualquier negocio desde un presupuesto de $${MIN_BUDGET}. Configurado para usted y activo en ${SETUP_DAYS} días. Sin contrato.`), main: ADS_SERVICE, faq: FAQ, nodes: [videoNode(VIDEOS.owners, "/", "video", lang), videoNode(VIDEOS.plannerOwners, "/", "planner-video", lang)] })} />
+      <JsonLd data={pageGraph({ lang, path: "/", name: t("DSP Connect | Enterprise programmatic advertising, without the enterprise contract", "DSP Connect | Publicidad programática sin contrato empresarial"), description: t(`Streaming TV, apps and websites across ${EXCHANGES} ad exchanges, open to any business from a $${MIN_BUDGET} ad budget. Set up for you, live within ${SETUP_DAYS} days. No contract.`, `TV por streaming, apps y sitios web en ${EXCH_ES} exchanges, para cualquier negocio desde $${MIN_BUDGET}. Lo configuramos por usted, activo en ${SETUP_DAYS} días. Sin contrato.`), main: ADS_SERVICE, faq: FAQ, nodes: [videoNode(VIDEOS.owners, "/", "video", lang), videoNode(VIDEOS.plannerOwners, "/", "planner-video", lang)] })} />
       <Header />
       <main>
         <section className="hero">
