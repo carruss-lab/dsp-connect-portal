@@ -4,6 +4,7 @@ import { notifyTeam } from "@/lib/email";
 import { syncPerson } from "@/lib/intercom";
 import { isUuid, secretRpc } from "@/lib/server";
 import { bodyLang, setLang } from "@/lib/reqLang";
+import { siteOrigin } from "@/lib/site";
 import { FIELD_ES } from "@/lib/brief.es";
 import { briefReceived } from "@/lib/notices";
 
@@ -19,11 +20,13 @@ export async function POST(req: Request) {
     const who = await secretRpc<{ business: string | null; email: string; name: string | null } | null>("client_intake", { p_lead: lead, p_data: data });
     if (!who) return NextResponse.json({ error: es ? "No encontramos una cuenta pagada para este enlace." : "We could not find a paid account for this link." }, { status: 404 });
     if (es) await setLang("lead", lead, "es");
+    const st = await secretRpc<{ strategy_id: string | null; plan: unknown } | null>("client_status", { p_lead: lead }).catch(() => null);
+    const hasPlan = !!(st?.strategy_id && st.plan);
     const labeled = Object.fromEntries(Object.entries(data).map(([k, v]) => [fieldLabel(k), v]));
     await Promise.all([
-      notifyTeam("intake", { Business: who.business, email: who.email, ...(es ? { Language: "Spanish (answers as written)" } : {}), ...labeled }),
-      briefReceived(lead, who.email, who.name, lang).catch((err) => console.error("brief confirmation failed", err)),
-      syncPerson({ email: who.email, name: who.name, role: "client", ...(es ? { lang } : {}), extra: { setup_details_received: "Yes", primary_goal: data.primary_goal || "", campaign_types: (data.campaign_types || "").slice(0, 250) } }),
+      notifyTeam("intake", { Business: who.business, email: who.email, ...(hasPlan ? { Track: "Made their own ad plan before paying. This is their confirmation (or an update to it): build from the plan, no campaign plan to send for approval.", ad_plan: `${siteOrigin()}/planner?plan=${st!.strategy_id}` } : { Track: "No ad plan. Write their campaign plan from this brief, email it, and tick 'Campaign plan sent'." }), ...(es ? { Language: "Spanish (answers as written)" } : {}), ...labeled }),
+      briefReceived(lead, who.email, who.name, lang, hasPlan).catch((err) => console.error("brief confirmation failed", err)),
+      syncPerson({ email: who.email, name: who.name, role: "client", ...(es ? { lang } : {}), extra: { setup_details_received: "Yes", campaign_plan: hasPlan ? "own_plan_confirmed" : "being_written", primary_goal: data.primary_goal || "", campaign_types: (data.campaign_types || "").slice(0, 250) } }),
     ]);
     return NextResponse.json({ ok: true });
   } catch (err) {

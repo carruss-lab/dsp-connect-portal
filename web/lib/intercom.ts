@@ -52,6 +52,9 @@ const ATTRIBUTES: [string, "string" | "float" | "date"][] = [
   ["business_name", "string"], ["business_website", "string"], ["monthly_ad_budget", "float"], ["lead_goal", "string"], ["lead_stage", "string"], ["sales_qualified", "string"], ["agency_client_count", "float"], ["agency_managed_spend", "string"],
   // The ad plan the planner wrote from their website, so Fin can talk it through.
   ["ad_plan_url", "string"], ["ad_plan_summary", "string"],
+  // Where a paying client's campaign plan stands: waiting_for_brief, being_written, sent_waiting_for_approval, approved,
+  // or, for clients who made their own ad plan before paying, own_plan_waiting_for_confirmation / own_plan_confirmed.
+  ["campaign_plan", "string"],
   // Basics every contact carries, used by Fin, audiences and the on-site banners.
   ["customer_role", "string"],
   // Sales Partners: their onboarding step (approved_needs_to_sign, signed_needs_payouts, payouts_ready_needs_training,

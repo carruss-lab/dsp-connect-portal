@@ -34,14 +34,23 @@ const stepsFor = (t: ReturnType<typeof tr>): [keyof Status, string, string][] =>
   ["step_ads_at", t("Ads approved", "Anuncios aprobados"), t("Your ads are checked and accepted by the ad exchanges.", "Sus anuncios están revisados y aceptados por los exchanges de anuncios.")],
   ["step_audience_at", t("Audience built", "Audiencia creada"), t("Your ads are aimed at the right people in your area.", "Sus anuncios van dirigidos a las personas correctas en su zona.")],
 ];
-const TODO = (s: Status, t: ReturnType<typeof tr>, day: (iso: string) => string): [boolean, string, React.ReactNode][] => [
-  [!!s.intake_at, t("Fill in your campaign brief", "Llene el resumen de su campaña"), <>{t("Your goals, customers, campaigns, ads and website.", "Sus metas, clientes, campañas, anuncios y sitio web.")} <a href="#brief">{t("Go to the brief", "Ir al resumen")}</a>. {t("Please send it within 5 days of paying.", "Envíelo en un plazo de 5 días después de pagar, por favor.")}</>],
-  [!!s.plan_approved_at, t("Approve your campaign plan", "Apruebe el plan de su campaña"),
+const TODO = (s: Status, t: ReturnType<typeof tr>, day: (iso: string) => string): [boolean, string, React.ReactNode][] => {
+  const own = !!(s.plan && s.strategy_id); // they made their own ad plan before paying: confirming it is the approval
+  return [
+  own
+    ? [!!s.intake_at, t("Confirm your ad plan", "Confirme su plan de anuncios"), <>{t("You already made it. The answers below are filled in from your plan: check them, change anything, and send. About three minutes.", "Usted ya lo hizo. Las respuestas de abajo están llenas a partir de su plan: revíselas, cambie lo que quiera y envíe. Unos tres minutos.")} <a href="#brief">{t("Go to your plan answers", "Ir a las respuestas de su plan")}</a>.</>]
+    : [!!s.intake_at, t("Fill in your campaign brief", "Llene el resumen de su campaña"), <>{t("Your goals, customers, campaigns, ads and website.", "Sus metas, clientes, campañas, anuncios y sitio web.")} <a href="#brief">{t("Go to the brief", "Ir al resumen")}</a>. {t("Please send it within 5 days of paying.", "Envíelo en un plazo de 5 días después de pagar, por favor.")}</>],
+  own && !s.plan_sent_at && !s.plan_approved_at
+    ? [!!s.intake_at, t("Approve your campaign plan", "Apruebe el plan de su campaña"),
+      s.intake_at ? t(`Done when you confirmed your plan on ${day(s.intake_at)}. We are building from it. To change something before launch, edit your answers below and send again, or reply to any of our emails.`, `Listo desde que confirmó su plan el ${day(s.intake_at)}. Estamos armando a partir de él. Para cambiar algo antes del lanzamiento, edite sus respuestas abajo y envíe de nuevo, o responda a cualquiera de nuestros correos.`)
+      : t("Your plan is already written, so confirming it above is your approval. There is no second plan to wait for.", "Su plan ya está escrito, así que confirmarlo arriba es su aprobación. No hay un segundo plan que esperar.")]
+    : [!!s.plan_approved_at, t("Approve your campaign plan", "Apruebe el plan de su campaña"),
     s.plan_approved_at ? t(`You approved your campaign plan on ${day(s.plan_approved_at)}. We are building your campaign from it.`, `Aprobó el plan de su campaña el ${day(s.plan_approved_at)}. Estamos armando su campaña a partir de él.`)
     : s.plan_sent_at ? <b>{t(`We emailed you your campaign plan on ${day(s.plan_sent_at)}. Reply to that email with "approved", or tell us what to change. Your launch is waiting on this.`, `Le enviamos el plan de su campaña el ${day(s.plan_sent_at)}. Responda a ese correo con "aprobado", o díganos qué cambiar. Su lanzamiento espera esto.`)}</b>
     : t("Once your brief is in, we email you your campaign plan. Reply to approve it, or ask for changes.", "Cuando recibamos su resumen, le enviamos por correo el plan de su campaña. Responda para aprobarlo o pida cambios.")],
   [false, t("Watch for your login emails", "Esté atento a sus correos de acceso"), t("Once your account is approved, your login details arrive in separate emails. Keep them safe.", "Cuando se apruebe su cuenta, sus datos de acceso llegan en correos aparte. Guárdelos en un lugar seguro.")],
 ];
+};
 const dayFor = (lang: Lang) => (iso: string) => new Date(iso.slice(0, 10) + "T12:00:00Z").toLocaleDateString(lang === "es" ? "es-US" : "en-US", { month: "long", day: "numeric", timeZone: "UTC" });
 
 // A paying client's private page: where their setup stands, and where they send us what we need.
@@ -106,7 +115,7 @@ export default async function Welcome({ searchParams }: PageProps<"/[lang]/welco
         {s.plan && s.strategy_id && (
           <section className="stack g12" aria-labelledby="plan-h">
             <h2 id="plan-h" className="h3" style={{ fontSize: 19 }}>{t("Your ad plan", "Su plan de anuncios")}</h2>
-            <p className="p" style={{ fontSize: 14 }}>{t("The plan you made from your website before you signed up. We use it as the starting point for your setup, and your brief below is filled in from it.", "El plan que hizo a partir de su sitio web antes de registrarse. Lo usamos como punto de partida para su configuración, y su resumen de abajo se llena a partir de él.")}</p>
+            <p className="p" style={{ fontSize: 14 }}>{t("The plan you made from your website before you signed up, with your sample ads. This is what we build. Confirm it with the answers below.", "El plan que hizo a partir de su sitio web antes de registrarse, con sus anuncios de muestra. Esto es lo que armamos. Confírmelo con las respuestas de abajo.")}</p>
             <PlanView compact saved={{ id: s.strategy_id, business: s.business || "", website: s.website || "", industry: "", market: s.market || "", plan: s.plan }} />
           </section>
         )}
@@ -114,9 +123,10 @@ export default async function Welcome({ searchParams }: PageProps<"/[lang]/welco
         {!s.live_at && (
           <section id="brief" className="card stack g24" style={{ background: "var(--ground)", maxWidth: 820, scrollMarginTop: 80 }}>
             <div className="stack g8">
-              <h2 className="h2" style={{ fontSize: 24 }}>{s.intake_at ? t("Your campaign brief", "El resumen de su campaña") : t("Your campaign brief: tell us what you want to achieve", "El resumen de su campaña: cuéntenos qué quiere lograr")}</h2>
+              <h2 className="h2" style={{ fontSize: 24 }}>{s.plan && s.strategy_id ? (s.intake_at ? t("Your confirmed plan answers", "Las respuestas confirmadas de su plan") : t("Confirm your plan: check these answers and send", "Confirme su plan: revise estas respuestas y envíe")) : s.intake_at ? t("Your campaign brief", "El resumen de su campaña") : t("Your campaign brief: tell us what you want to achieve", "El resumen de su campaña: cuéntenos qué quiere lograr")}</h2>
               <p className="p">
-                {s.intake_at ? t(`You sent this on ${day(s.intake_at)}. Change anything below and send it again.`, `Lo envió el ${day(s.intake_at)}. Cambie lo que quiera abajo y envíelo de nuevo.`)
+                {s.intake_at ? t(`You sent this on ${day(s.intake_at)}. Until launch you can change anything below and send it again; we load the change in for you.`, `Lo envió el ${day(s.intake_at)}. Hasta el lanzamiento puede cambiar lo que quiera abajo y enviarlo de nuevo; nosotros cargamos el cambio.`)
+                  : s.plan && s.strategy_id ? t("We filled these in from the ad plan you made. Check them, change anything, and add what the plan could not know. Sending this is your go-ahead: we build your campaign from it, and make your final ads from your sample designs, which you approve before they run. About three minutes; only a few answers are required. To change the plan itself (the channels or how the budget is split), say so in the last box.", "Llenamos esto a partir del plan de anuncios que hizo. Revíselo, cambie lo que quiera y agregue lo que el plan no podía saber. Al enviarlo nos da su visto bueno: armamos su campaña a partir de él, y hacemos sus anuncios finales a partir de sus diseños de muestra, que usted aprueba antes de que salgan. Unos tres minutos; solo algunas respuestas son obligatorias. Para cambiar el plan en sí (los canales o cómo se reparte el presupuesto), dígalo en la última casilla.")
                   : t("These are the questions an advertising consultant asks before building a first campaign. Your answers decide what we build, who we aim it at and what we count as a result. It takes about ten minutes, and only a few answers are required. The rest help us do a better job.", "Estas son las preguntas que hace un consultor de publicidad antes de armar una primera campaña. Sus respuestas deciden qué construimos, a quién lo dirigimos y qué contamos como resultado. Toma unos diez minutos, y solo algunas respuestas son obligatorias. Las demás nos ayudan a hacer un mejor trabajo.")}
               </p>
             </div>

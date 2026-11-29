@@ -6,7 +6,7 @@ import { INDUSTRIES, SETUP_DAYS, businessToday } from "@/lib/site";
 
 type Lead = {
   id: string; created_at: string; kind: string; email: string; name: string | null; business: string | null; phone: string | null;
-  industry: string | null; market: string | null; budget: number | null; formats: string | null; goals: string | null; monthly_spend: string | null; source: string | null; intake: Record<string, string | boolean> | null; intake_at: string | null; plan_sent_at?: string | null; plan_approved_at?: string | null;
+  industry: string | null; market: string | null; budget: number | null; formats: string | null; goals: string | null; monthly_spend: string | null; source: string | null; intake: Record<string, string | boolean> | null; intake_at: string | null; plan_sent_at?: string | null; plan_approved_at?: string | null; strategy_id?: string | null;
   status: string; partner_id: string | null; paid_at: string | null; amount_paid: number | null; setup_due: string | null;
   step_account_at: string | null; step_tracking_at: string | null; step_ads_at: string | null; step_audience_at: string | null; live_at: string | null;
 };
@@ -263,6 +263,9 @@ export default function Admin() {
                   </tbody></table></div>
                 </details>
               ) : <div className="small">No campaign brief yet. <button className="dm-link" onClick={() => { navigator.clipboard?.writeText(`${location.origin}/welcome?id=${l.id}`); setNote(`Setup page link for ${l.business || l.email} copied.`); }}>Copy their setup page link</button></div>}
+              {l.strategy_id ? (
+                <div className="small" style={{ color: "var(--body)" }}><b>Made their own ad plan before paying</b> (<a href={`/planner?plan=${l.strategy_id}`} target="_blank" rel="noopener">open the plan and sample ads</a>). {l.intake_at ? `They confirmed it ${day(l.intake_at)}: build from it. No campaign plan to send unless you want to change something.` : "Waiting for them to confirm it on their setup page."}</div>
+              ) : <div className="small" style={{ color: "var(--body)" }}><b>No ad plan.</b> {l.intake_at ? "Write their campaign plan from the brief, email it, then tick \u201csent\u201d." : "Waiting for their campaign brief."}</div>}
               <div className="ticks" aria-label="Campaign plan">
                 <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44 }}>
                   <input type="checkbox" checked={!!l.plan_sent_at} onChange={(e) => patch(l.id, { plan_sent_at: e.target.checked ? new Date().toISOString() : null })} style={{ width: 20, height: 20 }} /> Campaign plan sent{l.plan_sent_at ? ` ${day(l.plan_sent_at)}` : ""}

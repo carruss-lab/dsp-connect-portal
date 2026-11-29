@@ -38,9 +38,9 @@ export async function markPaid(session: Stripe.Checkout.Session): Promise<"paid"
       const lang = st?.lang === "es" || session.locale === "es" ? "es" : "en";
       const plan = st?.plan && st.strategy_id ? { ad_plan: `${siteOrigin()}/planner?plan=${st.strategy_id}`, plan_summary: planSummary(st.plan) } : {};
       await Promise.all([
-        email ? confirmPayment(email, amount, lead, lang) : Promise.resolve(),
+        email ? confirmPayment(email, amount, lead, lang, !!(st?.plan && st.strategy_id)) : Promise.resolve(),
         notifyTeam("paid", { email, amount, sign_up: lead, ...(lang === "es" ? { language: "Spanish" } : {}), ...plan }),
-        email ? syncPerson({ email, role: "client", lang, status: "paid_in_setup", setupDue: new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10), extra: { lead_stage: "paid" } }) : Promise.resolve(),
+        email ? syncPerson({ email, role: "client", lang, status: "paid_in_setup", setupDue: new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10), extra: { lead_stage: "paid", campaign_plan: st?.plan && st.strategy_id ? "own_plan_waiting_for_confirmation" : "waiting_for_brief" } }) : Promise.resolve(),
       ]);
       await runNotices({ lead }).catch((e) => console.error("notices failed", e));
     }

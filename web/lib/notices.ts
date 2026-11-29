@@ -12,6 +12,8 @@ import { BUSINESS_ADDRESS, LEGAL_ENTITY, LOGIN_URL, MIN_BUDGET, PARTNERSTACK_AGE
 
 type FeedLead = {
   intake_at?: string | null; plan_sent_at?: string | null; plan_approved_at?: string | null;
+  /** They made a free ad plan (with sample ads) before paying. Their brief is that plan, confirmed: no second approval. */
+  has_plan?: boolean;
   id: string; email: string; name: string | null; business: string | null; industry: string | null; market: string | null;
   amount_paid: number | null; paid_at: string; setup_due: string | null;
   step_account_at: string | null; step_tracking_at: string | null; step_ads_at: string | null; step_audience_at: string | null; live_at: string | null;
@@ -128,11 +130,19 @@ async function clientExtras(r: Report, l: FeedLead, today: string) {
   const due = l.setup_due ? T(`Your ads are due live by <b>${day(l.setup_due)}</b>.`, `Sus anuncios deben estar activos a más tardar el <b>${day(l.setup_due)}</b>.`) : "";
 
   if (!l.live_at) {
+    if (l.has_plan && !l.intake_at && !l.step_ads_at && paidDays >= 3 && paidDays <= 10) {
+      await deliver(r, l.id, "lead", "need_ads", l.email, T("Confirm your ad plan so we can build it", "Confirme su plan de anuncios para que lo armemos"),
+        hello + T(`<p>You already did the hard part: the ad plan you made from your website, with your sample ads. Your setup page has it ready, with the answers filled in from it.</p><p>Check them, change anything you like, and send. It takes about three minutes, and it is your go-ahead for us to build the campaign. ${due}</p>`,
+          `<p>Usted ya hizo lo más difícil: el plan de anuncios que hizo a partir de su sitio web, con sus anuncios de muestra. Su página de configuración ya lo tiene listo, con las respuestas llenas a partir de él.</p><p>Revíselas, cambie lo que quiera y envíe. Toma unos tres minutos, y es su visto bueno para que armemos la campaña. ${due}</p>`) +
+        button(`${page}#brief`, T("Review and confirm your plan", "Revisar y confirmar su plan")) + `<p>${help}</p>`, lang);
+    }
     // The brief is still missing a week in: one more nudge, saying plainly that the launch date depends on it.
     if (!l.intake_at && !l.step_ads_at && paidDays >= 10 && paidDays <= 12) {
       await deliver(r, l.id, "lead", "need_brief_2", l.email, T("We still need your campaign brief to launch on time", "Todavía necesitamos el resumen de su campaña para lanzar a tiempo"),
-        hello + T(`<p>We have not received your campaign brief yet, and it is the one thing your launch is waiting on. Without it we cannot write your campaign plan or prepare your ads. ${due}</p>`,
-          `<p>Todavía no recibimos el resumen de su campaña, y es lo único que su lanzamiento está esperando. Sin él no podemos escribir el plan de su campaña ni preparar sus anuncios. ${due}</p>`) +
+        hello + (l.has_plan ? T(`<p>Your ad plan is still waiting for your confirmation, and it is the one thing your launch is waiting on. The answers are already filled in from the plan you made; check them and send. ${due}</p>`,
+          `<p>Su plan de anuncios sigue esperando su confirmación, y es lo único que su lanzamiento está esperando. Las respuestas ya están llenas a partir del plan que hizo; revíselas y envíe. ${due}</p>`)
+        : T(`<p>We have not received your campaign brief yet, and it is the one thing your launch is waiting on. Without it we cannot write your campaign plan or prepare your ads. ${due}</p>`,
+          `<p>Todavía no recibimos el resumen de su campaña, y es lo único que su lanzamiento está esperando. Sin él no podemos escribir el plan de su campaña ni preparar sus anuncios. ${due}</p>`)) +
         button(`${page}#brief`, T("Fill in your campaign brief", "Llenar el resumen de su campaña")) +
         T(`<p>It takes about ten minutes and only a few answers are required. If a question is holding you up, reply with what you have and we will fill in the rest with you.</p>`,
           `<p>Toma unos diez minutos y solo algunas respuestas son obligatorias. Si alguna pregunta lo detiene, responda con lo que tenga y completamos el resto con usted.</p>`), lang);
@@ -153,7 +163,8 @@ async function clientExtras(r: Report, l: FeedLead, today: string) {
     // One week in: where things stand, and whether anything is waiting on them. Sent even when no step was ticked,
     // so nobody sits in silence between payment and launch.
     if (paidDays >= 7 && paidDays <= 9) {
-      const waiting = !l.intake_at && !l.step_ads_at ? T(`<p><b>Waiting on you:</b> your campaign brief. <a href="${page}#brief">Fill it in here</a>.</p>`, `<p><b>Esperando de su parte:</b> el resumen de su campaña. <a href="${page}#brief">Llénelo aquí</a>.</p>`)
+      const waiting = !l.intake_at && !l.step_ads_at && l.has_plan ? T(`<p><b>Waiting on you:</b> your confirmation of the ad plan you made. <a href="${page}#brief">Review and confirm it here</a>; it takes about three minutes.</p>`, `<p><b>Esperando de su parte:</b> su confirmación del plan de anuncios que hizo. <a href="${page}#brief">Revíselo y confírmelo aquí</a>; toma unos tres minutos.</p>`)
+        : !l.intake_at && !l.step_ads_at ? T(`<p><b>Waiting on you:</b> your campaign brief. <a href="${page}#brief">Fill it in here</a>.</p>`, `<p><b>Esperando de su parte:</b> el resumen de su campaña. <a href="${page}#brief">Llénelo aquí</a>.</p>`)
         : l.plan_sent_at && !l.plan_approved_at ? T(`<p><b>Waiting on you:</b> your approval of the campaign plan we emailed on ${day(l.plan_sent_at)}. Reply "approved" or tell us what to change.</p>`, `<p><b>Esperando de su parte:</b> su aprobación del plan de campaña que le enviamos el ${day(l.plan_sent_at)}. Responda "aprobado" o díganos qué cambiar.</p>`)
         : T(`<p><b>Nothing is waiting on you right now.</b> We are working through the steps below.</p>`, `<p><b>No hay nada pendiente de su parte por ahora.</b> Estamos avanzando con los pasos de abajo.</p>`);
       await deliver(r, l.id, "lead", "setup_week1", l.email, T("Your setup, one week in", "Su configuración, a una semana"),
@@ -563,8 +574,8 @@ async function teamDigest(r: Report, f: Feed, extra: string[] = []) {
       const left = Math.round((Date.parse(l.setup_due) - Date.parse(f.today)) / 86400000);
       if (left < 0) lines.push(`<b>LATE:</b> ${name} was due live ${-left} day${left === -1 ? "" : "s"} ago.`);
       const paidDays = daysSince(l.paid_at, f.today);
-      if (!l.intake_at && !l.step_ads_at && paidDays >= 2) lines.push(`<b>No campaign brief:</b> ${name} paid ${paidDays} days ago and has not sent their brief. They have been reminded by email; a personal note may help.`);
-      if (l.intake_at && !l.plan_sent_at && daysSince(l.intake_at, f.today) >= 2) lines.push(`<b>Campaign plan to send:</b> ${name} sent their brief ${daysSince(l.intake_at, f.today)} days ago. Email their campaign plan, then tick "Campaign plan sent" in the back office.`);
+      if (!l.intake_at && !l.step_ads_at && paidDays >= 2) lines.push(l.has_plan ? `<b>Plan not confirmed:</b> ${name} paid ${paidDays} days ago, made their own ad plan before paying, and has not confirmed it yet. They have been reminded by email; a personal note may help.` : `<b>No campaign brief:</b> ${name} paid ${paidDays} days ago and has not sent their brief. They have been reminded by email; a personal note may help.`);
+      if (l.intake_at && !l.plan_sent_at && !l.has_plan && daysSince(l.intake_at, f.today) >= 2) lines.push(`<b>Campaign plan to send:</b> ${name} sent their brief ${daysSince(l.intake_at, f.today)} days ago. Email their campaign plan, then tick "Campaign plan sent" in the back office.`);
       if (l.plan_sent_at && !l.plan_approved_at && daysSince(l.plan_sent_at, f.today) >= 3) lines.push(`<b>Plan not approved:</b> ${name} was sent their campaign plan ${daysSince(l.plan_sent_at, f.today)} days ago. When they approve, tick "Campaign plan approved".`);
       else if (left <= 3) lines.push(`<b>Due soon:</b> ${name} must be live in ${left} day${left === 1 ? "" : "s"}.`);
     }
@@ -775,6 +786,8 @@ async function sync(l: FeedLead) {
   const b = budget(l);
   const done = STEPS.filter(([k]) => l[k]).length;
   const extra: Record<string, string | number> = { setup_progress: l.live_at ? "Live" : `${done} of ${STEPS.length} setup steps done` };
+  // Where the campaign plan stands, in words Fin can read back.
+  if (!l.live_at) extra.campaign_plan = l.plan_approved_at ? "approved" : l.plan_sent_at ? "sent_waiting_for_approval" : l.has_plan ? (l.intake_at ? "own_plan_confirmed" : "own_plan_waiting_for_confirmation") : l.intake_at ? "being_written" : "waiting_for_brief";
   if (l.live_at) {
     extra.went_live = Math.floor(Date.parse(l.live_at) / 1000);
     extra.budget_remaining = b.left; extra.spend_last_7_days = b.week;
@@ -791,6 +804,11 @@ export async function runNotices(opts: { lead?: string; weekly?: boolean; extra?
   const r: Report = { sent: [], failed: [], emailOn: emailOn() };
   const f = await secretRpc<Feed>("ops_feed", { p_lead: opts.lead || null });
   if (!opts.lead) await ensureAttributes();
+  // Which clients in setup already made their own ad plan: they confirm that plan instead of starting a brief from nothing.
+  await Promise.all(f.leads.filter((l) => !l.live_at).map(async (l) => {
+    const st = await secretRpc<{ strategy_id: string | null; plan: unknown } | null>("client_status", { p_lead: l.id }).catch(() => null);
+    l.has_plan = !!(st?.strategy_id && st.plan);
+  }));
   for (const l of f.leads) {
     try {
       await clientNotices(r, l, f.today);
@@ -827,10 +845,25 @@ export async function notifyPayout(partner: { id: string; name: string; email: s
 }
 
 /** Tells a client, once, that their campaign brief arrived and what happens next. Called when the brief is saved. */
-export async function briefReceived(id: string, email: string, name: string | null, lang: "en" | "es") {
+export async function briefReceived(id: string, email: string, name: string | null, lang: "en" | "es", hasPlan = false) {
   const r: Report = { sent: [], failed: [], emailOn: emailOn() };
   const es = lang === "es";
   const page = `${origin()}${es ? "/es" : ""}/welcome?id=${id}`;
+  if (hasPlan) {
+    await deliver(r, id, "lead", "brief_received", email, es ? "Plan confirmado: ya estamos armando su campaña" : "Plan confirmed: we are building your campaign",
+      (es ? hola(name) : `<p>Hello${name ? " " + esc(name.split(" ")[0]) : ""},</p>`) + (es
+        ? `<p>Gracias. Confirmó su plan de anuncios, y ese es el visto bueno que necesitábamos. No hay un segundo plan que aprobar.</p>` +
+          `<ol><li><b>Armamos su campaña a partir de su plan:</b> cuenta, seguimiento, anuncios y audiencia. Le escribimos al terminar cada paso.</li>` +
+          `<li><b>Hacemos sus anuncios finales a partir de sus diseños de muestra,</b> sin marca de agua, y usted aprueba cada uno antes de que salga.</li>` +
+          `<li><b>Sus anuncios salen</b> dentro de los ${SETUP_DAYS} días desde su pago, y le avisamos ese mismo día.</li></ol>` +
+          `<p><b>¿Quiere cambiar algo?</b> Hasta el lanzamiento puede cambiar sus respuestas en <a href="${page}">su página de configuración</a> y enviarlas de nuevo, o responder a este correo con el cambio. Nosotros lo cargamos. Si vemos algo en su plan que conviene ajustar, le escribimos antes de hacerlo.</p>`
+        : `<p>Thank you. You confirmed your ad plan, and that is the go-ahead we needed. There is no second plan to approve.</p>` +
+          `<ol><li><b>We build your campaign from your plan:</b> account, tracking, ads and audience. We email you as each step is finished.</li>` +
+          `<li><b>We make your final ads from your sample designs,</b> without the watermark, and you approve each one before it runs.</li>` +
+          `<li><b>Your ads go live</b> within ${SETUP_DAYS} days of your payment, and we tell you the same day.</li></ol>` +
+          `<p><b>Want to change something?</b> Until launch you can change your answers on <a href="${page}">your setup page</a> and send them again, or reply to this email with the change. We load it in for you. If we see something in your plan worth adjusting, we email you before we do it.</p>`), lang);
+    return;
+  }
   await deliver(r, id, "lead", "brief_received", email, es ? "Recibimos el resumen de su campaña: esto es lo que sigue" : "We have your campaign brief: here is what happens next",
     (es ? hola(name) : `<p>Hello${name ? " " + esc(name.split(" ")[0]) : ""},</p>`) + (es
       ? `<p>Gracias. Recibimos el resumen de su campaña y ya tenemos lo que necesitamos para empezar.</p>` +
