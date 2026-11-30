@@ -1,3 +1,4 @@
+import { agencyOf } from "./agencyClient";
 import Stripe from "stripe";
 import { confirmPayment, notifyTeam } from "./email";
 import { syncPerson } from "./intercom";
@@ -37,10 +38,14 @@ export async function markPaid(session: Stripe.Checkout.Session): Promise<"paid"
       const st = await secretRpc<{ strategy_id: string | null; plan: Plan | null; lang?: string } | null>("client_status", { p_lead: lead }).catch(() => null);
       const lang = st?.lang === "es" || session.locale === "es" ? "es" : "en";
       const plan = st?.plan && st.strategy_id ? { ad_plan: `${siteOrigin()}/planner?plan=${st.strategy_id}`, plan_summary: planSummary(st.plan) } : {};
+      // An agency's client is not emailed by us: the confirmation goes to the agency, or is held if we don't know it yet.
+      const via = await agencyOf(lead);
+      const payTo = via ? via.agency?.email || "" : email;
+      const viaNote = via ? { agency_client: via.agency ? `Yes. Updates go to ${via.agency.name || via.agency.email} (${via.agency.email}), never to the client.` : `Yes, but the agency for PartnerStack key ${via.key} is not on file. Add it in the back office (Slack > Add an approved agency). Do not contact the client; updates are held until then.` } : {};
       await Promise.all([
-        email ? confirmPayment(email, amount, lead, lang, !!(st?.plan && st.strategy_id)) : Promise.resolve(),
-        notifyTeam("paid", { email, amount, sign_up: lead, ...(lang === "es" ? { language: "Spanish" } : {}), ...plan }),
-        email ? syncPerson({ email, role: "client", lang, status: "paid_in_setup", setupDue: new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10), extra: { lead_stage: "paid", campaign_plan: st?.plan && st.strategy_id ? "own_plan_waiting_for_confirmation" : "waiting_for_brief" } }) : Promise.resolve(),
+        payTo ? confirmPayment(payTo, amount, lead, lang, !!(st?.plan && st.strategy_id)) : Promise.resolve(),
+        notifyTeam("paid", { email, amount, sign_up: lead, ...viaNote, ...(lang === "es" ? { language: "Spanish" } : {}), ...plan }),
+        email && !via ? syncPerson({ email, role: "client", lang, status: "paid_in_setup", setupDue: new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10), extra: { lead_stage: "paid", campaign_plan: st?.plan && st.strategy_id ? "own_plan_waiting_for_confirmation" : "waiting_for_brief" } }) : Promise.resolve(),
       ]);
       await runNotices({ lead }).catch((e) => console.error("notices failed", e));
     }

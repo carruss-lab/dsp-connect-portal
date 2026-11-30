@@ -57,11 +57,18 @@ export default function LeadForm({ kind, cta }: { kind: Kind; cta: string }) {
     const formats = new FormData(e.currentTarget).getAll("formats").join(", ");
     let partner_code = "", first = "";
     try { partner_code = sessionStorage.getItem("partner_code") || ""; first = sessionStorage.getItem("first_touch") || ""; } catch {}
+    // Came through an agency's PartnerStack link? Then this account belongs to that agency.
+    let agency_key = "";
+    try {
+      const g = (window as unknown as { growsumo?: { data?: Record<string, string> } }).growsumo;
+      const c = document.cookie.match(/(?:^|; )growSumoPartnerKey=([^;]*)/);
+      agency_key = (g?.data?.ps_partner_key || (c ? decodeURIComponent(c[1]) : "") || "").slice(0, 80);
+    } catch {}
     try {
       const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, formats, terms: data.terms === "on", kind, lang, source: [first, location.pathname].filter(Boolean).join(" > ").slice(0, 240), partner_code }),
+        body: JSON.stringify({ ...data, formats, terms: data.terms === "on", kind, lang, agency_key, source: [first, location.pathname].filter(Boolean).join(" > ").slice(0, 240), partner_code }),
       });
       const out = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(out.error || t("Something went wrong. Please try again.", "Algo salió mal. Inténtelo de nuevo."));

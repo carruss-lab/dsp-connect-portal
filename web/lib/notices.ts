@@ -1,3 +1,4 @@
+import { agencyIntro, agencyOf } from "./agencyClient";
 import { ensureSubjectChannel, mirror, slackOn } from "./slack";
 import { button, emailOn, esc, send, wrap } from "./email";
 import { channelName } from "./plan";
@@ -56,13 +57,23 @@ export function budget(l: FeedLead) {
 
 async function deliver(r: Report, subject: string, type: "lead" | "partner" | "team", kind: string, to: string, title: string, html: string, lang: "en" | "es" = "en") {
   if (!emailOn() || !to) return;
+  // An agency's client is never contacted: what was meant for them goes to the agency (and the agency's Slack channel).
+  // If the agency is not on file yet, the update is held and tried again on the next run.
+  let slackSubject = subject;
+  if (type === "lead") {
+    const a = await agencyOf(subject);
+    if (a && to.toLowerCase() === a.client_email.toLowerCase()) {
+      if (!a.agency) { r.failed.push(`HELD (agency client, agency ${a.key} not on file): ${title} → ${a.business || to}`); return; }
+      to = a.agency.email; title = `[${a.business || "your client"}] ${title}`; html = agencyIntro(a) + html; slackSubject = a.agency.id;
+    }
+  }
   const id = await secretRpc<string | null>("notice_claim", { p_subject: subject, p_type: type, p_kind: kind, p_to: to, p_title: title });
   if (!id) return; // already sent, or being sent right now
   const out = await send(to, title, wrap(html, lang));
   await secretRpc("notice_result", { p_id: id, p_ok: out.ok, p_error: out.error || null });
   (out.ok ? r.sent : r.failed).push(`${title} → ${to}`);
   // The same message goes in their Slack channel (or the team's), so nobody has to open email to know.
-  if (out.ok) await mirror(subject, type, kind, to, title, html).catch((err) => console.error("slack mirror failed", kind, err));
+  if (out.ok) await mirror(slackSubject, type, kind, to, title, html).catch((err) => console.error("slack mirror failed", kind, err));
 }
 
 function checklist(l: FeedLead) {

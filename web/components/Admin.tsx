@@ -7,7 +7,7 @@ import { INDUSTRIES, SETUP_DAYS, businessToday } from "@/lib/site";
 
 type Lead = {
   id: string; created_at: string; kind: string; email: string; name: string | null; business: string | null; phone: string | null;
-  industry: string | null; market: string | null; budget: number | null; formats: string | null; goals: string | null; monthly_spend: string | null; source: string | null; intake: Record<string, string | boolean> | null; intake_at: string | null; plan_sent_at?: string | null; plan_approved_at?: string | null; plan_edited_at?: string | null; agency_approved_at?: string | null; strategy_id?: string | null;
+  industry: string | null; market: string | null; budget: number | null; formats: string | null; goals: string | null; monthly_spend: string | null; source: string | null; intake: Record<string, string | boolean> | null; intake_at: string | null; plan_sent_at?: string | null; plan_approved_at?: string | null; plan_edited_at?: string | null; agency_approved_at?: string | null; agency_key?: string | null; strategy_id?: string | null;
   status: string; partner_id: string | null; paid_at: string | null; amount_paid: number | null; setup_due: string | null;
   step_account_at: string | null; step_tracking_at: string | null; step_ads_at: string | null; step_audience_at: string | null; live_at: string | null;
 };
@@ -241,9 +241,9 @@ export default function Admin() {
 
       {session && (
         <AdminSlack token={session.access_token} rows={[
-          ...paid.map((l) => ({ id: l.id, type: "Client" as const, name: l.business || l.email, email: l.email, live: !!l.live_at })),
+          ...paid.map((l) => ({ id: l.id, type: "Client" as const, name: l.business || l.email, email: l.email, live: !!l.live_at, viaAgency: !!l.agency_key })),
           ...partners.filter((p) => ["invited", "admitted", "active"].includes(p.status)).map((p) => ({ id: p.id, type: "Sales Partner" as const, name: p.name, email: p.email })),
-          ...[...new Map((leads || []).filter((l) => l.kind === "agency").map((l) => [l.email.toLowerCase(), l])).values()].map((l) => ({ id: l.id, type: "Agency" as const, name: l.business || l.email, email: l.email, approved: !!l.agency_approved_at })),
+          ...[...new Map((leads || []).filter((l) => l.kind === "agency").map((l) => [l.email.toLowerCase(), l])).values()].map((l) => ({ id: l.id, type: "Agency" as const, name: l.business || l.email, email: l.email, approved: !!l.agency_approved_at, key: l.agency_key })),
         ]} />
       )}
 
@@ -272,6 +272,7 @@ export default function Admin() {
                   </tbody></table></div>
                 </details>
               ) : <div className="small">No campaign brief yet. <button className="dm-link" onClick={() => { navigator.clipboard?.writeText(`${location.origin}/welcome?id=${l.id}`); setNote(`Setup page link for ${l.business || l.email} copied.`); }}>Copy their setup page link</button></div>}
+              {l.agency_key && <div className="note small" style={{ margin: 0 }}><b>An agency&rsquo;s client</b> (PartnerStack key {l.agency_key}). Do not contact them. Every update goes to the agency; if the agency is not on file yet, add it under Slack &gt; Add an approved agency and the held updates go out on the next run.</div>}
               {l.strategy_id ? (
                 <div className="small" style={{ color: "var(--body)" }}><b>Made their own ad plan before paying</b> (<a href={`/planner?plan=${l.strategy_id}`} target="_blank" rel="noopener">open the plan and sample ads</a>). {l.intake_at ? `They confirmed it ${day(l.intake_at)}: build from it. No campaign plan to send unless you want to change something.` : "Waiting for them to confirm it on their setup page."}{l.plan_edited_at ? <b> They changed the plan on {day(l.plan_edited_at)}: the link shows the current version.</b> : ""}</div>
               ) : <div className="small" style={{ color: "var(--body)" }}><b>No ad plan.</b> {l.intake_at ? "Write their campaign plan from the brief, email it, then tick \u201csent\u201d." : "Waiting for their campaign brief."}</div>}

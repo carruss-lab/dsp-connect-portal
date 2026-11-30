@@ -1,3 +1,4 @@
+import { agencyOf } from "./agencyClient";
 import { secretRpc } from "./server";
 import { siteOrigin } from "./site";
 
@@ -209,6 +210,7 @@ export async function ensureSubjectChannel(subject: string, opts: { approved?: b
   const s = await subjectOf(subject);
   if (!s || (opts.only && s.type !== opts.only)) return null;
   if (s.type === "client" && !s.paid) return null;
+  if (s.type === "client" && (await agencyOf(subject))) return null; // an agency's client stays with the agency: no channel with us
   if (have) return have;
   if (s.type !== "client" && !opts.approved) return null;
   const ch = await ensureChannel(`${s.type}-${slug(s.business || s.name || s.email.split("@")[0])}`, true);

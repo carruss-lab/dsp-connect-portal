@@ -65,6 +65,8 @@ export async function POST(req: Request) {
     monthly_spend: clean(body.monthly_spend, 60),
     source: clean(body.source, 240),
     partner_code: clean(body.partner_code, 20).toUpperCase() || null,
+    // The PartnerStack partner key of the agency whose link they came through, if any.
+    agency_key: clean(body.agency_key, 80) || null,
     lang,
   };
 
