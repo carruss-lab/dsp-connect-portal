@@ -38,7 +38,7 @@ export default function AdminSlack({ token, rows }: { token: string; rows: Row[]
       {on === false && <p className="note note-err">{lines[0] || "Slack is not connected."}</p>}
       {on && (
         <>
-          <p className="small">A channel is triggered by a deposit, for anyone. A client gets theirs when they pay. A Sales Partner gets one when the first client they brought pays. For an agency, confirm here that its first client has paid, then create its channel. Every email the system sends them is also posted there. The person joins when you (or, for clients, they) send the invitation.</p>
+          <p className="small">Only paying clients, approved Sales Partners and approved agencies get a channel. Clients and partners get theirs automatically. For an agency, mark it approved here once PartnerStack has approved it, then create its channel. Every email the system sends them is also posted there. The person joins when you (or, for clients, they) send the invitation.</p>
           <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
             <button className="btn btn-line" disabled={!!busy} onClick={() => call({ action: "setup" }, "setup")}>{busy === "setup" ? "Working…" : internal >= 6 ? "Check the team channels" : "Set up the team channels"}</button>
             <button className="btn btn-line" disabled={!!busy} onClick={() => call({ action: "demo" }, "demo")}>{busy === "demo" ? "Working…" : "Create the example client channel"}</button>
@@ -56,11 +56,11 @@ export default function AdminSlack({ token, rows }: { token: string; rows: Row[]
                     <tr key={r.id}>
                       <th scope="row">{r.name}<div className="small">{r.email}</div></th>
                       <td>{r.type}</td>
-                      <td>{l ? `#${l.channel_name}` : r.type === "Agency" && !r.approved && !okd.includes(r.id) ? "No client deposit yet" : "None yet"}</td>
+                      <td>{l ? `#${l.channel_name}` : r.type === "Agency" && !r.approved && !okd.includes(r.id) ? "Not approved yet" : "None yet"}</td>
                       <td>{l?.invited_at ? `Invited ${day(l.invited_at)}` : l ? "Not invited" : ""}</td>
                       <td>
                         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                          {!l && r.type === "Agency" && !r.approved && !okd.includes(r.id) && <button className="btn btn-line" style={{ minHeight: 36 }} disabled={!!busy} onClick={async () => { if (await call({ action: "approve_agency", subject: r.id }, r.id)) setOkd((x) => [...x, r.id]); }}>{busy === r.id ? "Working…" : "Confirm first client deposit"}</button>}
+                          {!l && r.type === "Agency" && !r.approved && !okd.includes(r.id) && <button className="btn btn-line" style={{ minHeight: 36 }} disabled={!!busy} onClick={async () => { if (await call({ action: "approve_agency", subject: r.id }, r.id)) setOkd((x) => [...x, r.id]); }}>{busy === r.id ? "Working…" : "Mark approved on PartnerStack"}</button>}
                           {!l && (r.type !== "Agency" || r.approved || okd.includes(r.id)) && <button className="btn btn-line" style={{ minHeight: 36 }} disabled={!!busy} onClick={() => call({ action: "create", subject: r.id }, r.id)}>{busy === r.id ? "Working…" : "Create channel"}</button>}
                           {l && <button className="btn btn-line" style={{ minHeight: 36 }} disabled={!!busy} onClick={() => call({ action: "invite", subject: r.id }, r.id)}>{busy === r.id ? "Sending…" : l.invited_at ? "Invite again" : `Invite ${r.email}`}</button>}
                           {l && r.type === "Client" && <button className="btn btn-line" style={{ minHeight: 36 }} disabled={!!busy} onClick={() => setWin({ id: r.id, text: "" })}>Post a win</button>}

@@ -242,7 +242,7 @@ export default function Admin() {
       {session && (
         <AdminSlack token={session.access_token} rows={[
           ...paid.map((l) => ({ id: l.id, type: "Client" as const, name: l.business || l.email, email: l.email, live: !!l.live_at })),
-          ...partners.filter((p) => (leads || []).some((l) => l.partner_id === p.id && l.paid_at)).map((p) => ({ id: p.id, type: "Sales Partner" as const, name: p.name, email: p.email })),
+          ...partners.filter((p) => ["invited", "admitted", "active"].includes(p.status)).map((p) => ({ id: p.id, type: "Sales Partner" as const, name: p.name, email: p.email })),
           ...[...new Map((leads || []).filter((l) => l.kind === "agency").map((l) => [l.email.toLowerCase(), l])).values()].map((l) => ({ id: l.id, type: "Agency" as const, name: l.business || l.email, email: l.email, approved: !!l.agency_approved_at })),
         ]} />
       )}
