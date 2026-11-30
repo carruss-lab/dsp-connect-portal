@@ -198,8 +198,9 @@ function welcome(s: Subject, subject: string): { topic: string; title: string; t
 
 /** The channel for a client, partner or agency: found, or created with the team in it and a welcome posted. */
 /**
- * Who may have a channel (owner rule, 2026-11-29): paying clients, approved Sales Partners and approved agencies only.
- * A client's payment is checked here. A partner's or agency's approval is checked by the caller, who passes `approved`.
+ * Who may have a channel (owner rule, 2026-11-29): a deposit triggers it, for anyone. A paying client; a Sales Partner
+ * once a client they brought has paid; an agency once its first client's deposit is confirmed.
+ * A client's payment is checked here. For a partner or agency the caller checks and passes `approved`.
  * `only` limits the call to one kind of account (the client setup page may only ever act on a client).
  */
 export async function ensureSubjectChannel(subject: string, opts: { approved?: boolean; only?: Subject["type"] } = {}): Promise<Link | null> {
@@ -311,7 +312,7 @@ We keep clients by being proactive and over-communicating wins. Slack is where t
 |dsp-partners|Team only|Sales Partner applications, approvals, team changes|
 
 ## What is automatic
-- Only paying clients, approved Sales Partners and approved agencies get a channel. A client's is created when they pay, a Sales Partner's when they are approved, and an agency's from the back office once it is marked approved.
+- A channel is triggered by a deposit, for anyone. A client's is created when they pay. A Sales Partner's is created when the first client they brought pays. An agency's is created from the back office once its first client's deposit is confirmed.
 - Every email the system sends a client or partner is also posted in their channel.
 - Clients join from the button on their setup page. Partners and agencies are invited from the back office.
 
