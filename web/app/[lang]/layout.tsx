@@ -4,6 +4,7 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import { Analytics } from "@vercel/analytics/next";
 import Intercom from "@/components/Intercom";
+import SolPrompts from "@/components/SolPrompts";
 import { SITE_URL } from "@/lib/seo";
 import "../globals.css";
 import { lang as rootLang } from "next/root-params";
@@ -45,6 +46,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         {children}
         <LanguageHint />
         <Intercom />
+        <SolPrompts />
         <Analytics />
         {GA_ID && (
           <>

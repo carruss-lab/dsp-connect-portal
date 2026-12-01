@@ -215,3 +215,12 @@ li[data-on] .pl-dot{border-color:var(--blue);border-top-color:transparent;animat
 .sap-pic figcaption{color:var(--muted)}
 
 .sa-later{margin:0;padding:14px 16px;border:1px dashed var(--soft);border-radius:8px;background:var(--ground);color:var(--body)}
+.sol-prompts{position:fixed;right:20px;bottom:92px;z-index:2147482000;width:264px;max-width:calc(100vw - 40px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(11,18,32,.14);padding:12px;display:flex;flex-direction:column;gap:10px;animation:sol-in .25s ease-out}
+.sol-head{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink)}.sol-head img{border-radius:50%}.sol-head b{flex:1}
+.sol-head button{border:0;background:none;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;width:32px;height:32px;border-radius:6px}.sol-head button:hover{background:var(--chip)}
+.sol-list{display:flex;flex-direction:column;gap:6px}
+.sol-list button,.sol-list a{font:inherit;font-size:14px;line-height:1.35;text-align:left;text-decoration:none;color:var(--blue-d);background:var(--chip);border:1px solid transparent;border-radius:8px;padding:9px 12px;cursor:pointer;min-height:40px;display:flex;align-items:center}
+.sol-list button:hover,.sol-list a:hover{border-color:var(--blue);color:var(--blue-d)}
+@keyframes sol-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sol-prompts{animation:none}}
+@media print{.sol-prompts{display:none}}

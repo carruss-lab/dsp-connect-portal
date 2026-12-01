@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ProspectPrep from "@/components/partner/ProspectPrep";
+import { SolAudience } from "@/components/SolPrompts";
 import { getLang } from "@/lib/lang";
 import { setLang } from "@/lib/reqLang";
 import { tr, localePath, type Lang } from "@/lib/i18n";
@@ -97,6 +98,7 @@ function Dashboard({ portal, lang }: { portal: Portal; lang: Lang }) {
   return (
     <>
       <Top name={p.name} lang={lang} />
+      <SolAudience value="partner" />
       <IdentifyClient email={p.email} name={p.name} jwt={messengerJwt(p.email, p.name)} />
       <main className="wrap stack g32" style={{ padding: "48px 32px 96px", maxWidth: 1040 }}>
         <div className="stack g8">
@@ -343,6 +345,7 @@ function RepDashboard({ portal, lang }: { portal: MemberPortal; lang: Lang }) {
   return (
     <>
       <Top name={m.name} lang={lang} />
+      <SolAudience value="partner" />
       <IdentifyClient email={m.email} name={m.name} jwt={messengerJwt(m.email, m.name)} />
       <main className="wrap stack g32" style={{ padding: "48px 32px 96px", maxWidth: 1040 }}>
         <div className="stack g8">
