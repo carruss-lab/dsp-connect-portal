@@ -44,6 +44,9 @@ export default function PlannerForm({ onPlan, known, cta, dark = false }: {
     const o: Record<string, string> = {};
     for (const k of ["email", "business", "website", "industry", "market", "budget"]) if (p[k]) o[k] = p[k]!;
     Object.assign(o, Object.fromEntries(Object.entries(known || {}).filter(([, v]) => v)));
+    // A Sales Partner who prepared for this prospect arrives with the prospect's website already filled in.
+    const site = new URLSearchParams(location.search).get("website");
+    if (site) o.website = site.slice(0, 300);
     Promise.resolve().then(() => setPre(o));
     if (!o.market) fetch("/api/geo").then((r) => r.json()).then((g) => { if (g?.market) setPre((c) => (c.market ? c : { ...c, market: g.market })); }).catch(() => {});
   }, [known]);
