@@ -105,6 +105,18 @@ async function inviteTeam(channel: string, withFin: boolean): Promise<boolean> {
   const r = await slack("conversations.invite", { channel, users: finId }, ["already_in_channel", "cant_invite_self"]);
   return r.ok || r.error === "already_in_channel";
 }
+/** Whether the client, partner or agency has joined their channel: someone in it who is not our team, the assistant or this app. */
+export async function joined(link: Link | null): Promise<boolean> {
+  if (!link) return false;
+  try {
+    const ours = new Set(await teamIds());
+    const r = await slack("conversations.members", { channel: link.channel_id, limit: "200" });
+    if (!r.ok) return false;
+    const info = await slack("users.list", { limit: "500" });
+    const mine = new Set(((info.ok ? info.members : []) as { id: string; is_bot?: boolean; is_app_user?: boolean; deleted?: boolean }[] || []).filter((u) => u.is_bot || u.is_app_user || u.id === "USLACKBOT").map((u) => u.id));
+    return ((r.members as string[]) || []).some((id) => !ours.has(id) && !mine.has(id) && id !== finId);
+  } catch { return false; }
+}
 /** Whether Fin was found in the workspace. */
 export async function finFound(): Promise<boolean> { await teamIds(); return !!finId; }
 
@@ -223,7 +235,7 @@ export async function ensureSubjectChannel(subject: string, opts: { approved?: b
   if (ts) await slack("pins.add", { channel: ch.id, timestamp: ts }, ["already_pinned"]);
   if (w.link) await slack("bookmarks.add", { channel_id: ch.id, title: w.link[0], type: "link", link: w.link[1] }, ["not_allowed_token_type", "restricted_action"]);
   const where = await internal(s.type === "partner" ? "partners" : s.type === "agency" ? "leads" : "setup");
-  if (where) await post(where, "", `Channel <#${ch.id}> is ready for *${esc(s.business || s.name || s.email)}* (${s.type}). They are not in it yet: invite them from the back office${s.type === "client" ? ", or they can join from their setup page" : ""}.`);
+  if (where) await post(where, "", `Channel <#${ch.id}> is ready for *${esc(s.business || s.name || s.email)}* (${s.type}). ${s.type === "client" ? "Their Slack invitation is emailed to them automatically; their setup page lets them send it again." : "They are not in it yet: invite them from the back office."}`);
   return linkOf(subject);
 }
 
@@ -315,7 +327,7 @@ We keep clients by being proactive and over-communicating wins. Slack is where t
 ## What is automatic
 - Only paying clients, approved Sales Partners and approved agencies get a channel. A client's is created when they pay, a Sales Partner's when they are approved, and an agency's from the back office once it is marked approved.
 - Every email the system sends a client or partner is also posted in their channel.
-- Clients join from the button on their setup page. Partners and agencies are invited from the back office.
+- Joining Slack is a setup step for every client: their invitation is emailed when they pay, and their setup page can send it again. Partners and agencies are invited from the back office.
 
 ## What we do by hand
 - **Post wins.** In the back office, write the win once; it goes to the client, their Sales Partner and dsp-wins together.

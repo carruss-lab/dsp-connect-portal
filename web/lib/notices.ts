@@ -1,5 +1,5 @@
 import { agencyIntro, agencyOf } from "./agencyClient";
-import { ensureSubjectChannel, mirror, slackOn } from "./slack";
+import { ensureSubjectChannel, inviteExternal, mirror, slackOn } from "./slack";
 import { button, emailOn, esc, send, wrap } from "./email";
 import { channelName } from "./plan";
 import { ensureAttributes, syncPerson } from "./intercom";
@@ -821,7 +821,11 @@ export async function runNotices(opts: { lead?: string; weekly?: boolean; extra?
   // Every paying client and every approved Sales Partner has a Slack channel, made the first time we see them.
   // (An agency's is made from the back office once it is marked approved. Nobody else gets one.)
   if (slackOn()) {
-    for (const l of f.leads) await ensureSubjectChannel(l.id).catch((err) => console.error("slack channel failed", l.id, err));
+    for (const l of f.leads) {
+      // Joining Slack is part of setup (owner rule, 2026-11-30): the invitation goes out by itself, once, as soon as the channel exists.
+      const link = await ensureSubjectChannel(l.id).catch((err) => { console.error("slack channel failed", l.id, err); return null; });
+      if (link && link.kind === "client" && !link.invited_at) await inviteExternal(l.id, undefined, { only: "client" }).catch((err) => console.error("slack invite failed", l.id, err));
+    }
     if (!opts.lead) for (const p of f.partner_onboarding || []) if (["invited", "admitted", "active"].includes(p.status)) await ensureSubjectChannel(p.id, { approved: true }).catch((err) => console.error("slack channel failed", p.id, err));
   }
   // Which clients in setup already made their own ad plan: they confirm that plan instead of starting a brief from nothing.
