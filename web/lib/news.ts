@@ -116,7 +116,7 @@ export const NEWS: NewsPost[] = [
   },
   {
     slug: "meet-sol",
-    date: "2026-12-03",
+    date: "2026-12-01",
     product: "/",
     audience: "everyone",
     en: {
