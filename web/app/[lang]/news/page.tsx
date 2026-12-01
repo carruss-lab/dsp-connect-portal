@@ -5,12 +5,13 @@ import { newsDay, newsFor, newsSorted } from "@/lib/news";
 import { JsonLd, pageGraph, pageMeta } from "@/lib/seo";
 import { getLang } from "@/lib/lang";
 import { tr } from "@/lib/i18n";
+import { visualsFor } from "@/lib/newsMedia";
 
 export const revalidate = 3600;
 
 const COPY = {
-  en: { title: "News from DSP Connect", desc: "Announcements from DSP Connect: new features for business owners advertising on streaming TV, apps and websites, and for our independent Sales Partners." },
-  es: { title: "Noticias de DSP Connect", desc: "Anuncios de DSP Connect: novedades para dueños de negocio que se anuncian en TV por streaming, aplicaciones y sitios web, y para nuestros Socios de Ventas." },
+  en: { title: "News from DSP Connect", desc: "Announcements from DSP Connect on new features for business owners advertising on streaming TV, apps and websites, and for our independent Sales Partners." },
+  es: { title: "Noticias de DSP Connect", desc: "Anuncios de DSP Connect con novedades para dueños de negocio que se anuncian en TV por streaming, aplicaciones y sitios web, y para nuestros Socios de Ventas." },
 };
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
@@ -40,8 +41,12 @@ export default async function News() {
         {list.length === 0
           ? <p className="p">{t("Our first announcement is coming soon.", "Nuestro primer anuncio llega pronto.")}</p>
           : <ol className="stack g16" style={{ listStyle: "none", padding: 0, margin: 0 }}>
-            {list.map((n) => { const b = newsFor(n, lang); return (
+            {list.map((n) => { const b = newsFor(n, lang); const v = visualsFor(n.slug); return (
               <li key={n.slug} className="card stack g8">
+                {v && <Link href={`/news/${n.slug}`} aria-hidden tabIndex={-1} style={{ display: "block", borderRadius: 12, overflow: "hidden", border: "1px solid var(--line)", marginBottom: 4 }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={v.og} alt="" width={1200} height={630} loading="lazy" style={{ display: "block", width: "100%", height: "auto" }} />
+                </Link>}
                 <div className="eyebrow"><time dateTime={n.date}>{newsDay(n.date, lang)}</time></div>
                 <h2 className="h3" style={{ fontSize: 20 }}><Link href={`/news/${n.slug}`}>{b.headline}</Link></h2>
                 <p className="p" style={{ fontSize: 15 }}>{b.description}</p>
