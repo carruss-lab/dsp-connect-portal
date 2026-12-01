@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "@/components/Link";
 import { Footer, Header } from "@/components/Chrome";
 import { ABOUT, NEWS, isOut, newsBySlug, newsDay, newsFor, newsText, type NewsPost } from "@/lib/news";
-import { ID, JsonLd, SITE_URL, pageGraph, pageMeta } from "@/lib/seo";
+import { ID, JsonLd, PARTNER_PROGRAM, SITE_URL, pageGraph, pageMeta } from "@/lib/seo";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import { asLang, localePath, tr, type Lang } from "@/lib/i18n";
 
@@ -39,7 +39,7 @@ export default async function NewsPage({ params }: PageProps<"/[lang]/news/[slug
       <JsonLd data={pageGraph({
         lang, path: `/news/${n.slug}`, name: b.headline, description: b.description, modified: new Date(`${n.date}T12:00:00Z`),
         trail: [[t("Home", "Inicio"), "/"], [t("News", "Noticias"), "/news"], [b.title, `/news/${n.slug}`]], faq: b.faq,
-        about: [ABOUT_NODE(n)],
+        about: [ABOUT_NODE(n)], nodes: n.audience === "partners" ? [PARTNER_PROGRAM] : [],
         main: {
           "@type": "NewsArticle", "@id": `${url}#article`, url, mainEntityOfPage: { "@id": `${url}#webpage` },
           headline: b.headline.length <= 110 ? b.headline : b.title, alternativeHeadline: b.headline.length <= 110 ? b.title : b.headline, description: b.description, abstract: b.deck.join(" "),
