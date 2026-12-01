@@ -39,7 +39,7 @@ export const NEWS: NewsPost[] = [
     audience: "owners",
     en: {
       title: "Free ad plan for your business, from your website",
-      headline: "Free ad planner: a streaming TV and online advertising plan for your business in about 30 seconds",
+      headline: "DSP Connect launches a free ad planner that turns your website into a streaming TV ad plan in about 30 seconds",
       description: `Enter your website and get a free ad plan for streaming TV, online video, display, native and retargeting, split for your budget from $${MIN_BUDGET}.`,
       deck: [`Business owners enter their website and get a starting ad plan across streaming TV, online video, display, native and retargeting, split for their budget.`, `Each plan comes with sample ads designed in the business’s own brand: banner ads in 6 sizes and a 15-second streaming TV commercial.`],
       opening: `DSP Connect today launched its free ad planner, which reads a business’s website and writes a starting streaming TV and programmatic advertising plan for that business in about 30 seconds, with sample ads in the business’s own brand.`,
@@ -78,7 +78,7 @@ export const NEWS: NewsPost[] = [
     },
     es: {
       title: "Plan de anuncios gratis para su negocio",
-      headline: "Planificador de anuncios gratis: un plan de publicidad en TV por streaming y en línea para su negocio en unos 30 segundos",
+      headline: "DSP Connect lanza un planificador gratis que convierte su sitio web en un plan de anuncios en TV por streaming",
       description: `Escriba su sitio web y reciba gratis un plan de anuncios para TV por streaming, video, display, native y retargeting, para su presupuesto desde $${MIN_BUDGET}.`,
       deck: [`Los dueños de negocio escriben su sitio web y reciben un plan de anuncios inicial para TV por streaming, video en línea, display, native y retargeting, repartido para su presupuesto.`, `Cada plan incluye anuncios de muestra diseñados con la marca del negocio: banners en 6 tamaños y un comercial de 15 segundos para TV por streaming.`],
       opening: `DSP Connect lanzó hoy su planificador de anuncios gratis, que lee el sitio web de un negocio y escribe en unos 30 segundos un plan inicial de publicidad en TV por streaming y publicidad programática, con anuncios de muestra con la marca del negocio.`,
@@ -121,14 +121,14 @@ export const NEWS: NewsPost[] = [
     audience: "everyone",
     en: {
       title: "Meet Sol, the advertising assistant for business owners",
-      headline: "Meet Sol: an advertising assistant built for business owners who have never run a campaign",
+      headline: "DSP Connect introduces Sol, an advertising assistant for business owners who have never run a campaign",
       description: "Sol answers advertising questions at any hour in our website chat, by email and in each client's Slack channel, and walks first-time advertisers through setup.",
       deck: [`Sol answers questions at any hour in the website chat, by email and in each client’s Slack channel.`, `It walks first-time advertisers through setup one small step at a time, checks their website for them and helps Sales Partners prepare for prospects.`],
       opening: `DSP Connect today introduced Sol, an advertising assistant built for business owners who have never run an ad campaign, and for the independent Sales Partners who introduce them.`,
       lead: "The big advertising platforms have built assistants for trained media buyers. Sol is built for people who have never run an ad campaign. Sol is DSP Connect's assistant, and it works in the chat on our website, by email and in each client's private Slack channel, at any hour.",
       sections: [
         { h: "Before you start", p: ["Ask Sol what advertising costs, how it works and whether it fits your business, and get a straight answer in seconds. Sol points you to the free ad planner and the demo, so you can see your own plan and every screen before you spend anything. Starter questions next to the chat button get you going with one tap."] },
-        { h: "During setup: help with the part people dread", p: [
+        { h: "Help with the part of setup people dread", p: [
           "The step most new advertisers worry about is adding a tracking tag to their website. Sol walks you through it one small step at a time, with steps written for your website builder: WordPress, Shopify, Wix, Squarespace, Webflow, BigCommerce or Google Tag Manager. Nothing you paste can break your site, and it can be undone.",
           `When you are done, Sol checks your website for you and ticks "Tracking placed" on your setup page. If someone else looks after your website, Sol writes the message to send them. Sol never asks for your website login or password.`,
           "Sol also tells you where your setup stands and how to join your private Slack channel with our team.",
@@ -158,7 +158,7 @@ export const NEWS: NewsPost[] = [
     },
     es: {
       title: "Conozca a Sol, el asistente de publicidad",
-      headline: "Conozca a Sol: un asistente de publicidad para dueños de negocio que nunca han hecho una campaña",
+      headline: "DSP Connect presenta a Sol, un asistente de publicidad para dueños de negocio que nunca han hecho una campaña",
       description: "Sol responde sus preguntas sobre publicidad a cualquier hora en el chat, por correo y en el canal de Slack de cada cliente, y le guía en la configuración.",
       deck: [`Sol responde a cualquier hora en el chat del sitio web, por correo y en el canal de Slack de cada cliente.`, `Guía a quienes se anuncian por primera vez un paso pequeño a la vez, revisa su sitio web por ellos y ayuda a los Socios de Ventas a prepararse para sus prospectos.`],
       opening: `DSP Connect presentó hoy a Sol, un asistente de publicidad hecho para dueños de negocio que nunca han hecho una campaña de anuncios, y para los Socios de Ventas independientes que los presentan.`,
@@ -258,7 +258,7 @@ export const NEWS: NewsPost[] = [
     product: "/partners",
     audience: "partners",
     en: {
-      title: "Sell advertising on commission: Sales Partner program",
+      title: "Sell advertising on commission as a Sales Partner",
       headline: `Sell streaming TV advertising to local businesses and earn ${PARTNER_PCT}% of their ad spend, paid daily`,
       description: `ISOs, merchant-services agents and independent reps can sell programmatic advertising, earn ${PARTNER_PCT}% of clients' qualified ad spend, paid daily, and build a team.`,
       deck: [`ISOs, merchant-services agents and independent reps earn ${PARTNER_PCT}% of their clients’ qualified ad spend, paid daily through Stripe, with residuals.`, `Free to join, with automatic approval, sales teams of up to 50 reps, and Sol to help prepare for every prospect.`],
@@ -266,7 +266,7 @@ export const NEWS: NewsPost[] = [
       lead: "Local businesses already trust the people who sell them payment processing, phones and software. The DSP Connect Authorized Sales Partner program lets those people offer streaming TV and programmatic advertising as an independent sales agent, without becoming an agency or running any campaigns.",
       sections: [
         { h: "How it works", p: ["You introduce business owners. DSP Connect sets up and runs their advertising. The client pays DSP Connect directly at our published prices, so you never handle money or carry billing risk. You are an independent sales partner, not a reseller."] },
-        { h: "What you earn: commission with residuals", p: [
+        { h: "What you earn, and for how long", p: [
           `${PARTNER_PCT}% of each client's qualified ad spend, held for 7 days and then paid daily through Stripe, for as long as the client's account is open. Residuals continue after a partnership ends, unless it is ended for cause.`,
           "It is commission only: free to join, with no salary, no draw and no guaranteed income.",
         ] },
@@ -301,7 +301,7 @@ export const NEWS: NewsPost[] = [
       keywords: ["independent sales agent advertising", "sell advertising on commission", "commission only sales advertising", "residual income sales", "ISO side income", "merchant services agent additional product", "become an advertising sales agent", "sell streaming TV advertising"],
     },
     es: {
-      title: "Venda publicidad por comisión: Socios de Ventas",
+      title: "Venda publicidad por comisión como Socio de Ventas",
       headline: `Venda publicidad en TV por streaming a negocios locales y gane el ${PARTNER_PCT}% de su gasto en anuncios, pagado a diario`,
       description: `ISOs, agentes de servicios para comercios y representantes independientes pueden vender publicidad programática y ganar el ${PARTNER_PCT}% del gasto de sus clientes, a diario.`,
       deck: [`ISOs, agentes de servicios para comercios y representantes independientes ganan el ${PARTNER_PCT}% del gasto calificado de sus clientes, pagado a diario por Stripe, con residuales.`, `Unirse es gratis, con aprobación automática, equipos de hasta 50 representantes y Sol para preparar cada prospecto.`],
@@ -309,7 +309,7 @@ export const NEWS: NewsPost[] = [
       lead: "Los negocios locales ya confían en las personas que les venden procesamiento de pagos, teléfonos y software. El programa de Socios de Ventas Autorizados de DSP Connect les permite ofrecer publicidad en TV por streaming y publicidad programática como agentes de ventas independientes, sin ser una agencia ni manejar campañas.",
       sections: [
         { h: "Cómo funciona", p: ["Usted presenta a los dueños de negocio. DSP Connect configura y maneja su publicidad. El cliente le paga directamente a DSP Connect a nuestros precios publicados, así que usted nunca maneja dinero ni asume riesgo de cobro. Usted es un socio de ventas independiente, no un revendedor."] },
-        { h: "Lo que gana: comisión con residuales", p: [
+        { h: "Cuánto gana y por cuánto tiempo", p: [
           `El ${PARTNER_PCT}% del gasto calificado en anuncios de cada cliente, retenido 7 días y luego pagado a diario por Stripe, mientras la cuenta del cliente esté abierta. Los residuales continúan después de terminar la sociedad, salvo que se termine por causa justificada.`,
           "Es solo por comisión: unirse es gratis, sin salario, sin anticipo y sin ingresos garantizados.",
         ] },
