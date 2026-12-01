@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ProspectPrep from "@/components/partner/ProspectPrep";
 import { getLang } from "@/lib/lang";
 import { setLang } from "@/lib/reqLang";
 import { tr, localePath, type Lang } from "@/lib/i18n";
@@ -240,6 +241,8 @@ function Selling({ code, me, company, credited, clients, training, trained, toda
         <CopyLink label={t("Home page", "Página de inicio")} url={`${L("/")}?p=${code}`} />
         {!trained && <p className="note" style={{ background: "#FFF6E5", color: "#7A4B00" }}>{t("Please finish the training below before you introduce clients.", "Termine la capacitación de abajo antes de presentar clientes.")}</p>}
       </section>
+
+      <ProspectPrep me={me} planLink={`${L("/planner")}?p=${code}`} demoLink={`${L("/demo")}?p=${code}`} />
 
       <section className="card stack g16" aria-labelledby="planner-h">
         <h2 id="planner-h" className="h3">{t("Your sales tool: the free ad planner", "Su herramienta de ventas: el planificador de anuncios gratis")}</h2>

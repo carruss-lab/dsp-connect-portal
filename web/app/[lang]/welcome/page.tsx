@@ -7,7 +7,8 @@ import IntakeForm from "@/components/IntakeForm";
 import PlanView from "@/components/PlanView";
 import PlanEditor from "@/components/PlanEditor";
 import SlackJoin from "@/components/SlackJoin";
-import { linkOf, slackOn } from "@/lib/slack";
+import TagGuide from "@/components/TagGuide";
+import { joined, linkOf, slackOn } from "@/lib/slack";
 import { agencyOf } from "@/lib/agencyClient";
 import { CHANNELS, type Plan } from "@/lib/plan";
 import { isUuid, secretRpc } from "@/lib/server";
@@ -38,7 +39,7 @@ const stepsFor = (t: ReturnType<typeof tr>): [keyof Status, string, string][] =>
   ["step_ads_at", t("Ads approved", "Anuncios aprobados"), t("Your ads are checked and accepted by the ad exchanges.", "Sus anuncios están revisados y aceptados por los exchanges de anuncios.")],
   ["step_audience_at", t("Audience built", "Audiencia creada"), t("Your ads are aimed at the right people in your area.", "Sus anuncios van dirigidos a las personas correctas en su zona.")],
 ];
-const TODO = (s: Status, t: ReturnType<typeof tr>, day: (iso: string) => string): [boolean, string, React.ReactNode][] => {
+const TODO = (s: Status, t: ReturnType<typeof tr>, day: (iso: string) => string, slack: { on: boolean; joined: boolean }): [boolean, string, React.ReactNode][] => {
   const own = !!(s.plan && s.strategy_id); // they made their own ad plan before paying: confirming it is the approval
   return [
   own
@@ -52,6 +53,9 @@ const TODO = (s: Status, t: ReturnType<typeof tr>, day: (iso: string) => string)
     s.plan_approved_at ? t(`You approved your campaign plan on ${day(s.plan_approved_at)}. We are building your campaign from it.`, `Aprobó el plan de su campaña el ${day(s.plan_approved_at)}. Estamos armando su campaña a partir de él.`)
     : s.plan_sent_at ? <b>{t(`We emailed you your campaign plan on ${day(s.plan_sent_at)}. Reply to that email with "approved", or tell us what to change. Your launch is waiting on this.`, `Le enviamos el plan de su campaña el ${day(s.plan_sent_at)}. Responda a ese correo con "aprobado", o díganos qué cambiar. Su lanzamiento espera esto.`)}</b>
     : t("Once your brief is in, we email you your campaign plan. Reply to approve it, or ask for changes.", "Cuando recibamos su resumen, le enviamos por correo el plan de su campaña. Responda para aprobarlo o pida cambios.")],
+  ...(slack.on ? [[slack.joined, t("Join your Slack channel", "Únase a su canal de Slack"), slack.joined
+    ? t("You are in your private channel with our team. Updates are posted there and Sol answers at any hour.", "Ya está en su canal privado con nuestro equipo. Ahí publicamos los avances y Sol responde a cualquier hora.")
+    : <>{t("Slack emailed you an invitation to your private channel with our team. Accept it: this is where we do setup with you.", "Slack le envió por correo una invitación a su canal privado con nuestro equipo. Acéptela: ahí hacemos la configuración con usted.")} <a href="#slack">{t("Send it again", "Enviarla de nuevo")}</a>.</>] as [boolean, string, React.ReactNode]] : []),
   [false, t("Watch for your login emails", "Esté atento a sus correos de acceso"), t("Once your account is approved, your login details arrive in separate emails. Keep them safe.", "Cuando se apruebe su cuenta, sus datos de acceso llegan en correos aparte. Guárdelos en un lugar seguro.")],
 ];
 };
@@ -79,6 +83,8 @@ export default async function Welcome({ searchParams }: PageProps<"/[lang]/welco
   const done = STEPS.filter(([k]) => s![k]).length;
   const slackLink = slackOn() ? await linkOf(id) : null;
   const viaAgency = await agencyOf(id);
+  const slackState = { on: slackOn() && !viaAgency, joined: slackOn() && !viaAgency ? await joined(slackLink) : false };
+  const todo = TODO(s, t, day, slackState);
   return (
     <>
       <Header />
@@ -107,9 +113,9 @@ export default async function Welcome({ searchParams }: PageProps<"/[lang]/welco
         </ol>
 
         <section className="stack g16">
-          <h2 className="h3" style={{ fontSize: 19 }}>{t("Your part: three things", "Su parte: tres cosas")}</h2>
+          <h2 className="h3" style={{ fontSize: 19 }}>{todo.length === 4 ? t("Your part: four things", "Su parte: cuatro cosas") : t("Your part: three things", "Su parte: tres cosas")}</h2>
           <ol className="stack g12" style={{ listStyle: "none", padding: 0, margin: 0 }}>
-            {TODO(s, t, day).map(([done, h, d]) => (
+            {todo.map(([done, h, d]) => (
               <li key={h} className="card" style={{ display: "flex", gap: 14, alignItems: "flex-start", padding: 16 }}>
                 <span aria-hidden="true" style={{ flex: "0 0 24px", height: 24, borderRadius: 12, border: "2px solid", borderColor: done ? "var(--blue)" : "var(--line)", background: done ? "var(--blue)" : "transparent", color: "#fff", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>{done ? "✓" : ""}</span>
                 <div className="stack g8"><h3 className="h3" style={{ fontSize: 16 }}>{h}{done ? <span className="small"> · {t("done", "listo")}</span> : ""}</h3><p className="p" style={{ fontSize: 14 }}>{d}</p></div>
@@ -141,7 +147,9 @@ export default async function Welcome({ searchParams }: PageProps<"/[lang]/welco
           </section>
         )}
 
-        {slackOn() && !viaAgency && <SlackJoin lead={id} email={s.email} invited={!!slackLink?.invited_at} />}
+        {!viaAgency && !s.live_at && <TagGuide lead={id} business={s.business || ""} placedOn={s.step_tracking_at} />}
+
+        {slackState.on && <SlackJoin lead={id} email={s.email} invited={!!slackLink?.invited_at} joined={slackState.joined} />}
 
         <section className="grid cols-3">
           <div className="stack g8"><h2 className="h3">{t("Emails to expect", "Correos que va a recibir")}</h2><p className="p" style={{ fontSize: 14 }}>{t("One from us each time a step is finished and when you go live. Your login details arrive in separate emails once your account is approved.", "Uno nuestro cada vez que se termina un paso y cuando sale al aire. Sus datos de acceso llegan en correos aparte cuando se apruebe su cuenta.")}</p></div>

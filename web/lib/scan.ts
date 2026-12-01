@@ -259,9 +259,7 @@ export async function scanSite(input: string): Promise<Signals | null> {
   s.pages = extra.map((p) => ({ url: p.url.pathname, title: strip((p.html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "").slice(0, 100) }));
 
   const has = (re: RegExp) => re.test(raw);
-  s.platform = has(/cdn\.shopify\.com|Shopify\.theme/) ? "Shopify" : has(/wp-content|wp-includes/) ? "WordPress" : has(/static\.wixstatic\.com|wix\.com/) ? "Wix"
-    : has(/squarespace\.com|static1\.squarespace/) ? "Squarespace" : has(/webflow\.(com|io)|data-wf-site/) ? "Webflow" : has(/bigcommerce/i) ? "BigCommerce"
-    : has(/godaddy|img1\.wsimg\.com/) ? "GoDaddy" : null;
+  s.platform = platformOf(raw);
   s.ecommerce = s.platform === "Shopify" || s.platform === "BigCommerce" || has(/add[ -]to[ -](cart|bag)|woocommerce|\/cart\b|checkout/i);
   s.prices = [...new Set((s.text.match(/\$\s?\d[\d,]*(?:\.\d{2})?/g) || []))].slice(0, 8);
   s.phone = has(/href=["']tel:/i);
@@ -296,4 +294,57 @@ export async function scanSite(input: string): Promise<Signals | null> {
   }
   s.brand = await brandOf(home).catch(() => ({ logo: null, icon: null, colors: [], images: [], serif: false, fonts: [] }));
   return s;
+}
+
+
+// ---- Tag check: is a tracking tag on a client's public pages? ----
+
+/** The website builder a page was made with, from what its public HTML loads. */
+export function platformOf(raw: string): string | null {
+  const has = (re: RegExp) => re.test(raw);
+  return has(/cdn\.shopify\.com|Shopify\.theme/) ? "Shopify" : has(/wp-content|wp-includes/) ? "WordPress" : has(/static\.wixstatic\.com|wix\.com/) ? "Wix"
+    : has(/squarespace\.com|static1\.squarespace/) ? "Squarespace" : has(/webflow\.(com|io)|data-wf-site/) ? "Webflow" : has(/bigcommerce/i) ? "BigCommerce"
+    : has(/godaddy|img1\.wsimg\.com/) ? "GoDaddy" : null;
+}
+
+/** What identifies a tag once it is on a page: the addresses its snippet loads, or failing that its longest id-like token. */
+export function tagNeedles(snippet: string): string[] {
+  const urls = [...snippet.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']|["'`]((?:https?:)?\/\/[^"'`\s]+)["'`]/gi)]
+    .map((m) => (m[1] || m[2] || "").replace(/^https?:/i, "").replace(/^\/\//, "").replace(/&amp;/g, "&").trim()).filter((u) => u.length >= 8 && u.includes("."));
+  if (urls.length) return [...new Set(urls)];
+  const tokens = (snippet.match(/[A-Za-z0-9_-]{10,}/g) || []).filter((t) => /\d/.test(t)).sort((a, b) => b.length - a.length);
+  return tokens.slice(0, 1);
+}
+
+export type TagCheck = { reachable: boolean; platform: string | null; tagManager: boolean; found: boolean; where: "page" | "tag_manager" | null };
+
+/**
+ * Reads the client's public page (the same safe fetch as the planner: public addresses only, nothing run, no login)
+ * and looks for the tag. A tag added through Google Tag Manager is not in the page itself, so the site's public
+ * Tag Manager container is read too.
+ */
+export async function checkTag(input: string, snippet: string | null): Promise<TagCheck> {
+  const out: TagCheck = { reachable: false, platform: null, tagManager: false, found: false, where: null };
+  const url = normaliseUrl(input);
+  if (!url) return out;
+  const page = (await get(url)) || (url.pathname !== "/" ? await get(new URL("/", url)) : null);
+  if (!page) return out;
+  out.reachable = true;
+  const raw = page.html;
+  out.platform = platformOf(raw);
+  const ids = [...new Set(raw.match(/GTM-[A-Z0-9]{4,}/g) || [])].slice(0, 2);
+  out.tagManager = ids.length > 0;
+  const needles = snippet ? tagNeedles(snippet) : [];
+  if (!needles.length) return out;
+  const hit = (hay: string) => { const h = hay.replace(/\\\//g, "/").replace(/\\u002F/gi, "/"); return needles.some((n) => h.includes(n)); };
+  if (hit(raw)) { out.found = true; out.where = "page"; return out; }
+  for (const id of ids) {
+    try {
+      const res = await fetch(`https://www.googletagmanager.com/gtm.js?id=${id}`, { signal: AbortSignal.timeout(TIMEOUT_MS), headers: { "User-Agent": UA }, cache: "no-store" });
+      if (!res.ok) continue;
+      const js = (await res.text()).slice(0, 2_000_000);
+      if (hit(js)) { out.found = true; out.where = "tag_manager"; return out; }
+    } catch { /* the container could not be read: treat as not found */ }
+  }
+  return out;
 }

@@ -10,6 +10,7 @@ type Lead = {
   industry: string | null; market: string | null; budget: number | null; formats: string | null; goals: string | null; monthly_spend: string | null; source: string | null; intake: Record<string, string | boolean> | null; intake_at: string | null; plan_sent_at?: string | null; plan_approved_at?: string | null; plan_edited_at?: string | null; agency_approved_at?: string | null; agency_key?: string | null; strategy_id?: string | null;
   status: string; partner_id: string | null; paid_at: string | null; amount_paid: number | null; setup_due: string | null;
   step_account_at: string | null; step_tracking_at: string | null; step_ads_at: string | null; step_audience_at: string | null; live_at: string | null;
+  tracking_snippet?: string | null; tracking_platform?: string | null; tracking_found_at?: string | null;
 };
 type Partner = { id: string; created_at: string; status: string; name: string; email: string; phone: string | null; location: string | null; vertical: string | null; linkedin: string | null; experience: string | null; network: string | null; code: string; invite_token: string; stripe_account_id: string | null; payouts_ready: boolean; signed_at: string | null; legal_name: string | null; training_done_at: string | null; entity_type: string; company_name: string | null; signer_title: string | null; website: string | null; residuals: boolean };
 type Notice = { id: string; kind: string; to_email: string; title: string | null; created_at: string; sent_at: string | null; error: string | null };
@@ -276,6 +277,14 @@ export default function Admin() {
               {l.strategy_id ? (
                 <div className="small" style={{ color: "var(--body)" }}><b>Made their own ad plan before paying</b> (<a href={`/planner?plan=${l.strategy_id}`} target="_blank" rel="noopener">open the plan and sample ads</a>). {l.intake_at ? `They confirmed it ${day(l.intake_at)}: build from it. No campaign plan to send unless you want to change something.` : "Waiting for them to confirm it on their setup page."}{l.plan_edited_at ? <b> They changed the plan on {day(l.plan_edited_at)}: the link shows the current version.</b> : ""}</div>
               ) : <div className="small" style={{ color: "var(--body)" }}><b>No ad plan.</b> {l.intake_at ? "Write their campaign plan from the brief, email it, then tick \u201csent\u201d." : "Waiting for their campaign brief."}</div>}
+              <details className="small" style={{ color: "var(--body)", lineHeight: 1.6 }}>
+                <summary style={{ cursor: "pointer", minHeight: 32 }}><b>Tracking tag</b>: {l.tracking_snippet ? (l.tracking_found_at ? `seen on their website ${day(l.tracking_found_at)}` : "saved; not seen on their website yet") : "not added yet"}{l.tracking_platform ? ` · website: ${l.tracking_platform}` : ""}. Open to paste or change it.</summary>
+                <div className="field" style={{ marginTop: 8 }}>
+                  <label htmlFor={`tag-${l.id}`}>This client&rsquo;s tag from the ad platform. Their setup page then shows it with install steps for their website. When Sol sees it on their site, &ldquo;Tracking placed&rdquo; is ticked and their step email goes out.</label>
+                  <textarea id={`tag-${l.id}`} className="input" style={{ fontFamily: "var(--font-mono),monospace", fontSize: 12, minHeight: 110 }} defaultValue={l.tracking_snippet || ""} onBlur={(e) => { const v = e.target.value.trim() || null; if (v !== (l.tracking_snippet || null)) patch(l.id, { tracking_snippet: v }).then((ok) => ok && setNote(`Tracking tag ${v ? "saved" : "removed"} for ${l.business || l.email}.`)); }} />
+                  <span className="small">Saved when you click outside the box. The client sees this exactly as pasted.</span>
+                </div>
+              </details>
               <div className="ticks" aria-label="Campaign plan">
                 <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44 }}>
                   <input type="checkbox" checked={!!l.plan_sent_at} onChange={(e) => patch(l.id, { plan_sent_at: e.target.checked ? new Date().toISOString() : null })} style={{ width: 20, height: 20 }} /> Campaign plan sent{l.plan_sent_at ? ` ${day(l.plan_sent_at)}` : ""}
