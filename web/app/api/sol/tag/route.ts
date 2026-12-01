@@ -18,11 +18,31 @@ function allowed(req: Request) {
   return timingSafeEqual(Buffer.from(got), Buffer.from(want));
 }
 
+// A fixed test address for checking the connection from Intercom. It is not a client and reads nothing from the
+// database: it answers with the fictional example client, every field filled in, so the connector can be tested
+// (and its fields mapped) before the first real client exists. The tag below is a harmless sample, not a real tag.
+const TEST_EMAIL = "sol-test@getdspconnect.com";
+function sample(check: boolean, lang: "en" | "es") {
+  const g = GUIDES.WordPress;
+  return {
+    is_client: true, sample: true, status: "ready_to_install",
+    say: "SAMPLE DATA for testing the connection, not a real client. Their tag is ready. First reassure them: nothing here can break their website, and it can be undone. Then give ONE step at a time from steps, wait for them to say it is done, and after the last step call this again with check true.",
+    language: lang, business: "Saguaro Smile Studio (example)", website: "https://example.com", website_builder: "WordPress", guide_for: g.name[lang],
+    tag_seen_on_website: check, website_could_be_opened: true,
+    intro: g.intro[lang], undo: g.undo[lang], tag: '<script async src="https://example.com/sample-tag.js"></script>',
+    steps: g.steps.map((st, i) => ({ number: i + 1, of: g.steps.length, title: st.title[lang], what_to_do: st.body[lang].replace(/with the button on this page/i, "from this conversation").replace(/con el botón de esta página/i, "desde esta conversación") })),
+    if_someone_else_runs_their_website: "Offer to write a short message with the tag and these steps that they can forward to that person.",
+    ...(check ? { checked_now: true, found_now: true, if_not_found: "Common and nothing is wrong: ask them to confirm they saved (and published, if their builder asks), wait a minute, then check again. After two failed checks, hand to the team." } : {}),
+    setup_page: `${siteOrigin()}${lang === "es" ? "/es" : ""}/setup`,
+  };
+}
+
 export async function POST(req: Request) {
   if (!allowed(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const b = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const email = typeof b.email === "string" ? b.email.trim().toLowerCase() : "";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return NextResponse.json({ is_client: false, say: "No email was given, so nothing can be looked up. Ask the person to write from the email on their account." });
+  if (email === TEST_EMAIL) return NextResponse.json(sample(b.check === true || b.check === "true", b.language === "es" ? "es" : "en"));
   try {
     const lead = await secretRpc<string | null>("client_by_email", { p_email: email });
     if (!lead || (await agencyOf(lead))) return NextResponse.json({ is_client: false, say: "This email has no paid account with us. Do not discuss tag installation; answer as for any other visitor." });
