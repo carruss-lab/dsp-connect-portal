@@ -59,10 +59,10 @@ export const GUIDES: Record<GuideKey, Guide> = {
   },
   Wix: {
     name: { en: "Wix", es: "Wix" },
-    intro: { en: "Your website runs on Wix. Wix has a Custom Code setting for this; it needs a paid Wix plan with your own domain connected. About five minutes.", es: "Su sitio web funciona con Wix. Wix tiene un ajuste de Código personalizado para esto; requiere un plan de pago de Wix con su propio dominio conectado. Unos cinco minutos." },
+    intro: { en: "Your website runs on Wix. Wix has a Custom Code setting for this; your site needs to be published with your own domain connected. About five minutes.", es: "Su sitio web funciona con Wix. Wix tiene un ajuste de Código personalizado para esto; su sitio debe estar publicado y con su propio dominio conectado. Unos cinco minutos." },
     steps: [
-      { title: { en: "Open Custom Code", es: "Abra Código personalizado" }, body: { en: "In your Wix dashboard go to Settings, scroll to Advanced, and click Custom Code.", es: "En su panel de Wix vaya a Ajustes, baje hasta Avanzado y haga clic en Código personalizado." } },
-      { title: { en: "Add the code", es: "Agregue el código" }, body: { en: "Click Add Custom Code. Copy your tag with the button on this page and paste it in the box. Name it “DSP Connect”.", es: "Haga clic en Agregar código personalizado. Copie su etiqueta con el botón de esta página y péguela en el recuadro. Póngale el nombre “DSP Connect”." } },
+      { title: { en: "Open Custom Code", es: "Abra Código personalizado" }, body: { en: "In your Wix dashboard go to Settings. In the “Development & integrations” section, click Custom Code.", es: "En su panel de Wix vaya a Ajustes. En la sección “Desarrollo e integraciones”, haga clic en Código personalizado." } },
+      { title: { en: "Add the code", es: "Agregue el código" }, body: { en: "Click “+ Add Custom Code” at the top right. Copy your tag with the button on this page and paste it in the box. Name it “DSP Connect”.", es: "Haga clic en “+ Agregar código personalizado”, arriba a la derecha. Copie su etiqueta con el botón de esta página y péguela en el recuadro. Póngale el nombre “DSP Connect”." } },
       { title: { en: "Choose where it goes", es: "Elija dónde va" }, body: { en: "Under “Add Code to Pages” choose All pages. Under “Place Code in” choose Head.", es: "En “Agregar código a las páginas” elija Todas las páginas. En “Colocar código en” elija Head." } },
       { title: { en: "Apply", es: "Aplique" }, body: { en: "Click Apply. That is all.", es: "Haga clic en Aplicar. Eso es todo." } },
     ],
@@ -71,9 +71,9 @@ export const GUIDES: Record<GuideKey, Guide> = {
   },
   Squarespace: {
     name: { en: "Squarespace", es: "Squarespace" },
-    intro: { en: "Your website runs on Squarespace. It has a Code Injection setting for this; Squarespace offers it on its Core (Business) plans and above. About three minutes.", es: "Su sitio web funciona con Squarespace. Tiene un ajuste de Inyección de código para esto; Squarespace lo ofrece en sus planes Core (Business) y superiores. Unos tres minutos." },
+    intro: { en: "Your website runs on Squarespace. It has a Code Injection setting for this, which Squarespace includes on some plans only. If you do not see it, tell Sol and we will find another way. About three minutes.", es: "Su sitio web funciona con Squarespace. Tiene un ajuste de Inyección de código para esto, que Squarespace incluye solo en algunos planes. Si no lo ve, avísele a Sol y buscamos otra forma. Unos tres minutos." },
     steps: [
-      { title: { en: "Open Code Injection", es: "Abra Inyección de código" }, body: { en: "In your Squarespace site go to Settings, then Advanced (or Developer Tools), then Code Injection.", es: "En su sitio de Squarespace vaya a Ajustes, luego a Avanzado (o Herramientas para desarrolladores) y luego a Inyección de código." } },
+      { title: { en: "Open Code Injection", es: "Abra Inyección de código" }, body: { en: "In your Squarespace site open Website, then Pages. Scroll to the bottom of the pages list, click Custom Code, then Code Injection. (On some sites it is under Settings, then Advanced.)", es: "En su sitio de Squarespace abra Sitio web y luego Páginas. Baje hasta el final de la lista de páginas, haga clic en Código personalizado y luego en Inyección de código. (En algunos sitios está en Ajustes y luego Avanzado.)" } },
       { title: { en: "Paste your tag", es: "Pegue su etiqueta" }, body: { en: "Copy your tag with the button on this page and paste it in the Header box.", es: "Copie su etiqueta con el botón de esta página y péguela en el recuadro Header (Encabezado)." } },
       { title: { en: "Save", es: "Guarde" }, body: { en: "Click Save. That is all.", es: "Haga clic en Guardar. Eso es todo." } },
     ],

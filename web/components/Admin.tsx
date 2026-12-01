@@ -280,7 +280,7 @@ export default function Admin() {
               <details className="small" style={{ color: "var(--body)", lineHeight: 1.6 }}>
                 <summary style={{ cursor: "pointer", minHeight: 32 }}><b>Tracking tag</b>: {l.tracking_snippet ? (l.tracking_found_at ? `seen on their website ${day(l.tracking_found_at)}` : "saved; not seen on their website yet") : "not added yet"}{l.tracking_platform ? ` · website: ${l.tracking_platform}` : ""}. Open to paste or change it.</summary>
                 <div className="field" style={{ marginTop: 8 }}>
-                  <label htmlFor={`tag-${l.id}`}>This client&rsquo;s tag from the ad platform. Their setup page then shows it with install steps for their website, and Sol checks their site for it.</label>
+                  <label htmlFor={`tag-${l.id}`}>This client&rsquo;s tag from the ad platform. Their setup page then shows it with install steps for their website. When Sol sees it on their site, &ldquo;Tracking placed&rdquo; is ticked and their step email goes out.</label>
                   <textarea id={`tag-${l.id}`} className="input" style={{ fontFamily: "var(--font-mono),monospace", fontSize: 12, minHeight: 110 }} defaultValue={l.tracking_snippet || ""} onBlur={(e) => { const v = e.target.value.trim() || null; if (v !== (l.tracking_snippet || null)) patch(l.id, { tracking_snippet: v }).then((ok) => ok && setNote(`Tracking tag ${v ? "saved" : "removed"} for ${l.business || l.email}.`)); }} />
                   <span className="small">Saved when you click outside the box. The client sees this exactly as pasted.</span>
                 </div>

@@ -19,6 +19,7 @@ begin
 end $function$;
 
 -- Records one check. Returns true the first time the tag is seen, so the team is told once.
+-- Seeing the tag also ticks the "Tracking placed" setup step (owner decision, 2026-11-30), unless it is ticked already.
 create or replace function public.client_tag_checked(p_secret text, p_lead uuid, p_platform text, p_found boolean)
  returns boolean language plpgsql security definer set search_path to '' as $function$
 declare first_time boolean := false;
@@ -27,7 +28,8 @@ begin
   update public.leads l set tracking_checked_at = now(), tracking_platform = coalesce(nullif(p_platform, ''), l.tracking_platform)
     where l.id = p_lead and l.paid_at is not null;
   if p_found then
-    update public.leads l set tracking_found_at = now() where l.id = p_lead and l.paid_at is not null and l.tracking_found_at is null;
+    update public.leads l set tracking_found_at = now(), step_tracking_at = coalesce(l.step_tracking_at, now())
+      where l.id = p_lead and l.paid_at is not null and l.tracking_found_at is null;
     first_time := found;
   end if;
   return first_time;

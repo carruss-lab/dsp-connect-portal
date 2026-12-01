@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { isUuid, secretRpc } from "@/lib/server";
 import { checkTag } from "@/lib/scan";
 import { guideFor } from "@/lib/tagGuide";
-import { internal, linkOf, post, slackOn } from "@/lib/slack";
+import { internal, post, slackOn } from "@/lib/slack";
+import { runNotices } from "@/lib/notices";
 
 export const maxDuration = 60;
 
@@ -25,12 +26,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ ...base, reachable: true, platform: row.platform, guide: guideFor(row.platform, false), found: !!row.found_at, where: null, recent: true });
     const c = await checkTag(row.website, snippet);
     const first = await secretRpc<boolean>("client_tag_checked", { p_lead: lead, p_platform: c.platform || "", p_found: c.found }).catch(() => false);
-    if (first && slackOn()) {
-      // Tell the team once, and say it in the client's own channel so they hear it from us.
-      const team = await internal("setup");
-      if (team) await post(team, `Tracking tag seen: ${row.business || row.email}`, `Sol found the tag on ${row.website}${c.where === "tag_manager" ? " (through their Google Tag Manager)" : ""}. Check it is counting in the ad platform, then tick “Tracking placed” in the back office.`).catch(() => null);
-      const mine = await linkOf(lead);
-      if (mine) await post(mine.channel_id, "", row.lang === "es" ? ":white_check_mark: Ya vemos su etiqueta de seguimiento en su sitio web. No necesita hacer nada más con ella; nuestro equipo confirma que está contando." : ":white_check_mark: We can see your tracking tag on your website. There is nothing more for you to do with it; our team is confirming that it counts.").catch(() => null);
+    if (first) {
+      // The first time the tag is seen, "Tracking placed" is ticked (in the database call above). The client gets their
+      // usual step email, which is also posted in their Slack channel, and the team is told so they can confirm it counts.
+      await runNotices({ lead }).catch((err) => console.error("tag step notice failed", err));
+      const team = slackOn() ? await internal("setup") : null;
+      if (team) await post(team, `Tracking placed by Sol: ${row.business || row.email}`, `Sol found the tag on ${row.website}${c.where === "tag_manager" ? " (through their Google Tag Manager)" : ""} and ticked “Tracking placed”. Check it is counting in the ad platform; untick the step in the back office if it is not.`).catch(() => null);
     }
     return NextResponse.json({ ...base, seen: base.seen || c.found, reachable: c.reachable, platform: c.platform || row.platform, guide: guideFor(c.platform || row.platform, c.tagManager), found: c.found || !!row.found_at, where: c.where });
   } catch (err) {

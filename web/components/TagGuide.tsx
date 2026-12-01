@@ -49,7 +49,7 @@ export default function TagGuide({ lead, business, placedOn }: { lead: string; b
   if (state === "loading") return box(<p className="p" style={{ fontSize: 14 }} role="status">{t("Sol is looking at your website…", "Sol está revisando su sitio web…")}</p>);
   if (state === "error" || !out) return box(<p className="p" style={{ fontSize: 14 }}>{t("We could not load this right now. Ask Sol in the chat or in your Slack channel and we will walk you through it there.", "No pudimos cargar esto ahora. Pregúntele a Sol en el chat o en su canal de Slack y le guiamos por ahí.")}</p>);
   if (out.found || out.seen) return box(
-    <p className="note note-ok" role="status">{t("I can see your tag on your website. You are good: there is nothing more for you to do. Our team is confirming that it counts, and you will see “Tracking placed” ticked above.", "Ya veo su etiqueta en su sitio web. Todo bien: no necesita hacer nada más. Nuestro equipo confirma que está contando, y verá marcado “Seguimiento instalado” arriba.")}</p>
+    <p className="note note-ok" role="status">{t("I can see your tag on your website. You are good: there is nothing more for you to do. “Tracking placed” is now ticked on this page.", "Ya veo su etiqueta en su sitio web. Todo bien: no necesita hacer nada más. “Seguimiento instalado” ya está marcado en esta página.")}</p>
   );
 
   const g = GUIDES[out.guide];
