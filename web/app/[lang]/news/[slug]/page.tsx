@@ -6,6 +6,9 @@ import { ABOUT, NEWS, isOut, newsBySlug, newsDay, newsFor, newsText, type NewsPo
 import { ID, JsonLd, PARTNER_PROGRAM, SITE_URL, pageGraph, pageMeta } from "@/lib/seo";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import { asLang, localePath, tr, type Lang } from "@/lib/i18n";
+import { NewsGallery, NewsHero } from "@/components/NewsVisuals";
+import { visualsFor, ytFor, type NewsMedia, type NewsVisuals } from "@/lib/newsMedia";
+import { videoNode } from "@/lib/videos";
 
 // One announcement, written as a press release: date, headline, two deck lines, the news in one sentence,
 // then the detail, questions, "About DSP Connect" and a media contact. A release dated later is not shown
@@ -16,12 +19,34 @@ export function generateStaticParams() { return NEWS.map((n) => ({ slug: n.slug 
 
 const ABOUT_NODE = (n: NewsPost) => n.audience === "partners" ? ID.partner : ID.ads;
 
+/** The announcement's pictures and videos as structured data, so search engines and assistants can show them. */
+function mediaGraph(v: NewsVisuals | undefined, n: NewsPost, lang: Lang, url: string) {
+  if (!v) return { image: [{ "@type": "ImageObject", url: `${SITE_URL}/og`, width: 1200, height: 630 }] };
+  const abs = (s: string) => (s.startsWith("http") ? s : SITE_URL + s);
+  const clip = (m: Extract<NewsMedia, { kind: "clip" }>, i: number) => ({
+    "@type": "VideoObject", "@id": `${url}#clip-${i}`, name: m.name[lang], description: m.cap[lang], thumbnailUrl: [abs(m.poster)], contentUrl: abs(m.src),
+    uploadDate: `${n.date}T07:00:00-07:00`, duration: `PT${m.seconds}S`, width: m.w, height: m.h, inLanguage: lang === "es" ? "es-US" : "en-US", publisher: { "@id": ID.org }, isFamilyFriendly: true,
+  });
+  const clips = [v.hero, ...v.items].filter((m): m is Extract<NewsMedia, { kind: "clip" }> => m.kind === "clip");
+  return {
+    image: [
+      { "@type": "ImageObject", url: abs(v.og), width: 1200, height: 630, representativeOfPage: true },
+      ...v.items.filter((m): m is Extract<NewsMedia, { kind: "image" }> => m.kind === "image").map((m) => ({ "@type": "ImageObject", url: abs(m.src), width: m.w, height: m.h, caption: m.cap[lang], description: m.alt[lang] })),
+    ],
+    video: [
+      ...clips.map(clip),
+      ...v.items.filter((m): m is Extract<NewsMedia, { kind: "youtube" }> => m.kind === "youtube").map((m) => { const y = ytFor(m, lang); const node = videoNode(y, `/news/${n.slug}`, `yt-${y.id}`, lang); return m.lang === "es" ? { ...node, inLanguage: "es-US" } : node; }),
+    ],
+  };
+}
+
 export async function generateMetadata({ params }: PageProps<"/[lang]/news/[slug]">): Promise<Metadata> {
   const { slug, lang: l } = await params; const lang = asLang(l);
   const n = newsBySlug(slug);
   if (!n || !isOut(n)) return { robots: { index: false } };
   const b = newsFor(n, lang);
-  const m = pageMeta({ title: b.title, description: b.description, path: `/news/${n.slug}`, ogTitle: b.headline.length <= 90 ? b.headline : b.title, type: "article", lang });
+  const v = visualsFor(n.slug);
+  const m = pageMeta({ title: b.title, description: b.description, path: `/news/${n.slug}`, ogTitle: b.headline.length <= 90 ? b.headline : b.title, type: "article", lang, image: v ? SITE_URL + v.og : undefined });
   return { ...m, keywords: b.keywords, alternates: { ...m.alternates, types: { "application/rss+xml": "/feed.xml" } },
     openGraph: { ...m.openGraph, type: "article", publishedTime: `${n.date}T07:00:00-07:00`, authors: ["DSP Connect"], section: "News" } as Metadata["openGraph"] };
 }
@@ -33,6 +58,7 @@ export default async function NewsPage({ params }: PageProps<"/[lang]/news/[slug
   const b = newsFor(n, lang);
   const url = `${SITE_URL}${localePath(`/news/${n.slug}`, lang)}`;
   const day = newsDay(n.date, lang);
+  const v = visualsFor(n.slug);
   const others = NEWS.filter((x) => x.slug !== n.slug && isOut(x));
   return (
     <>
@@ -47,7 +73,7 @@ export default async function NewsPage({ params }: PageProps<"/[lang]/news/[slug
           inLanguage: lang === "es" ? "es-US" : "en-US", articleSection: t("Announcements", "Anuncios"), keywords: b.keywords.join(", "),
           author: { "@id": ID.org }, publisher: { "@id": ID.org }, copyrightHolder: { "@id": ID.org }, sourceOrganization: { "@id": ID.org },
           about: { "@id": ABOUT_NODE(n) }, isAccessibleForFree: true,
-          image: [{ "@type": "ImageObject", url: `${SITE_URL}/og`, width: 1200, height: 630 }],
+          ...mediaGraph(v, n, lang, url),
           articleBody: newsText(n, lang),
           ...(n.product !== "/" ? { mentions: [{ "@type": "WebPage", url: SITE_URL + localePath(n.product.replace(/^\/es(?=\/|$)/, "") || "/", lang) }] } : {}),
           speakable: { "@type": "SpeakableSpecification", cssSelector: ["#news-h", "#news-deck", "#news-opening"] },
@@ -61,8 +87,10 @@ export default async function NewsPage({ params }: PageProps<"/[lang]/news/[slug
             <h1 id="news-h" className="h1" style={{ fontSize: "clamp(30px,4.2vw,44px)" }}>{b.headline}</h1>
             <div id="news-deck" className="stack g8">{b.deck.map((d) => <p key={d} className="lead" style={{ fontStyle: "italic", margin: 0 }}>{d}</p>)}</div>
           </header>
+          {v && <NewsHero v={v} lang={lang} />}
           <p id="news-opening" className="p" style={{ fontSize: 17 }}><b>{day}</b> · {b.opening}</p>
           <p className="p" style={{ fontSize: 17 }}>{b.lead}</p>
+          {v && <NewsGallery v={v} lang={lang} />}
           {b.sections.map((x) => (
             <section key={x.h} className="stack g12">
               <h2 className="h2" style={{ fontSize: 24 }}>{x.h}</h2>
