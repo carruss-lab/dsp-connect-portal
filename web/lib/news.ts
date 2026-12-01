@@ -53,7 +53,7 @@ export const NEWS: NewsPost[] = [
           "Your first 30 days, and the questions to confirm before launch.",
         ] },
         { h: "Sample ads in your own brand", p: [
-          "With your plan, we design sample ads from your website using your logo, colors, fonts and your own photos: banner ads in 6 standard sizes and a 15-second streaming TV commercial. You see what your campaign could look like in the first five minutes.",
+          "With your plan, we design sample ads from your website using your logo, colors, fonts and your own photos: banner ads in 6 standard sizes and a 15-second streaming TV commercial. You see what your campaign could look like within minutes.",
           "They are watermarked samples. Your final ads and the 30-second commercial are made once your account is open and funded, and you approve each one before it runs.",
         ] },
         { h: "How much does streaming TV advertising cost?", p: [
@@ -295,7 +295,7 @@ export const NEWS: NewsPost[] = [
         ["Is there a cost to join?", "No. There is no fee to apply or to join."],
         ["What do my clients pay?", `Accounts start from a $${MIN_BUDGET} ad budget. ${FEE} There is no long-term contract.`],
         ["How often am I paid?", "Daily through Stripe, once each day's commission has passed its 7-day hold."],
-        ["Can I do this alongside merchant services or another sales job?", "Yes. Most partners add DSP Connect to the businesses they already call on."],
+        ["Can I do this alongside merchant services or another sales job?", "Yes. The program is built for people who already call on local businesses and want another product to offer them."],
       ],
       cta: [["Become a Sales Partner", "/partners"], ["See the demo", "/#market"]],
       keywords: ["independent sales agent advertising", "sell advertising on commission", "commission only sales advertising", "residual income sales", "ISO side income", "merchant services agent additional product", "become an advertising sales agent", "sell streaming TV advertising"],
