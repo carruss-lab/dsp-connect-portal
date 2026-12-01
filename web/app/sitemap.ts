@@ -6,6 +6,7 @@ import { localePath } from "@/lib/i18n";
 import { LEGAL_UPDATED, SITE_UPDATED as UPDATED } from "@/lib/site";
 import { VIDEOS, forLang, type Video } from "@/lib/videos";
 import { SECTIONS, getLibrary, isLive } from "@/lib/videoLibrary";
+import { newsSorted } from "@/lib/news";
 
 // When the pages last changed (set in lib/site.ts); legal pages follow the date shown on them.
 const SITE_UPDATED = new Date(UPDATED);
@@ -41,6 +42,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/agencies", 0.8, { videos: [video(VIDEOS.agencies), video(VIDEOS.plannerAgencies)] }, [video(VIDEOS.agencies, "es"), video(VIDEOS.plannerAgencies, "es")]),
     page("/partners", 0.6, { videos: [video(VIDEOS.partners), video(VIDEOS.plannerPartners)] }, [video(VIDEOS.partners, "es"), video(VIDEOS.plannerPartners, "es")]),
     page("/compare", 0.7),
+    ...(newsSorted().length ? [page("/news", 0.7, { lastModified: new Date(`${newsSorted()[0].date}T12:00:00Z`), changeFrequency: "weekly" })] : []),
+    ...newsSorted().flatMap((n) => page(`/news/${n.slug}`, 0.8, { lastModified: new Date(`${n.date}T12:00:00Z`), changeFrequency: "monthly" })),
     page("/videos", 0.8, { lastModified: newest, changeFrequency: "daily", videos: live.map((v) => ({
       title: v.title, description: (v.summary || v.title).slice(0, 2048), thumbnail_loc: `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
       player_loc: `https://www.youtube-nocookie.com/embed/${v.id}`, ...(v.seconds ? { duration: v.seconds } : {}), publication_date: v.published,

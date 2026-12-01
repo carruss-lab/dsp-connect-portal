@@ -52,6 +52,7 @@ export function Footer() {
           <Link href="/partners">{t("Sales Partners", "Socios de Ventas")}</Link>
           <Link href="/compare">{t("Comparisons", "Comparaciones")}</Link>
           <Link href="/videos">Videos</Link>
+          <Link href="/news">{t("News", "Noticias")}</Link>
           <Link href="/planner">{t("Ad planner", "Planificador de anuncios")}</Link>
           <a href={HELP_URL}>{t("Help center", "Centro de ayuda")}</a>
           <Link href="/terms">{t("Terms", "Términos")}</Link>

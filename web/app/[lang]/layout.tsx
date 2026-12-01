@@ -5,6 +5,8 @@ import "@fontsource-variable/jetbrains-mono";
 import { Analytics } from "@vercel/analytics/next";
 import Intercom from "@/components/Intercom";
 import SolPrompts from "@/components/SolPrompts";
+import NewsBar from "@/components/NewsBar";
+import { NEWS } from "@/lib/news";
 import { SITE_URL } from "@/lib/seo";
 import "../globals.css";
 import { lang as rootLang } from "next/root-params";
@@ -43,6 +45,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <script id="partnerstack" dangerouslySetInnerHTML={{ __html: PARTNERSTACK }} />
       </head>
       <body>
+        <NewsBar items={NEWS.map((n) => ({ slug: n.slug, date: n.date, en: n.en.title, es: n.es.title }))} />
         {children}
         <LanguageHint />
         <Intercom />
