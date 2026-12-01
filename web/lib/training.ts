@@ -29,7 +29,7 @@ export const LESSONS: Lesson[] = [
     points: ["Start with owners you already know and serve; ask happy clients for warm introductions.", "No cold outreach: no bulk messages to people who didn't agree, no ads, domains or social accounts using our name.", "Write your list of 20 owners you know."],
     check: "I will only contact people who know me or asked." },
   { id: "v8-conversation", title: "The first conversation", minutes: 2, video: "BDubG-FdoYI",
-    points: ["Open, ask before you tell, show the demo, explain how it works, agree one next step.", "They choose the budget. Never push higher, never estimate results.", "Practise the whole call out loud; ask Fin to play the owner."],
+    points: ["Open, ask before you tell, show the demo, explain how it works, agree one next step.", "They choose the budget. Never push higher, never estimate results.", "Practise the whole call out loud; ask Sol to play the owner."],
     check: "I have practised the full call out loud once." },
   { id: "v9-demo", title: "Running the demo live", minutes: 2, video: "mvyiowU1ejA",
     points: ["Always use your own demo link with your partner code.", "Show where the ads appear, who they reach, and what results they will see. Say the sample data is not real results.", "Let them build a practice campaign; never name the technology or suggest a bigger budget."],
@@ -47,7 +47,7 @@ export const LESSONS: Lesson[] = [
     points: ["Never promise results. Prices exactly as published. Never the technology or our costs.", "Never manage campaigns or advise spending more. Describe yourself correctly.", "Never take money, cards or passwords. No bulk messages. Breaking the rules can end residuals."],
     check: "I have read the Operating Rules and will follow them." },
   { id: "v14-first-30", title: "Your first 30 days", minutes: 1, video: "rHxYbi1pq_A",
-    points: ["Week 1: payouts, your list of 20, your leave-behind. Week 2: book 5 demos.", "Week 3: same-day follow-up emails, help your first client open and send their brief.", "Week 4: review, prepare with Fin, ask for warm introductions."],
+    points: ["Week 1: payouts, your list of 20, your leave-behind. Week 2: book 5 demos.", "Week 3: same-day follow-up emails, help your first client open and send their brief.", "Week 4: review, prepare with Sol, ask for warm introductions."],
     check: "I have written my list and booked my first demo." },
 ];
 
@@ -80,7 +80,7 @@ const ES: Record<string, LessonEs> = {
     points: ["Empiece con dueños que ya conoce y atiende; pida a clientes contentos que le presenten a otros.", "Nada de contacto en frío: sin mensajes masivos a quien no lo aceptó, sin anuncios, dominios ni redes sociales con nuestro nombre.", "Escriba su lista de 20 dueños que conoce."],
     check: "Solo contactaré a personas que me conocen o que lo pidieron." },
   "v8-conversation": { title: "La primera conversación", video: "sT-d73tmSD0",
-    points: ["Apertura, preguntar antes de explicar, mostrar la demostración, explicar cómo funciona y acordar un siguiente paso.", "Ellos eligen el presupuesto. Nunca presione para subirlo ni estime resultados.", "Practique la llamada completa en voz alta; pídale a Fin que haga de dueño."],
+    points: ["Apertura, preguntar antes de explicar, mostrar la demostración, explicar cómo funciona y acordar un siguiente paso.", "Ellos eligen el presupuesto. Nunca presione para subirlo ni estime resultados.", "Practique la llamada completa en voz alta; pídale a Sol que haga de dueño."],
     check: "Practiqué la llamada completa en voz alta una vez." },
   "v9-demo": { title: "La demostración en vivo", video: "0I0CXgwDpUU",
     points: ["Use siempre su propio enlace de demostración con su código de socio.", "Muestre dónde aparecen los anuncios, a quién llegan y qué resultados verán. Aclare que los datos de ejemplo no son resultados reales.", "Deje que arme una campaña de práctica; nunca nombre la tecnología ni sugiera un presupuesto mayor."],
@@ -98,7 +98,7 @@ const ES: Record<string, LessonEs> = {
     points: ["Nunca prometa resultados. Precios exactamente como se publican. Nunca hable de la tecnología ni de nuestros costos.", "Nunca maneje campañas ni aconseje gastar más. Preséntese correctamente.", "Nunca reciba dinero, tarjetas ni contraseñas. Nada de mensajes masivos. Romper las reglas puede terminar sus comisiones recurrentes."],
     check: "Leí las Reglas de Operación y las seguiré." },
   "v14-first-30": { title: "Sus primeros 30 días", video: "Hw686qv7LcY",
-    points: ["Semana 1: pagos, su lista de 20 y su hoja informativa. Semana 2: agende 5 demostraciones.", "Semana 3: correos de seguimiento el mismo día; ayude a su primer cliente a abrir su cuenta y enviar su resumen.", "Semana 4: revise, prepárese con Fin y pida que le presenten a otros dueños."],
+    points: ["Semana 1: pagos, su lista de 20 y su hoja informativa. Semana 2: agende 5 demostraciones.", "Semana 3: correos de seguimiento el mismo día; ayude a su primer cliente a abrir su cuenta y enviar su resumen.", "Semana 4: revise, prepárese con Sol y pida que le presenten a otros dueños."],
     check: "Escribí mi lista y agendé mi primera demostración." },
 };
 export const LESSONS_ES: Lesson[] = LESSONS.map((l) => ({ ...l, ...ES[l.id] }));

@@ -72,7 +72,7 @@ export function TalkBand({ industry, agency = false }: { industry?: string; agen
         <div className="wrap" style={{ display: "flex", flexWrap: "wrap", gap: 32, alignItems: "center", justifyContent: "space-between" }}>
           <div className="stack g12" style={{ flex: "1 1 460px", minWidth: 0 }}>
             <h2 className="h2">{t("Ready to join the agency program?", "¿Listo para unirse al programa de agencias?")}</h2>
-            <p className="p" style={{ fontSize: 16 }}>{t("Apply on PartnerStack in a couple of minutes. That is where you sign up and set up your payouts. Questions? Ask Fin in the chat, any hour.", "Solicite su ingreso en PartnerStack en un par de minutos. Ahí se registra y configura sus pagos. ¿Preguntas? Pregúntele a Fin en el chat, a cualquier hora.")}</p>
+            <p className="p" style={{ fontSize: 16 }}>{t("Apply on PartnerStack in a couple of minutes. That is where you sign up and set up your payouts. Questions? Ask Sol in the chat, any hour.", "Solicite su ingreso en PartnerStack en un par de minutos. Ahí se registra y configura sus pagos. ¿Preguntas? Pregúntele a Sol en el chat, a cualquier hora.")}</p>
           </div>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <a className="btn btn-white" href={PARTNERSTACK_AGENCY_URL} target="_blank" rel="noopener noreferrer">{t("Join the agency program", "Unirse al programa de agencias")}</a>
@@ -87,7 +87,7 @@ export function TalkBand({ industry, agency = false }: { industry?: string; agen
       <div className="wrap" style={{ display: "flex", flexWrap: "wrap", gap: 32, alignItems: "center", justifyContent: "space-between" }}>
         <div className="stack g12" style={{ flex: "1 1 460px", minWidth: 0 }}>
           <h2 className="h2">{t("See it first. Start when you are ready.", "Véalo primero. Empiece cuando esté listo.")}</h2>
-          <p className="p" style={{ fontSize: 16 }}>{t("Open the demo account in under a minute and click through every screen. Questions? Ask Fin in the chat, any hour.", "Abra la cuenta de demostración en menos de un minuto y recorra cada pantalla. ¿Preguntas? Pregúntele a Fin en el chat, a cualquier hora.")}</p>
+          <p className="p" style={{ fontSize: 16 }}>{t("Open the demo account in under a minute and click through every screen. Questions? Ask Sol in the chat, any hour.", "Abra la cuenta de demostración en menos de un minuto y recorra cada pantalla. ¿Preguntas? Pregúntele a Sol en el chat, a cualquier hora.")}</p>
         </div>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
           <Link className="btn btn-white" href={industry ? `/?industry=${encodeURIComponent(industry)}#market` : "/#market"}>{t("See the demo", "Ver la demo")}</Link>

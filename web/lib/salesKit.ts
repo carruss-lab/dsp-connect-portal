@@ -87,7 +87,7 @@ export const CALL_SCRIPT: { step: string; say: string[] }[] = [
     "There is no long-term contract.",
   ] },
   { step: "One next step (2 minutes)", say: [
-    "Agree one next step before you hang up: open the account now, or a second look at the demo with their questions answered by Fin in the chat.",
+    "Agree one next step before you hang up: open the account now, or a second look at the demo with their questions answered by Sol in the chat.",
     "Send the matching email from your kit the same day.",
   ] },
 ];
@@ -190,7 +190,7 @@ export const CALL_SCRIPT_ES: { step: string; say: string[] }[] = [
     "No hay contrato a largo plazo.",
   ] },
   { step: "Un siguiente paso (2 minutos)", say: [
-    "Acuerden un siguiente paso antes de colgar: abrir la cuenta ahora, o ver la demostración otra vez con sus preguntas respondidas por Fin en el chat.",
+    "Acuerden un siguiente paso antes de colgar: abrir la cuenta ahora, o ver la demostración otra vez con sus preguntas respondidas por Sol en el chat.",
     "Envíe el correo correspondiente de su kit ese mismo día.",
   ] },
 ];

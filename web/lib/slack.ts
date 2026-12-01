@@ -94,7 +94,7 @@ async function teamIds(): Promise<string[]> {
   type U = { id: string; name?: string; real_name?: string; deleted?: boolean; is_bot?: boolean; is_restricted?: boolean; is_app_user?: boolean };
   const all = r.ok ? ((r.members as U[]) || []) : [];
   team = all.filter((u) => !u.deleted && !u.is_bot && !u.is_app_user && !u.is_restricted && u.id !== "USLACKBOT").map((u) => u.id);
-  finId = process.env.SLACK_FIN_USER_ID || all.find((u) => !u.deleted && u.is_bot && /^fin$/i.test((u.real_name || u.name || "").trim()))?.id || null;
+  finId = process.env.SLACK_FIN_USER_ID || all.find((u) => !u.deleted && u.is_bot && /^(fin|sol)$/i.test((u.real_name || u.name || "").trim()))?.id || null;
   return team;
 }
 /** Puts the team in a channel, and Fin too when asked, so Fin answers first there. */
@@ -170,8 +170,8 @@ function welcome(s: Subject, subject: string): { topic: string; title: string; t
       topic: es ? `${biz} · su página de configuración: ${page}` : `${biz} · your setup page: ${page}`,
       title: es ? `Bienvenido${first(s.name) ? ", " + first(s.name) : ""}` : `Welcome${first(s.name) ? ", " + first(s.name) : ""}`,
       text: es
-        ? `Este es su canal privado con el equipo de DSP Connect para *${esc(biz)}*.\n\n•  *Aquí le contamos todo sin que tenga que preguntar:* cada paso de la configuración, el día en que sus anuncios salen, su resumen semanal y cómo va su presupuesto.\n•  *Pregunte lo que quiera, a cualquier hora.* Fin, nuestro asistente, responde primero y trae a nuestro equipo cuando hace falta. Le atendemos en español.\n•  *Su página de configuración:* <${page}|vea su avance y su plan>.\n\nLa publicidad no puede garantizar resultados; aquí verá siempre lo que se hizo y lo que se contó.`
-        : `This is your private channel with the DSP Connect team for *${esc(biz)}*.\n\n•  *We tell you what is happening before you have to ask:* each setup step, the day your ads go live, your weekly summary and where your budget stands.\n•  *Ask anything here, any hour.* Fin, our assistant, answers first and brings in our team when needed.\n•  *Your setup page:* <${page}|see your progress and your plan>.\n\nAdvertising can't guarantee results; what you will always see here is what was done and what was counted.`,
+        ? `Este es su canal privado con el equipo de DSP Connect para *${esc(biz)}*.\n\n•  *Aquí le contamos todo sin que tenga que preguntar:* cada paso de la configuración, el día en que sus anuncios salen, su resumen semanal y cómo va su presupuesto.\n•  *Pregunte lo que quiera, a cualquier hora.* Sol, nuestro asistente, responde primero y trae a nuestro equipo cuando hace falta. Le atendemos en español.\n•  *Su página de configuración:* <${page}|vea su avance y su plan>.\n\nLa publicidad no puede garantizar resultados; aquí verá siempre lo que se hizo y lo que se contó.`
+        : `This is your private channel with the DSP Connect team for *${esc(biz)}*.\n\n•  *We tell you what is happening before you have to ask:* each setup step, the day your ads go live, your weekly summary and where your budget stands.\n•  *Ask anything here, any hour.* Sol, our assistant, answers first and brings in our team when needed.\n•  *Your setup page:* <${page}|see your progress and your plan>.\n\nAdvertising can't guarantee results; what you will always see here is what was done and what was counted.`,
       link: [es ? "Página de configuración" : "Setup page", page],
     };
   }
@@ -181,8 +181,8 @@ function welcome(s: Subject, subject: string): { topic: string; title: string; t
       topic: es ? `${biz} · Socio de Ventas Autorizado · portal: ${portal}` : `${biz} · Authorized Sales Partner · portal: ${portal}`,
       title: es ? `Bienvenido${first(s.name) ? ", " + first(s.name) : ""}` : `Welcome${first(s.name) ? ", " + first(s.name) : ""}`,
       text: es
-        ? `Este es su canal privado con el equipo de DSP Connect.\n\n•  *Le avisamos aquí* cuando un cliente que usted presentó paga, sale al aire o tiene poco presupuesto, y cuando se paga su comisión.\n•  *Su equipo de ventas también puede estar aquí.* Pregunte lo que necesite para cerrar: Fin responde primero, a cualquier hora, y trae a nuestro equipo.\n•  *Su portal:* <${portal}|sus enlaces, su kit de ventas y la capacitación>.`
-        : `This is your private channel with the DSP Connect team.\n\n•  *We post here* when a client you brought pays, goes live or runs low on budget, and when your commission is paid.\n•  *Your sales team can be here too.* Ask whatever you need to close: Fin answers first, any hour, and brings in our team.\n•  *Your portal:* <${portal}|your links, your sales kit and the training>.`,
+        ? `Este es su canal privado con el equipo de DSP Connect.\n\n•  *Le avisamos aquí* cuando un cliente que usted presentó paga, sale al aire o tiene poco presupuesto, y cuando se paga su comisión.\n•  *Su equipo de ventas también puede estar aquí.* Pregunte lo que necesite para cerrar: Sol responde primero, a cualquier hora, y trae a nuestro equipo.\n•  *Su portal:* <${portal}|sus enlaces, su kit de ventas y la capacitación>.`
+        : `This is your private channel with the DSP Connect team.\n\n•  *We post here* when a client you brought pays, goes live or runs low on budget, and when your commission is paid.\n•  *Your sales team can be here too.* Ask whatever you need to close: Sol answers first, any hour, and brings in our team.\n•  *Your portal:* <${portal}|your links, your sales kit and the training>.`,
       link: [es ? "Portal de socios" : "Partner portal", portal],
     };
   }
@@ -191,8 +191,8 @@ function welcome(s: Subject, subject: string): { topic: string; title: string; t
     topic: es ? `${biz} · agencia · planificador: ${planner}` : `${biz} · agency · ad planner: ${planner}`,
     title: es ? `Bienvenidos, ${biz}` : `Welcome, ${biz}`,
     text: es
-      ? `Este es el canal privado de su agencia con el equipo de DSP Connect.\n\n•  *Un hilo por cliente.* Empiece un hilo con el nombre del cliente y todo lo de esa cuenta queda ahí. Nosotros nunca contactamos a sus clientes.\n•  *Cada cliente nuevo empieza con un plan:* <${planner}|el planificador de anuncios gratis> le da el plan y anuncios de muestra con la marca del cliente.\n•  *Pregunte lo que quiera, a cualquier hora.* Fin responde primero y trae a nuestro equipo para lo que sea de una cuenta en particular.`
-      : `This is your agency's private channel with the DSP Connect team.\n\n•  *One thread per client.* Start a thread with the client's name and everything about that account stays there. We never contact your clients.\n•  *Every new client starts with a plan:* <${planner}|the free ad planner> gives you the plan and sample ads in the client's brand.\n•  *Ask anything, any hour.* Fin answers first and brings in our team for anything about a specific account.`,
+      ? `Este es el canal privado de su agencia con el equipo de DSP Connect.\n\n•  *Un hilo por cliente.* Empiece un hilo con el nombre del cliente y todo lo de esa cuenta queda ahí. Nosotros nunca contactamos a sus clientes.\n•  *Cada cliente nuevo empieza con un plan:* <${planner}|el planificador de anuncios gratis> le da el plan y anuncios de muestra con la marca del cliente.\n•  *Pregunte lo que quiera, a cualquier hora.* Sol responde primero y trae a nuestro equipo para lo que sea de una cuenta en particular.`
+      : `This is your agency's private channel with the DSP Connect team.\n\n•  *One thread per client.* Start a thread with the client's name and everything about that account stays there. We never contact your clients.\n•  *Every new client starts with a plan:* <${planner}|the free ad planner> gives you the plan and sample ads in the client's brand.\n•  *Ask anything, any hour.* Sol answers first and brings in our team for anything about a specific account.`,
     link: [es ? "Planificador de anuncios" : "Ad planner", planner],
   };
 }
@@ -302,9 +302,9 @@ We keep clients by being proactive and over-communicating wins. Slack is where t
 ## Channels
 |Channel|Who is in it|What gets posted|
 |---|---|---|
-|client-(business)|The business owner, our team, Fin|Welcome, every setup step, going live, the weekly summary, budget notices, wins|
-|partner-(name)|The Sales Partner and their reps, our team, Fin|A client they brought paid, went live or is running low; commission paid; wins for their clients|
-|agency-(name)|The agency's people, our team, Fin|One thread per client. We never contact an agency's clients|
+|client-(business)|The business owner, our team, Sol|Welcome, every setup step, going live, the weekly summary, budget notices, wins|
+|partner-(name)|The Sales Partner and their reps, our team, Sol|A client they brought paid, went live or is running low; commission paid; wins for their clients|
+|agency-(name)|The agency's people, our team, Sol|One thread per client. We never contact an agency's clients|
 |dsp-leads|Team only|Demo opens, ad plans, sign-ups|
 |dsp-payments|Team only|Every payment|
 |dsp-client-setup|Team only|Briefs, plan confirmations, plan changes, new client channels|
@@ -319,11 +319,11 @@ We keep clients by being proactive and over-communicating wins. Slack is where t
 
 ## What we do by hand
 - **Post wins.** In the back office, write the win once; it goes to the client, their Sales Partner and dsp-wins together.
-- **Answer when Fin hands over.** Fin answers first in every client, partner and agency channel.
+- **Answer when Sol hands over.** Sol answers first in every client, partner and agency channel.
 
 ## Rules that never change
 - No promised results. A win is a fact: what ran, what was counted.
-- Fin never recommends adding money.
+- Sol never recommends adding money.
 - We never send anyone to book a call.
 - One client per channel. Never mention one client in another's channel.
 `;
@@ -347,8 +347,8 @@ export async function setupWorkspace(): Promise<string[]> {
   if (await finFound()) {
     let n = 0;
     for (const l of await allLinks()) if (l.kind !== "internal" && (await inviteTeam(l.channel_id, true))) n++;
-    out.push(`Fin is in the workspace and in ${n} client, partner and agency channel${n === 1 ? "" : "s"}; it is added to each new one.`);
-  } else out.push("Fin was not found in this Slack workspace: connect Slack in Intercom (Settings > Channels > Slack).");
+    out.push(`Sol is in the workspace and in ${n} client, partner and agency channel${n === 1 ? "" : "s"}; it is added to each new one.`);
+  } else out.push("Sol was not found in this Slack workspace: connect Slack in Intercom (Settings > Channels > Slack).");
   return out;
 }
 
@@ -364,7 +364,7 @@ export async function demoChannel(): Promise<string[]> {
   const o = siteOrigin();
   const posts: [string, string][] = [
     ["Example channel", "This channel shows what a client sees from payment through their first weeks live. *Saguaro Smile Studio is fictional and every number below is sample data.* Real client channels are created automatically when a client pays."],
-    ["Welcome, Maya", `This is your private channel with the DSP Connect team for *Saguaro Smile Studio*.\n\n•  *We tell you what is happening before you have to ask:* each setup step, the day your ads go live, your weekly summary and where your budget stands.\n•  *Ask anything here, any hour.* Fin, our assistant, answers first and brings in our team when needed.\n•  *Your setup page:* <${o}/planner|see your progress and your plan>.\n\nAdvertising can't guarantee results; what you will always see here is what was done and what was counted.`],
+    ["Welcome, Maya", `This is your private channel with the DSP Connect team for *Saguaro Smile Studio*.\n\n•  *We tell you what is happening before you have to ask:* each setup step, the day your ads go live, your weekly summary and where your budget stands.\n•  *Ask anything here, any hour.* Sol, our assistant, answers first and brings in our team when needed.\n•  *Your setup page:* <${o}/planner|see your progress and your plan>.\n\nAdvertising can't guarantee results; what you will always see here is what was done and what was counted.`],
     ["Plan confirmed: we are building your campaign", "Thank you. You confirmed your ad plan, and that is the go-ahead we needed. There is no second plan to approve.\n\n•  *We build your campaign from your plan:* account, tracking, ads and audience.\n•  *We make your final ads from your sample designs,* without the watermark, and you approve each one before it runs.\n•  *Your ads go live* within 14 days of your payment."],
     ["Setup step done: Account created", ":white_check_mark: Account created\n:white_check_mark: Tracking placed\n:white_large_square: Ads approved (in progress)\n:white_large_square: Audience built (in progress)\n\nNothing is waiting on you right now."],
     ["Your ads are live", "Your campaign started running today on streaming TV, display and retargeting across Phoenix. The first two weeks are the learning period, so we leave the ads and audience alone. Your first weekly summary arrives Monday."],
