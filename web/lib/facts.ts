@@ -14,6 +14,7 @@ export const FACTS: [string, string][] = [
   ["Reporting", "Your own login with views, clicks and spend, plus tracking on your website that counts leads and sales"],
   ["Agency program", `Agencies earn ${SHARE_PCT}% of the ad spend they manage and keep their client relationships. Paid through PartnerStack`],
   ["Sales partner program", `Free to join; partners earn ${PARTNER_PCT}% of their clients' qualified ad spend. Paid daily through Stripe`],
+  ["Help", "Sol, our assistant, answers at any hour in the website chat, by email and in each client's Slack channel, in English and Spanish"],
   ["Who it is for", "Business owners, advertising agencies and independent sales partners"],
 ];
 
@@ -29,6 +30,7 @@ export const FACTS_ES: [string, string][] = [
   ["Reportes", "Su propio acceso con vistas, clics y gasto, más seguimiento en su sitio web que cuenta clientes potenciales y ventas"],
   ["Programa para agencias", `Las agencias ganan el ${SHARE_PCT}% del gasto publicitario que administran y conservan la relación con sus clientes. Pagado a través de PartnerStack`],
   ["Programa de socios de ventas", `Unirse es gratis; los socios ganan el ${PARTNER_PCT}% del gasto publicitario calificado de sus clientes. Pagado a diario a través de Stripe`],
+  ["Ayuda", "Sol, nuestro asistente, responde a cualquier hora en el chat del sitio web, por correo y en el canal de Slack de cada cliente, en inglés y en español"],
   ["Para quién es", "Dueños de negocio, agencias de publicidad y socios de ventas independientes"],
   ["Idiomas", "Sitio, chat y soporte en inglés y en español"],
 ];
