@@ -83,7 +83,14 @@ export default function SolPrompts() {
 
   if (!aud) return null;
   const close = () => { try { sessionStorage.setItem("sol_prompts_off", "1"); } catch {} setAud(null); };
-  const ask = (q: string) => { close(); ic()?.("showNewMessage", q); };
+  // Intercom has a known bug: the first showNewMessage after the Messenger loads (or after it was opened before)
+  // opens the chat without the question. Asking again a moment later fills it in, so we ask three times in the
+  // first second and a half; each call writes the same text, so a visitor never sees anything doubled.
+  const ask = (q: string) => {
+    close();
+    ic()?.("showNewMessage", q);
+    for (const ms of [450, 1300]) setTimeout(() => ic()?.("showNewMessage", q), ms);
+  };
   return (
     <aside className="sol-prompts" aria-label={UI[shown].label} lang={shown}>
       <div className="sol-head">
