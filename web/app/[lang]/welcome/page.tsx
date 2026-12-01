@@ -8,6 +8,7 @@ import PlanView from "@/components/PlanView";
 import PlanEditor from "@/components/PlanEditor";
 import SlackJoin from "@/components/SlackJoin";
 import TagGuide from "@/components/TagGuide";
+import { SolAudience } from "@/components/SolPrompts";
 import { joined, linkOf, slackOn } from "@/lib/slack";
 import { agencyOf } from "@/lib/agencyClient";
 import { CHANNELS, type Plan } from "@/lib/plan";
@@ -88,6 +89,7 @@ export default async function Welcome({ searchParams }: PageProps<"/[lang]/welco
   return (
     <>
       <Header />
+      <SolAudience value={s.live_at ? "live" : "setup"} />
       <IdentifyClient email={s.email} name={s.name} jwt={messengerJwt(s.email, s.name)} />
       <Remember name={s.name || undefined} email={s.email} business={s.business || undefined} website={s.website || undefined} stage="paid" setup={id} />
       <main className="wrap narrow stack g32" style={{ padding: "64px 32px 80px" }}>
