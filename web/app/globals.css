@@ -224,3 +224,7 @@ li[data-on] .pl-dot{border-color:var(--blue);border-top-color:transparent;animat
 @keyframes sol-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.sol-prompts{animation:none}}
 @media print{.sol-prompts{display:none}}
+.news-bar{background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 48px 8px 16px;position:relative;font-size:14px;line-height:1.4;text-align:center}
+.news-bar a{color:#fff;text-decoration:none}.news-bar a:hover{text-decoration:underline}
+.news-bar button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:20px;width:36px;height:36px;cursor:pointer;border-radius:6px}.news-bar button:hover{background:rgba(255,255,255,.12)}
+@media print{.news-bar{display:none}}

@@ -1,6 +1,6 @@
 import { llmsTxt } from "@/lib/llms";
 
-export const dynamic = "force-static";
+export const revalidate = 3600; // announcements appear on their release day
 
 export function GET() {
   return new Response(llmsTxt(), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });

@@ -12,6 +12,7 @@ import { PROFILES, SITE_URL, SLOGAN } from "./seo";
 import { EXCHANGES, HELP_URL, LEGAL_ENTITY, MIN_BUDGET, SETUP_DAYS, SHARE_PCT, PARTNER_PCT, SITE_UPDATED, SUPPORT_EMAIL } from "./site";
 import LIBRARY from "./video-library.json";
 import { VIDEO_FAQ } from "./videoFaq";
+import { newsDay, newsFor, newsSorted, newsText } from "./news";
 import { SECTIONS, type LibraryVideo } from "./videoLibrary";
 
 const LIB = LIBRARY as LibraryVideo[];
@@ -41,7 +42,7 @@ ${link("How we compare", "/compare", "DSP Connect side by side with other advert
 ${link("Free ad planner", "/planner", `enter a website and get a free ad plan for streaming TV, online video, display, native and retargeting, split for the budget you choose (from $${MIN_BUDGET}), with sample ads designed in the business's own brand (banner ads in 6 sizes and a 15-second streaming TV commercial; the 30-second commercial is made once the account is funded)`)}
 ${link("Videos", "/videos", `${LIB.length} free video lessons on programmatic advertising, with transcripts and chapters; new uploads appear automatically`)}
 
-## Industries
+${news()}## Industries
 ${INDUSTRY_PAGES.map((i) => link(`Programmatic advertising for ${i.name.toLowerCase()}`, `/industries/${i.slug}`, i.intro)).join("\n")}
 
 ## Comparisons (competitor details from public sources, checked ${CHECKED})
@@ -111,7 +112,7 @@ ${compareFaq(c).map(([q, a]) => `Q: ${q}\nA: ${a}`).join("\n\n")}`).join("\n\n")
 
   return `${head()}
 
-## Common questions
+${newsFull()}## Common questions
 ${qa(HOME_FAQ)}
 
 ## Sales Partner program: questions
@@ -139,6 +140,24 @@ ${vlink(v)} | YouTube: https://www.youtube.com/watch?v=${v.id} | Published ${v.p
 ${v.points.length ? `Key points: ${v.points.join("; ")}.\n` : ""}${v.chapters.length ? `Chapters: ${v.chapters.map(([t, n]) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")} ${n}`).join("; ")}.\n` : ""}Transcript: ${v.transcript || ""}`).join("\n\n")}
 
 Advertising can't guarantee results. Demo screens shown in the videos use sample data.
+`;
+}
+
+/** Announcements whose release day has come, newest first (English, with the Spanish address of each). */
+function news() {
+  const list = newsSorted();
+  if (!list.length) return "";
+  return `## News and announcements (${SITE_URL}/news, RSS: ${SITE_URL}/feed.xml)
+${list.map((n) => { const b = newsFor(n, "en"); return `- [${b.headline}](${SITE_URL}/news/${n.slug}) (${newsDay(n.date, "en")}): ${b.description} En español: ${SITE_URL}/es/news/${n.slug}`; }).join("\n")}
+
+`;
+}
+function newsFull() {
+  const list = newsSorted();
+  if (!list.length) return "";
+  return `## Announcements in full
+${list.map((n) => `### ${newsFor(n, "en").headline} (${SITE_URL}/news/${n.slug})\n${newsText(n, "en")}`).join("\n\n")}
+
 `;
 }
 
