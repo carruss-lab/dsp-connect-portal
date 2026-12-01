@@ -347,7 +347,8 @@ export const NEWS: NewsPost[] = [
 /** Today in Phoenix, as YYYY-MM-DD. */
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Phoenix" });
 /** Released: its day has come. A release scheduled for later stays hidden everywhere until then. */
-export const isOut = (n: NewsPost) => n.date <= today();
+// Preview builds show every announcement, so they can be read and checked before their day.
+export const isOut = (n: NewsPost) => process.env.VERCEL_ENV === "preview" || n.date <= today();
 export const newsBySlug = (slug: string) => NEWS.find((n) => n.slug === slug);
 export const newsFor = (n: NewsPost, lang: Lang): NewsBody => (lang === "es" ? n.es : n.en);
 /** Newest first. */
