@@ -60,7 +60,7 @@ export async function POST(req: Request) {
 
   const subject = (m.subject || "(no subject)").slice(0, 300);
   // Recorded first, so the same message is never passed on twice if Resend calls again.
-  const claim = await secretRpc<string | null>("notice_claim", { p_subject: TEAM, p_type: "team", p_kind: `inbound_${id}`, p_to: INTERCOM, p_title: `Support email passed to Fin: ${subject}` });
+  const claim = await secretRpc<string | null>("notice_claim", { p_subject: TEAM, p_type: "team", p_kind: `inbound_${id}`, p_to: INTERCOM, p_title: `Support email passed to Sol: ${subject}` });
   if (!claim) return NextResponse.json({ ok: true, skipped: "already passed on" });
 
   const files = (m.attachments || []).map((a) => a.filename).filter(Boolean);

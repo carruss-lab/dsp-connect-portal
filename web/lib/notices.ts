@@ -427,7 +427,7 @@ async function finishSignupEs(r: Report, u: Unpaid) {
   await deliver(r, u.id, "lead", "finish_signup", u.email, "Su cuenta de DSP Connect está a un paso de empezar",
     hola(u.name) + `<p>Empezó a abrir una cuenta de DSP Connect${u.business ? ` para ${esc(u.business)}` : ""} y se detuvo antes del pago. No se le ha cobrado nada.</p>` +
     `<p>Si quiere continuar, su configuración de ${SETUP_DAYS} días empieza el día en que se pague su presupuesto publicitario: <a href="${origin()}/es/open-account">termine de abrir su cuenta</a>.</p>` +
-    `<p>Si primero tiene preguntas, pregúntele a Fin en el chat de nuestro sitio web (en español) o responda a este correo. Nuestra <a href="${origin()}/es/refunds">política de reembolsos</a> explica qué pasa si cambia de opinión más adelante.</p>` +
+    `<p>Si primero tiene preguntas, pregúntele a Sol en el chat de nuestro sitio web (en español) o responda a este correo. Nuestra <a href="${origin()}/es/refunds">política de reembolsos</a> explica qué pasa si cambia de opinión más adelante.</p>` +
     footEs(u.id, "Este es el único recordatorio que le enviaremos. "), "es");
 }
 
@@ -525,7 +525,7 @@ async function partnerOnboardingEs(r: Report, p: Onboarding) {
   const hello = hola(p.name);
   const foot = `<p style="color:#5B6577;font-size:12px;margin-top:28px">Recibe esto porque fue aprobado como Socio de Ventas Autorizado de DSP Connect. ${esc(LEGAL_ENTITY)}, ${esc(BUSINESS_ADDRESS)}. <a href="${origin()}/es/unsubscribe?partner=${p.id}">Cancelar estos recordatorios</a>.</p>`;
   const help = `<p>¿Preguntas? Use el chat de su portal o responda a este correo, en español.</p>`;
-  const tools = `<ul><li><b>Su kit de ventas:</b> correos para prospectos con sus enlaces ya incluidos, un guion para la primera llamada y respuestas a preguntas comunes. <a href="${portal}#kit">Abrir su kit de ventas</a></li><li><b>Su hoja informativa:</b> una hoja de una página con su propio código QR, para imprimir o adjuntar como PDF.</li><li><b>Sus enlaces:</b> los enlaces a la demostración y a la cuenta que le acreditan clientes.</li><li><b>Ayuda:</b> el chat de su portal, donde Fin le ayuda a preparar una conversación con un cliente.</li></ul>`;
+  const tools = `<ul><li><b>Su kit de ventas:</b> correos para prospectos con sus enlaces ya incluidos, un guion para la primera llamada y respuestas a preguntas comunes. <a href="${portal}#kit">Abrir su kit de ventas</a></li><li><b>Su hoja informativa:</b> una hoja de una página con su propio código QR, para imprimir o adjuntar como PDF.</li><li><b>Sus enlaces:</b> los enlaces a la demostración y a la cuenta que le acreditan clientes.</li><li><b>Ayuda:</b> el chat de su portal, donde Sol le ayuda a preparar una conversación con un cliente.</li></ul>`;
   if (p.days_signed === null) {
     const k = p.days_approved >= 6 && p.days_approved <= 8 ? "partner_sign_2" : p.days_approved >= 2 && p.days_approved <= 4 ? "partner_sign_1" : "";
     if (!k) return;
@@ -618,7 +618,7 @@ async function finishSignup(r: Report, u: Unpaid) {
   await deliver(r, u.id, "lead", "finish_signup", u.email, "Your DSP Connect account is one step from starting",
     `<p>Hello${u.name ? " " + esc(u.name.split(" ")[0]) : ""},</p><p>You started opening a DSP Connect account${u.business ? ` for ${esc(u.business)}` : ""} and stopped before payment. Nothing has been charged.</p>` +
     `<p>If you would like to carry on, your ${SETUP_DAYS}-day setup starts the day your ad budget is paid: <a href="${origin()}/open-account">finish opening your account</a>.</p>` +
-    `<p>If you have questions first, ask Fin in the chat on our website or reply to this email. Our <a href="${origin()}/refunds">refund policy</a> explains what happens if you change your mind later.</p>` +
+    `<p>If you have questions first, ask Sol in the chat on our website or reply to this email. Our <a href="${origin()}/refunds">refund policy</a> explains what happens if you change your mind later.</p>` +
     `<p style="color:#5B6577;font-size:12px;margin-top:28px">This is the only reminder we will send. ${esc(LEGAL_ENTITY)}, ${esc(BUSINESS_ADDRESS)}. <a href="${origin()}/unsubscribe?id=${u.id}">Unsubscribe</a>.</p>`);
 }
 
@@ -756,7 +756,7 @@ async function partnerOnboarding(r: Report, p: Onboarding) {
   const foot = `<p style="color:#5B6577;font-size:12px;margin-top:28px">You are getting this because you were approved as a DSP Connect Authorized Sales Partner. ${esc(LEGAL_ENTITY)}, ${esc(BUSINESS_ADDRESS)}. <a href="${origin()}/unsubscribe?partner=${p.id}">Unsubscribe from these reminders</a>.</p>`;
   const help = `<p>Questions? Use the chat in your portal or reply to this email.</p>`;
   const btn = (href: string, label: string) => `<p><a href="${href}" style="display:inline-block;background:#1A14D4;color:#fff;padding:12px 18px;border-radius:6px;text-decoration:none;font-weight:600">${label}</a></p>`;
-  const tools = `<ul><li><b>Your sales kit:</b> emails to prospects with your links already in them, a first-call script and answers to common questions. <a href="${portal}#kit">Open your sales kit</a></li><li><b>Your leave-behind:</b> a one-page sheet with your own QR code, to print or attach as a PDF.</li><li><b>Your links:</b> the demo and account links that credit clients to you.</li><li><b>Help:</b> the chat in your portal, where Fin can help you prepare for a client conversation.</li></ul>`;
+  const tools = `<ul><li><b>Your sales kit:</b> emails to prospects with your links already in them, a first-call script and answers to common questions. <a href="${portal}#kit">Open your sales kit</a></li><li><b>Your leave-behind:</b> a one-page sheet with your own QR code, to print or attach as a PDF.</li><li><b>Your links:</b> the demo and account links that credit clients to you.</li><li><b>Help:</b> the chat in your portal, where Sol can help you prepare for a client conversation.</li></ul>`;
 
   if (p.days_signed === null) {
     const k = p.days_approved >= 6 && p.days_approved <= 8 ? "partner_sign_2" : p.days_approved >= 2 && p.days_approved <= 4 ? "partner_sign_1" : "";

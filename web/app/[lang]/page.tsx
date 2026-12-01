@@ -48,7 +48,7 @@ export default async function Home() {
   ];
   const TRUST: [string, string, string, string][] = [
     [t("The account itself", "La cuenta misma"), t("Open the demo and click through every screen you will use, before you give us a card.", "Abra la demo y recorra cada pantalla que va a usar, antes de darnos una tarjeta."), "/#market", t("Open the demo", "Abrir la demo")],
-    [t("Answers, any hour", "Respuestas, a cualquier hora"), t("Ask Fin in the chat about your market, your ads, the setup or the terms, and get a straight answer in seconds.", "Pregúntele a Fin en el chat sobre su mercado, sus anuncios, la configuración o los términos, y reciba una respuesta clara en segundos."), "/#market", t("See it in the demo", "Véalo en la demo")],
+    [t("Answers, any hour", "Respuestas, a cualquier hora"), t("Ask Sol in the chat about your market, your ads, the setup or the terms, and get a straight answer in seconds.", "Pregúntele a Sol en el chat sobre su mercado, sus anuncios, la configuración o los términos, y reciba una respuesta clara en segundos."), "/#market", t("See it in the demo", "Véalo en la demo")],
     [t("Your way out", "Su salida"), t("No long-term contract. Cancel any time and your unspent ad budget is refunded.", "Sin contrato a largo plazo. Cancele cuando quiera y le reembolsamos el presupuesto de anuncios que no se haya gastado."), "/refunds", t("Read the refund policy", "Leer la política de reembolsos")],
     [t("The terms", "Los términos"), t("Short, plain client terms. Payment is taken by Stripe; we never see your card details.", "Términos para clientes cortos y claros. Stripe procesa el pago; nunca vemos los datos de su tarjeta."), "/terms", t("Read the client terms", "Leer los términos para clientes")],
   ];
