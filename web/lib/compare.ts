@@ -190,5 +190,6 @@ export const compareFaq = (c: Comparison): [string, string][] => {
     ...(setup ? [[`Who sets up the account on DSP Connect and on ${c.name}?`, `DSP Connect: ${setup[1]}. ${c.name}: ${setup[2]}.`] as [string, string]] : []),
     [`Does ${c.name} share revenue with agencies?`, c.agency],
     [`When is ${c.name} the better choice?`, c.whenText],
+    ["Can I try DSP Connect before I commit?", "Yes, without talking to anyone. Get a free ad plan and sample ads in your brand from your website, open a demo account set up for a business like yours, and ask Sol, our AI advertising assistant, anything at any hour. None of it needs a card."],
   ];
 };

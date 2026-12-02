@@ -162,6 +162,7 @@ export const compareFaqFor = (c: Comparison, lang: "en" | "es"): [string, string
     ...(setup ? [[`¿Quién configura la cuenta en DSP Connect y en ${c.name}?`, `DSP Connect: ${setup[1]}. ${c.name}: ${setup[2]}.`] as [string, string]] : []),
     [`¿${c.name} comparte ingresos con las agencias?`, c.agency],
     [`¿Cuándo es mejor opción ${c.name}?`, c.whenText],
+    ["¿Puedo probar DSP Connect antes de comprometerme?", "Sí, sin hablar con nadie. Reciba un plan de anuncios gratis y anuncios de muestra con su marca a partir de su sitio web, abra una cuenta de demostración configurada para un negocio como el suyo y pregúntele a Sol, nuestro asistente de publicidad con IA, lo que quiera a cualquier hora. Nada de esto requiere tarjeta."],
   ];
 };
 export { COMPARISONS };

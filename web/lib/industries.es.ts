@@ -13,6 +13,14 @@ const liveFaq: [string, string] = [
   "¿En cuánto tiempo están activos los anuncios?",
   `En ${SETUP_DAYS} días desde el pago. Creamos su cuenta, colocamos el seguimiento en su sitio web, revisamos sus anuncios y armamos su audiencia por usted.`,
 ];
+const planFaq = (who: string): [string, string] => [
+  `¿Puedo ver un plan de anuncios para mi ${who.replace(/^(un|una) /, "")} antes de pagar?`,
+  "Sí, gratis. Escriba su sitio web en el planificador y en unos 30 segundos recibe los canales, el reparto del presupuesto en dólares, a quién llegar y cómo se cuentan los resultados. Unos minutos después recibe anuncios de banner de muestra en 6 tamaños y un comercial de 15 segundos para TV por streaming diseñados con su propia marca. Sin tarjeta ni llamada.",
+];
+const solFaq: [string, string] = [
+  "¿Y si nunca he hecho publicidad?",
+  "Para eso está hecho DSP Connect. Nosotros configuramos su cuenta, el seguimiento, los anuncios y la audiencia, y Sol, nuestro asistente de publicidad con IA, responde a cualquier hora en el chat del sitio web, por correo y en su canal privado de Slack. Le explica qué hace cada canal y qué sigue en su configuración, le guía para agregar su etiqueta de seguimiento un paso pequeño a la vez y recibe los cambios a sus anuncios cuando ya estén activos. Lo que necesita a una persona pasa a nuestro equipo.",
+];
 
 const ES: Record<string, IndustryEs> = {
   healthcare: {
@@ -30,7 +38,7 @@ const ES: Record<string, IndustryEs> = {
       ["Seguimiento fuera de las páginas de pacientes", "Colocamos el seguimiento solo en páginas públicas, nunca dentro de portales de pacientes ni en páginas que revelen una condición, para que no capture información de salud protegida."],
       ["Afirmaciones que puede respaldar", "Los anuncios de tratamientos deben ser precisos y no pueden prometer resultados. Algunos tratamientos requieren una revisión adicional de los intercambios publicitarios."],
     ],
-    faq: [startFaq("un consultorio"), liveFaq, ["¿Esto es adecuado bajo HIPAA?", "Configuramos el seguimiento para evitar portales de pacientes y páginas sobre condiciones específicas, y no segmentamos por condición de salud. Usted sigue siendo responsable de su propio cumplimiento, así que revise nuestra configuración con su responsable de cumplimiento antes del lanzamiento."]],
+    faq: [startFaq("un consultorio"), liveFaq, planFaq("un consultorio"), solFaq, ["¿Esto es adecuado bajo HIPAA?", "Configuramos el seguimiento para evitar portales de pacientes y páginas sobre condiciones específicas, y no segmentamos por condición de salud. Usted sigue siendo responsable de su propio cumplimiento, así que revise nuestra configuración con su responsable de cumplimiento antes del lanzamiento."]],
   },
   legal: {
     label: "Legal", who: "despacho de abogados",
@@ -47,7 +55,7 @@ const ES: Record<string, IndustryEs> = {
       ["Sin promesas de resultados", "Los anuncios no pueden garantizar un resultado ni insinuarlo a partir de resultados anteriores sin la redacción que exige su colegio de abogados."],
       ["Circunstancias sensibles", "No armamos audiencias a partir de los antecedentes penales, la situación migratoria o las dificultades económicas de una persona."],
     ],
-    faq: [startFaq("un despacho de abogados"), liveFaq, ["¿Podemos limitar los anuncios a los condados que atendemos?", "Sí. Usted elige estados, ciudades, códigos postales o una distancia alrededor de una dirección, y los anuncios se muestran solo ahí."]],
+    faq: [startFaq("un despacho de abogados"), liveFaq, planFaq("un despacho de abogados"), solFaq, ["¿Podemos limitar los anuncios a los condados que atendemos?", "Sí. Usted elige estados, ciudades, códigos postales o una distancia alrededor de una dirección, y los anuncios se muestran solo ahí."]],
   },
   "financial-services": {
     label: "Servicios financieros", who: "empresa financiera",
@@ -64,7 +72,7 @@ const ES: Record<string, IndustryEs> = {
       ["Divulgaciones obligatorias", "Las tasas, comisiones y condiciones deben mostrarse como lo exigen los reguladores, y su equipo de cumplimiento debe aprobar los anuncios antes del lanzamiento. Incluimos esa aprobación en la configuración."],
       ["Sin rendimientos garantizados", "Los anuncios no pueden prometer rendimientos de inversión."],
     ],
-    faq: [startFaq("una empresa financiera"), liveFaq, ["¿Puede nuestro equipo de cumplimiento revisar los anuncios primero?", "Sí. Envíenos los anuncios aprobados, o le enviamos borradores para su aprobación. Nada se publica hasta que confirme que está aprobado."]],
+    faq: [startFaq("una empresa financiera"), liveFaq, planFaq("una empresa financiera"), solFaq, ["¿Puede nuestro equipo de cumplimiento revisar los anuncios primero?", "Sí. Envíenos los anuncios aprobados, o le enviamos borradores para su aprobación. Nada se publica hasta que confirme que está aprobado."]],
   },
   automotive: {
     label: "Automotriz", who: "concesionario",
@@ -81,7 +89,7 @@ const ES: Record<string, IndustryEs> = {
       ["Reglas de publicidad del fabricante", "Si usa fondos cooperativos, envíenos las pautas de publicidad de la marca y trabajamos con base en ellas."],
       ["Ofertas de financiamiento", "Los anuncios que promueven financiamiento siguen los mismos límites de segmentación de préstamo justo que cualquier oferta de crédito."],
     ],
-    faq: [startFaq("un concesionario"), liveFaq, ["¿Puede cada ubicación tener su propio presupuesto?", "Sí. Cada ubicación funciona como su propia campaña con su propia zona, presupuesto y resultados."]],
+    faq: [startFaq("un concesionario"), liveFaq, planFaq("un concesionario"), solFaq, ["¿Puede cada ubicación tener su propio presupuesto?", "Sí. Cada ubicación funciona como su propia campaña con su propia zona, presupuesto y resultados."]],
   },
   "real-estate": {
     label: "Bienes raíces", who: "corretaje o agente",
@@ -98,7 +106,7 @@ const ES: Record<string, IndustryEs> = {
       ["Datos de licencia", "Los anuncios llevan el nombre del corretaje y los datos de licencia que exige su estado."],
       ["Propiedades precisas", "Los precios y la disponibilidad en los anuncios deben coincidir con la publicación vigente."],
     ],
-    faq: [startFaq("un corretaje"), liveFaq, ["¿Podemos anunciar una sola propiedad?", "Sí. Una propiedad puede funcionar como su propia campaña corta y detenerse cuando se venda."]],
+    faq: [startFaq("un corretaje"), liveFaq, planFaq("un corretaje"), solFaq, ["¿Podemos anunciar una sola propiedad?", "Sí. Una propiedad puede funcionar como su propia campaña corta y detenerse cuando se venda."]],
   },
   "home-services": {
     label: "Servicios para el hogar", who: "negocio de servicios para el hogar",
@@ -114,7 +122,7 @@ const ES: Record<string, IndustryEs> = {
       ["Licencias y ofertas", "Los anuncios muestran los números de licencia donde su estado lo exige, y las ofertas incluyen sus condiciones reales y fechas de vencimiento."],
       ["Financiamiento", "Si anuncia financiamiento, se aplican los mismos límites de préstamo justo que a cualquier oferta de crédito."],
     ],
-    faq: [startFaq("un negocio de servicios para el hogar"), liveFaq, ["¿Podemos pausar cuando tengamos la agenda llena?", "Sí. Puede pausar y reiniciar las campañas en su cuenta en cualquier momento."]],
+    faq: [startFaq("un negocio de servicios para el hogar"), liveFaq, planFaq("un negocio de servicios para el hogar"), solFaq, ["¿Podemos pausar cuando tengamos la agenda llena?", "Sí. Puede pausar y reiniciar las campañas en su cuenta en cualquier momento."]],
   },
   franchise: {
     label: "Franquicias", who: "franquicia",
@@ -130,7 +138,7 @@ const ES: Record<string, IndustryEs> = {
       ["Estándares de marca", "Envíenos sus pautas de marca una sola vez y los anuncios de todas las ubicaciones se crean con base en ellas."],
       ["Publicidad para venta de franquicias", "Los anuncios que ofrecen una franquicia deben seguir las reglas de venta de franquicias y los requisitos de registro estatales. Su abogado de franquicias debe aprobarlos."],
     ],
-    faq: [startFaq("una ubicación de franquicia"), liveFaq, ["¿Pueden los franquiciatarios ver solo su propia ubicación?", "Sí. Cada ubicación puede tener su propio acceso que muestra solo sus campañas y resultados."]],
+    faq: [startFaq("una ubicación de franquicia"), liveFaq, planFaq("una ubicación de franquicia"), solFaq, ["¿Pueden los franquiciatarios ver solo su propia ubicación?", "Sí. Cada ubicación puede tener su propio acceso que muestra solo sus campañas y resultados."]],
   },
   hospitality: {
     label: "Hotelería y restaurantes", who: "negocio de hotelería o restaurantes",
@@ -146,7 +154,7 @@ const ES: Record<string, IndustryEs> = {
       ["Precios y cargos mostrados con honestidad", "Las tarifas anunciadas deben incluir los cargos obligatorios, como lo exigen las reglas de exhibición de precios."],
       ["Alcohol y juegos de azar", "Los anuncios que muestran alcohol o juegos de azar se muestran solo a adultos y requieren una revisión adicional de los intercambios publicitarios."],
     ],
-    faq: [startFaq("un negocio de hotelería o restaurantes"), liveFaq, ["¿Podemos medir las reservaciones hechas en nuestro motor de reservaciones?", "Por lo general, sí. Colocamos el seguimiento en su página de confirmación de reservación, con ayuda de su proveedor de reservaciones si está en su sistema."]],
+    faq: [startFaq("un negocio de hotelería o restaurantes"), liveFaq, planFaq("un negocio de hotelería o restaurantes"), solFaq, ["¿Podemos medir las reservaciones hechas en nuestro motor de reservaciones?", "Por lo general, sí. Colocamos el seguimiento en su página de confirmación de reservación, con ayuda de su proveedor de reservaciones si está en su sistema."]],
   },
   political: {
     label: "Política", who: "campaña o causa",
@@ -163,7 +171,7 @@ const ES: Record<string, IndustryEs> = {
       ["Algunos lugares e intercambios restringen los anuncios políticos", "Ciertos estados e intercambios publicitarios limitan o no aceptan publicidad política. Le decimos dónde pueden publicarse sus anuncios antes de que pague."],
       ["Fechas límite", `La configuración toma hasta ${SETUP_DAYS} días, más la verificación. Empiece pronto: no podemos acortar la revisión de un intercambio antes de una elección.`],
     ],
-    faq: [startFaq("una campaña"), liveFaq, ["¿Se pueden limitar los anuncios a un solo distrito?", "Sí, por estado, condado, ciudad o código postal. Cuando un distrito atraviesa códigos postales, usamos la coincidencia más cercana y le decimos dónde quedan los bordes."]],
+    faq: [startFaq("una campaña"), liveFaq, planFaq("una campaña"), solFaq, ["¿Se pueden limitar los anuncios a un solo distrito?", "Sí, por estado, condado, ciudad o código postal. Cuando un distrito atraviesa códigos postales, usamos la coincidencia más cercana y le decimos dónde quedan los bordes."]],
   },
 };
 

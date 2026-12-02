@@ -18,3 +18,8 @@ export function trackPurchase(id: string, value: number) {
   try { if (localStorage.getItem(key)) return; localStorage.setItem(key, "1"); } catch {}
   g()?.("event", "purchase", { transaction_id: id, value, currency: "USD", items: [{ item_name: "Ad budget", price: value, quantity: 1 }] });
 }
+
+/** A step toward a lead that is not a form yet: someone started the free planner from a page, or opened Sol. */
+export function trackStep(name: "planner_start" | "sol_open", where: string) {
+  g()?.("event", name, { where });
+}
