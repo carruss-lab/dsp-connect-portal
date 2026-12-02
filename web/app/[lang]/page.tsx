@@ -8,6 +8,8 @@ import { EXCHANGES, MIN_BUDGET, SETUP_DAYS, SHARE_PCT } from "@/lib/site";
 import VideoEmbed from "@/components/VideoEmbed";
 import PlannerVideo from "@/components/PlannerVideo";
 import SampleAdsPromo from "@/components/SampleAdsPromo";
+import { AskSol, WebsiteStart } from "@/components/Grow";
+import { FreePath, SolSection } from "@/components/GrowSections";
 import { ADS_SERVICE, JsonLd, pageGraph, pageMeta } from "@/lib/seo";
 import { VIDEOS, forLang, videoNode } from "@/lib/videos";
 import { INDUSTRY_PAGES } from "@/lib/industries";
@@ -24,8 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
     lang, path: "/",
     title: t("DSP Connect | Enterprise programmatic advertising, without the enterprise contract", "DSP Connect | Publicidad programática sin contrato empresarial"),
     ogTitle: t("DSP Connect | Enterprise programmatic advertising, without the enterprise contract", "DSP Connect | Publicidad programática sin contrato empresarial"),
-    description: t(`Streaming TV, apps and websites across ${EXCHANGES} ad exchanges, open to any business from a $${MIN_BUDGET} ad budget. Set up for you, live within ${SETUP_DAYS} days. No contract.`,
-      `TV por streaming, apps y sitios web en ${EXCH_ES} exchanges, para cualquier negocio desde $${MIN_BUDGET}. Lo configuramos por usted, activo en ${SETUP_DAYS} días. Sin contrato.`),
+    description: t(`Streaming TV and online ads from a $${MIN_BUDGET} budget. Get a free ad plan and sample ads from your website, ask Sol any hour, and go live in ${SETUP_DAYS} days.`,
+      `Anuncios en TV por streaming e internet desde $${MIN_BUDGET}. Plan y anuncios de muestra gratis con su sitio web, Sol a cualquier hora y activo en ${SETUP_DAYS} días.`),
   });
 }
 
@@ -35,8 +37,8 @@ export default async function Home() {
   const FAQ = homeFaq(lang);
   const owners = forLang(VIDEOS.owners, lang);
   const STEPS = [
-    [t("See the demo", "Vea la demo"), t("Open a sample account set up for a business like yours, before you spend anything.", "Abra una cuenta de muestra configurada para un negocio como el suyo, antes de gastar nada.")],
-    [t("Tell us about your business", "Cuéntenos sobre su negocio"), t("Fill in one short form online: your goals, your area and the ads you want to run.", "Llene un formulario corto en línea: sus metas, su zona y los anuncios que quiere publicar.")],
+    [t("See your plan and the demo", "Vea su plan y la demo"), t("Get a free ad plan and sample ads from your website, then click through a demo account set up for a business like yours.", "Reciba un plan de anuncios y anuncios de muestra gratis a partir de su sitio web, y recorra una cuenta de demostración configurada para un negocio como el suyo.")],
+    [t("Confirm your plan", "Confirme su plan"), t("Sign up online and check the answers we fill in from your plan: your goals, your area and the ads you want to run.", "Regístrese en línea y revise las respuestas que llenamos a partir de su plan: sus metas, su zona y los anuncios que quiere publicar.")],
     [t("Pay online", "Pague en línea"), t(`Agree to the terms and pay your ad budget by card or bank transfer. Budgets start at $${MIN_BUDGET}.`, `Acepte los términos y pague su presupuesto de anuncios con tarjeta o transferencia bancaria. Los presupuestos empiezan en $${MIN_BUDGET}.`)],
     [t(`Live within ${SETUP_DAYS} days`, `Activo en ${SETUP_DAYS} días`), t("We set up your account and launch your ads. Log in any time to see views, clicks, leads and spend.", "Configuramos su cuenta y lanzamos sus anuncios. Entre cuando quiera para ver visualizaciones, clics, contactos y gasto.")],
   ];
@@ -48,13 +50,13 @@ export default async function Home() {
   ];
   const TRUST: [string, string, string, string][] = [
     [t("The account itself", "La cuenta misma"), t("Open the demo and click through every screen you will use, before you give us a card.", "Abra la demo y recorra cada pantalla que va a usar, antes de darnos una tarjeta."), "/#market", t("Open the demo", "Abrir la demo")],
-    [t("Answers, any hour", "Respuestas, a cualquier hora"), t("Ask Sol in the chat about your market, your ads, the setup or the terms, and get a straight answer in seconds.", "Pregúntele a Sol en el chat sobre su mercado, sus anuncios, la configuración o los términos, y reciba una respuesta clara en segundos."), "/#market", t("See it in the demo", "Véalo en la demo")],
+    [t("Answers, any hour", "Respuestas, a cualquier hora"), t("Ask Sol, our AI advertising assistant, about your market, your plan, the setup or the terms, and get a straight answer in seconds, 24 hours a day.", "Pregúntele a Sol, nuestro asistente de publicidad con IA, sobre su mercado, su plan, la configuración o los términos, y reciba una respuesta clara en segundos, las 24 horas."), "/news/meet-sol", t("Meet Sol", "Conozca a Sol")],
     [t("Your way out", "Su salida"), t("No long-term contract. Cancel any time and your unspent ad budget is refunded.", "Sin contrato a largo plazo. Cancele cuando quiera y le reembolsamos el presupuesto de anuncios que no se haya gastado."), "/refunds", t("Read the refund policy", "Leer la política de reembolsos")],
     [t("The terms", "Los términos"), t("Short, plain client terms. Payment is taken by Stripe; we never see your card details.", "Términos para clientes cortos y claros. Stripe procesa el pago; nunca vemos los datos de su tarjeta."), "/terms", t("Read the client terms", "Leer los términos para clientes")],
   ];
   return (
     <>
-      <JsonLd data={pageGraph({ lang, path: "/", name: t("DSP Connect | Enterprise programmatic advertising, without the enterprise contract", "DSP Connect | Publicidad programática sin contrato empresarial"), description: t(`Streaming TV, apps and websites across ${EXCHANGES} ad exchanges, open to any business from a $${MIN_BUDGET} ad budget. Set up for you, live within ${SETUP_DAYS} days. No contract.`, `TV por streaming, apps y sitios web en ${EXCH_ES} exchanges, para cualquier negocio desde $${MIN_BUDGET}. Lo configuramos por usted, activo en ${SETUP_DAYS} días. Sin contrato.`), main: ADS_SERVICE, faq: FAQ, nodes: [videoNode(VIDEOS.owners, "/", "video", lang), videoNode(VIDEOS.plannerOwners, "/", "planner-video", lang)] })} />
+      <JsonLd data={pageGraph({ lang, path: "/", name: t("DSP Connect | Enterprise programmatic advertising, without the enterprise contract", "DSP Connect | Publicidad programática sin contrato empresarial"), description: t(`Streaming TV and online ads from a $${MIN_BUDGET} budget. Get a free ad plan and sample ads from your website, ask Sol any hour, and go live in ${SETUP_DAYS} days.`, `Anuncios en TV por streaming e internet desde $${MIN_BUDGET}. Plan y anuncios de muestra gratis con su sitio web, Sol a cualquier hora y activo en ${SETUP_DAYS} días.`), main: ADS_SERVICE, faq: FAQ, nodes: [videoNode(VIDEOS.owners, "/", "video", lang), videoNode(VIDEOS.plannerOwners, "/", "planner-video", lang)] })} />
       <Header />
       <main>
         <section className="hero">
@@ -62,32 +64,43 @@ export default async function Home() {
             <div className="hero-copy stack g24">
               <div className="eyebrow">{t("Programmatic advertising for every business", "Publicidad programática para todo negocio")}</div>
               <h1 className="h1">{t("Enterprise programmatic advertising. Without the enterprise contract.", "Publicidad programática empresarial. Sin el contrato empresarial.")}</h1>
-              <p className="lead" style={{ maxWidth: 600, fontWeight: 600, color: "var(--ink)" }}>{t("Your streaming TV and online ads on autopilot: we set them up, and Autopilot rules keep tuning them for you.", "Sus anuncios en TV por streaming y en internet en piloto automático: nosotros los configuramos, y las reglas de Autopilot los siguen ajustando por usted.")}</p>
-              <p className="lead" style={{ maxWidth: 600 }}>
-                {t(`The same kind of buying big brands do through The Trade Desk and Amazon DSP: streaming TV, apps and websites across ${EXCHANGES} ad exchanges. Open to any business from a $${MIN_BUDGET} ad budget, set up for you and live within ${SETUP_DAYS} days.`,
-                  `El mismo tipo de compra que hacen las grandes marcas con The Trade Desk y Amazon DSP: TV por streaming, aplicaciones y sitios web en ${EXCH_ES} exchanges de anuncios. Abierto a cualquier negocio desde un presupuesto de $${MIN_BUDGET}, configurado para usted y activo en ${SETUP_DAYS} días.`)}
-              </p>
+              <p className="lead" style={{ maxWidth: 600, fontWeight: 600, color: "var(--ink)" }}>{t("See your ad plan and your ads before you spend a dollar.", "Vea su plan de anuncios y sus anuncios antes de gastar un dólar.")}</p>
+              <p className="lead" style={{ maxWidth: 600 }}>{t(
+                "Enter your website. In about 30 seconds you have a plan for streaming TV and online ads, split for your budget. A few minutes later you have sample ads in your own brand. Free. No card, no call.",
+                "Escriba su sitio web. En unos 30 segundos tiene un plan para TV por streaming y anuncios en internet, repartido para su presupuesto. Unos minutos después tiene anuncios de muestra con su propia marca. Gratis. Sin tarjeta ni llamada.")}</p>
+              <WebsiteStart where="home-hero" />
+              <p className="small" style={{ marginTop: -8 }}>{t("Questions first?", "¿Preguntas antes?")} <AskSol where="home-hero" q={{ en: "What would advertising cost for my business?", es: "¿Cuánto me costaría anunciar mi negocio?" }} label={t("Ask Sol", "Pregúntele a Sol")} />{t(", our AI advertising assistant. It answers at any hour.", ", nuestro asistente de publicidad con IA. Responde a cualquier hora.")}</p>
               <div className="ticks">
                 <span>{t("From", "Desde")} ${MIN_BUDGET}</span>
                 <span>{t(`Live within ${SETUP_DAYS} days`, `Activo en ${SETUP_DAYS} días`)}</span>
                 <span>{t("No contract", "Sin contrato")}</span>
                 <span>{t("No monthly platform fee", "Sin tarifa mensual de plataforma")}</span>
               </div>
-              <Link className="btn btn-blue" href="/open-account" style={{ alignSelf: "flex-start" }}>{t("Open your account", "Abra su cuenta")}</Link>
+              <p className="small">{t("Ready now?", "¿Listo ya?")} <Link href="/open-account">{t("Open your account →", "Abra su cuenta →")}</Link></p>
             </div>
             <div id="market" className="card formcard stack g16" style={{ scrollMarginTop: 90 }}>
               <div className="stack g8">
-                <h2 className="h3" style={{ fontSize: 18 }}>{t("See your sample account", "Vea su cuenta de muestra")}</h2>
-                <p className="small">{t("Tell us your industry and area and we open a sample account set up for a business like yours. See exactly what you get before you spend a dollar. No card needed.", "Díganos su industria y su zona y le abrimos una cuenta de muestra configurada para un negocio como el suyo. Vea exactamente lo que recibe antes de gastar un dólar. No se necesita tarjeta.")}</p>
+                <h2 className="h3" style={{ fontSize: 18 }}>{t("Or open the demo account", "O abra la cuenta de demostración")}</h2>
+                <p className="small">{t("Tell us your industry and area. We open a sample account set up for a business like yours, so you can click through every screen you would use. No card needed.", "Díganos su industria y su zona. Le abrimos una cuenta de muestra configurada para un negocio como el suyo, para que recorra cada pantalla que usaría. No se necesita tarjeta.")}</p>
               </div>
               <LeadForm kind="market_check" cta={t("Open the demo", "Abrir la demo")} />
             </div>
           </div>
         </section>
+        <FreePath lang={lang} where="home" />
+
+        <PlannerVideo v={VIDEOS.plannerOwners} id="planner" eyebrow={t("Free ad planner", "Planificador de anuncios gratis")} title={t("Get a free ad plan and sample ads from your website.", "Obtenga un plan de anuncios y anuncios de muestra gratis a partir de su sitio web.")} cta={t("Get your free ad plan", "Obtenga su plan gratis")}
+          points={lang === "es"
+            ? [`Escriba su sitio web y el presupuesto que tiene en mente, desde $${MIN_BUDGET}.`, "Reciba un plan para TV por streaming, video en línea, display, native y retargeting, repartido en dólares.", "Vea anuncios de banner y comerciales de muestra diseñados con su propia marca.", "Gratis: el plan en unos 30 segundos, sus anuncios unos minutos después, guardado en su correo."]
+            : ["Enter your website and the budget you have in mind, from $750.", "Get a plan for streaming TV, online video, display, native and retargeting, split in dollars.", "See sample banner ads and commercials designed in your own brand.", "Free: the plan in about 30 seconds, your ads a few minutes later, saved to your email."]} />
+
+        <SampleAdsPromo audience="owners" />
+
         <section className="wrap" style={{ padding: "8px 32px 56px" }} aria-labelledby="video-h">
           <div className="stack g16" style={{ maxWidth: 960, margin: "0 auto" }}>
             <h2 id="video-h" className="h2" style={{ textAlign: "center" }}>{t("See how it works in 2 minutes", "Vea cómo funciona en 2 minutos")}</h2>
-            <p className="p" style={{ textAlign: "center" }}>{t("Enterprise programmatic advertising, without the enterprise contract.", "Publicidad programática empresarial, sin el contrato empresarial.")}</p>
+            <p className="p" style={{ textAlign: "center", maxWidth: 720, margin: "0 auto" }}>{t(`The same kind of buying big brands do through The Trade Desk and Amazon DSP: streaming TV, apps and websites across ${EXCHANGES} ad exchanges. We set it up for you, and Autopilot rules keep tuning it.`,
+              `El mismo tipo de compra que hacen las grandes marcas con The Trade Desk y Amazon DSP: TV por streaming, aplicaciones y sitios web en ${EXCH_ES} exchanges de anuncios. Nosotros lo configuramos, y las reglas de Autopilot lo siguen ajustando.`)}</p>
             <VideoEmbed id={owners.id} title={owners.title} poster={owners.poster} />
           </div>
         </section>
@@ -125,14 +138,9 @@ export default async function Home() {
           </div>
         </section>
 
-        <PlannerVideo v={VIDEOS.plannerOwners} id="planner" eyebrow={t("Free ad planner", "Planificador de anuncios gratis")} title={t("Get a free ad plan and sample ads from your website.", "Obtenga un plan de anuncios y anuncios de muestra gratis a partir de su sitio web.")} cta={t("Get your free ad plan", "Obtenga su plan gratis")}
-          points={lang === "es"
-            ? [`Escriba su sitio web y el presupuesto que tiene en mente, desde $${MIN_BUDGET}.`, "Reciba un plan para TV por streaming, video en línea, display, native y retargeting, repartido en dólares.", "Vea anuncios de banner y comerciales de muestra diseñados con su propia marca.", "Gratis: el plan en unos 30 segundos, sus anuncios unos minutos después, guardado en su correo."]
-            : ["Enter your website and the budget you have in mind, from $750.", "Get a plan for streaming TV, online video, display, native and retargeting, split in dollars.", "See sample banner ads and commercials designed in your own brand.", "Free: the plan in about 30 seconds, your ads a few minutes later, saved to your email."]} />
+        <SolSection lang={lang} where="home" />
 
-        <SampleAdsPromo audience="owners" />
-
-        <section id="who" className="section band" style={{ scrollMarginTop: 70 }}>
+        <section id="who" className="section" style={{ scrollMarginTop: 70 }}>
           <div className="wrap stack g32">
             <h2 className="h2">{t("Built for two kinds of customer.", "Hecho para dos tipos de cliente.")}</h2>
             <div className="grid cols-2">
@@ -208,11 +216,11 @@ export default async function Home() {
             <div className="stack g12" style={{ flex: "1 1 480px", minWidth: 0 }}>
               <div className="eyebrow" style={{ color: "var(--soft)" }}>{t("Ready when you are", "Listos cuando usted lo esté")}</div>
               <h2 className="h2">{t(`Open your account today. Be live within ${SETUP_DAYS} days.`, `Abra su cuenta hoy. Esté activo en ${SETUP_DAYS} días.`)}</h2>
-              <p className="p" style={{ fontSize: 16 }}>{t("Fill in your details, pay your ad budget online, and we set up the rest.", "Llene sus datos, pague su presupuesto de anuncios en línea y nosotros configuramos el resto.")}</p>
+              <p className="p" style={{ fontSize: 16 }}>{t("Fill in your details, pay your ad budget online, and we set up the rest. Sol is with you from the first step.", "Llene sus datos, pague su presupuesto de anuncios en línea y nosotros configuramos el resto. Sol le acompaña desde el primer paso.")}</p>
             </div>
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
               <Link className="btn btn-white" href="/open-account">{t("Open your account", "Abra su cuenta")}</Link>
-              <Link className="btn btn-line" style={{ borderColor: "#fff", color: "#fff" }} href="/#market">{t("See the demo first", "Vea la demo primero")}</Link>
+              <Link className="btn btn-line on-dark" href="/planner#top">{t("Get your free ad plan first", "Primero, su plan gratis")}</Link>
             </div>
           </div>
         </section>

@@ -14,7 +14,8 @@ export const FACTS: [string, string][] = [
   ["Reporting", "Your own login with views, clicks and spend, plus tracking on your website that counts leads and sales"],
   ["Agency program", `Agencies earn ${SHARE_PCT}% of the ad spend they manage and keep their client relationships. Paid through PartnerStack`],
   ["Sales partner program", `Free to join; partners earn ${PARTNER_PCT}% of their clients' qualified ad spend. Paid daily through Stripe`],
-  ["Help", "Sol, our assistant, answers at any hour in the website chat, by email and in each client's Slack channel, in English and Spanish"],
+  ["Try before you pay", "A free ad plan and sample ads in your own brand from your website (the plan in about 30 seconds), a demo account set up for your industry and area, and Sol to answer questions. No card and no call."],
+  ["Sol, the AI advertising assistant", "Works 24 hours a day in the website chat, by email and in each client's private Slack channel, in English and Spanish. Guides business owners from the first question through setup, including adding their tracking tag, to change requests once ads are live. Never promises results or tells anyone to spend more; hands anything that needs a person to the team"],
   ["Who it is for", "Business owners, advertising agencies and independent sales partners"],
 ];
 
@@ -30,7 +31,8 @@ export const FACTS_ES: [string, string][] = [
   ["Reportes", "Su propio acceso con vistas, clics y gasto, más seguimiento en su sitio web que cuenta clientes potenciales y ventas"],
   ["Programa para agencias", `Las agencias ganan el ${SHARE_PCT}% del gasto publicitario que administran y conservan la relación con sus clientes. Pagado a través de PartnerStack`],
   ["Programa de socios de ventas", `Unirse es gratis; los socios ganan el ${PARTNER_PCT}% del gasto publicitario calificado de sus clientes. Pagado a diario a través de Stripe`],
-  ["Ayuda", "Sol, nuestro asistente, responde a cualquier hora en el chat del sitio web, por correo y en el canal de Slack de cada cliente, en inglés y en español"],
+  ["Pruebe antes de pagar", "Un plan de anuncios gratis y anuncios de muestra con su propia marca a partir de su sitio web (el plan en unos 30 segundos), una cuenta de demostración configurada para su industria y su zona, y Sol para responder sus preguntas. Sin tarjeta ni llamada."],
+  ["Sol, el asistente de publicidad con IA", "Trabaja las 24 horas en el chat del sitio web, por correo y en el canal privado de Slack de cada cliente, en inglés y en español. Guía a los dueños de negocio desde la primera pregunta y la configuración, incluida su etiqueta de seguimiento, hasta los cambios con los anuncios activos. Nunca promete resultados ni le dice a nadie que gaste más; lo que necesita a una persona pasa al equipo"],
   ["Para quién es", "Dueños de negocio, agencias de publicidad y socios de ventas independientes"],
   ["Idiomas", "Sitio, chat y soporte en inglés y en español"],
 ];

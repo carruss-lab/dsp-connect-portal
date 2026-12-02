@@ -24,6 +24,8 @@ export const ID = {
   agency: `${SITE_URL}/agencies#program`,
   partner: `${SITE_URL}/partners#program`,
   about: `${SITE_URL}/about#webpage`,
+  planner: `${SITE_URL}/planner#app`,
+  sol: `${SITE_URL}/#sol`,
 };
 
 // The company's official profiles. AI assistants and search engines use these to confirm that the site,
@@ -54,7 +56,7 @@ export const ORG: Node = {
     "Display advertising", "Video advertising", "Native advertising", "Local business advertising", "Conversion tracking",
   ],
   contactPoint: [
-    { "@type": "ContactPoint", contactType: "customer support", email: SUPPORT_EMAIL, url: HELP_URL, areaServed: COUNTRY_CODES, availableLanguage: "English" },
+    { "@type": "ContactPoint", contactType: "customer support", email: SUPPORT_EMAIL, url: HELP_URL, areaServed: COUNTRY_CODES, availableLanguage: ["English", "Spanish"], hoursAvailable: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "00:00", closes: "23:59" } },
     { "@type": "ContactPoint", contactType: "sales", email: SUPPORT_EMAIL, url: `${SITE_URL}/open-account`, areaServed: COUNTRY_CODES, availableLanguage: "English" },
     { "@type": "ContactPoint", contactType: "partner program", email: SUPPORT_EMAIL, url: `${SITE_URL}/partners`, areaServed: COUNTRY_CODES, availableLanguage: "English" },
   ],
@@ -76,6 +78,32 @@ export const ADS_SERVICE: Node = {
     "@type": "Offer", url: `${SITE_URL}/open-account`, priceCurrency: "USD", availability: "https://schema.org/InStock", seller: ref(ID.org),
     priceSpecification: { "@type": "PriceSpecification", minPrice: MIN_BUDGET, priceCurrency: "USD", description: `Minimum starting ad budget of $${MIN_BUDGET}. No monthly platform fee.` },
   },
+  isRelatedTo: [ref(`${SITE_URL}/planner#app`), ref(`${SITE_URL}/#sol`)],
+};
+
+const EVERY_DAY = { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "00:00", closes: "23:59" };
+
+/** The free ad planner: a website in, an ad plan and sample ads out. The /planner page carries a fuller version of this node. */
+export const PLANNER_APP: Node = {
+  "@type": "WebApplication", "@id": `${SITE_URL}/planner#app`, name: "DSP Connect free ad planner", url: `${SITE_URL}/planner`,
+  applicationCategory: "BusinessApplication", operatingSystem: "Any (web browser)", isAccessibleForFree: true, provider: ref(`${SITE_URL}/#org`),
+  description: `Enter a business website and get a free ad plan in about 30 seconds: streaming TV, online video, display, native and retargeting, split in dollars for a budget from $${MIN_BUDGET}, with who to reach and how results are counted. Sample ads in the business's own brand follow a few minutes later: banner ads in 6 sizes and a 15-second streaming TV commercial. No card or call needed.`,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+/** Sol, the AI advertising assistant, available every hour of every day. */
+export const SOL: Node = {
+  "@type": "Service", "@id": `${SITE_URL}/#sol`, name: "Sol", alternateName: "Sol, the DSP Connect AI advertising assistant",
+  serviceType: "AI advertising assistant", provider: ref(`${SITE_URL}/#org`), url: `${SITE_URL}/news/meet-sol`, areaServed: AREA_SERVED,
+  audience: [{ "@type": "BusinessAudience", name: "Business owners, including first-time advertisers" }, { "@type": "BusinessAudience", name: "Authorized Sales Partners" }],
+  description: "Sol guides business owners through their whole ad campaign at any hour: what streaming TV and online ads cost and whether they fit, the free ad plan, each setup step including adding a tracking tag to their website (with steps for WordPress, Shopify, Wix, Squarespace, Webflow, BigCommerce and Google Tag Manager, then a check of the site), and change requests once ads are live. It helps Sales Partners prepare for prospects. It never promises results, never tells anyone to spend more, never asks for a website password, and passes anything that needs a person to the DSP Connect team.",
+  hoursAvailable: EVERY_DAY,
+  availableChannel: [
+    { "@type": "ServiceChannel", name: "Website chat", serviceUrl: SITE_URL, availableLanguage: ["English", "Spanish"] },
+    { "@type": "ServiceChannel", name: "Email", serviceUrl: `mailto:${SUPPORT_EMAIL}`, availableLanguage: ["English", "Spanish"] },
+    { "@type": "ServiceChannel", name: "Private Slack channel for each client", availableLanguage: ["English", "Spanish"] },
+  ],
+  isRelatedTo: ref(`${SITE_URL}/#service`),
 };
 
 /** The agency revenue-share program. */
@@ -162,6 +190,8 @@ export function pageGraph(o: {
   for (const n of o.nodes || []) graph.push(n);
   // A page that points at the advertising service carries its full description too, so no reference dangles.
   if (!graph.some((n) => n["@id"] === ID.ads) && JSON.stringify(graph).includes(`"${ID.ads}"`)) graph.push(ADS_SERVICE);
+  // The same for the planner and Sol, which the advertising service points to.
+  for (const n of [PLANNER_APP, SOL]) if (!graph.some((x) => x["@id"] === n["@id"]) && JSON.stringify(graph).includes(`"${n["@id"]}"`)) graph.push(n);
   return { "@context": "https://schema.org", "@graph": graph };
 }
 

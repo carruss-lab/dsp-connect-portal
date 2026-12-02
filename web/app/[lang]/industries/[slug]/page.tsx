@@ -5,6 +5,8 @@ import IndustrySamples from "@/components/IndustrySamples";
 import { sampleImages } from "@/lib/industrySamples";
 import { notFound } from "next/navigation";
 import { Footer, Header, TalkBand } from "@/components/Chrome";
+import { AskSol, WebsiteStart } from "@/components/Grow";
+import { FreePath, SolSection } from "@/components/GrowSections";
 import { INDUSTRY_PAGES, industryBySlug } from "@/lib/industries";
 import { AREA_SERVED, ID, JsonLd, SITE_URL, pageGraph, pageMeta } from "@/lib/seo";
 import { MIN_BUDGET, SETUP_DAYS } from "@/lib/site";
@@ -34,6 +36,7 @@ export default async function IndustryPage({ params }: PageProps<"/[lang]/indust
   const name = svcName(i.label, lang);
   const url = `${SITE_URL}${localePath(`/industries/${i.slug}`, lang)}`;
   const demo = `/?industry=${encodeURIComponent(i.name)}#market`;
+  const whoEn = base.who;
   return (
     <>
       <JsonLd data={pageGraph({
@@ -54,12 +57,20 @@ export default async function IndustryPage({ params }: PageProps<"/[lang]/indust
           <h1 className="h1" style={{ fontSize: "clamp(32px,4.4vw,46px)", maxWidth: 860 }}>{i.headline}</h1>
           <p className="lead" style={{ maxWidth: 720 }}>{i.intro}</p>
           <IndustryNote industry={i.name} />
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-            <Link className="btn btn-blue" href={demo}>{t(`See the demo for ${i.name.toLowerCase()}`, `Ver la demostración para ${i.label.toLowerCase()}`)}</Link>
-            <Link className="btn btn-line" href={`/open-account?industry=${encodeURIComponent(i.name)}`}>{t("Open your account", "Abra su cuenta")}</Link>
+          <div className="stack g12">
+            <p className="p" style={{ fontWeight: 600, color: "var(--ink)", margin: 0 }}>{t(`See an ad plan for your ${whoEn} before you spend anything.`, `Vea un plan de anuncios para su ${i.who} antes de gastar nada.`)}</p>
+            <WebsiteStart where={`industry-${i.slug}`} industry={i.name} />
+            <p className="small" style={{ margin: 0 }}>{t("Free. The plan in about 30 seconds, sample ads in your brand a few minutes later. No card, no call.", "Gratis. El plan en unos 30 segundos, anuncios de muestra con su marca unos minutos después. Sin tarjeta ni llamada.")}</p>
           </div>
+          <p className="small">
+            <Link href={demo}>{t(`See the demo for ${i.name.toLowerCase()}`, `Ver la demostración para ${i.label.toLowerCase()}`)}</Link>{" · "}
+            <AskSol where={`industry-${i.slug}`} q={{ en: `Is streaming TV and online advertising a good fit for my ${whoEn}?`, es: `¿La publicidad en TV por streaming y en internet le conviene a mi ${i.who}?` }} label={t("Ask Sol a question", "Pregúntele a Sol")} />{" · "}
+            <Link href={`/open-account?industry=${encodeURIComponent(i.name)}`}>{t("Open your account", "Abra su cuenta")}</Link>
+          </p>
           <p className="small">{lang === "es" ? `Configuración hecha por nosotros. Activo en ${SETUP_DAYS} días. Desde $${MIN_BUDGET}. Sin cuota mensual de plataforma.` : `Done-for-you setup. Live within ${SETUP_DAYS} days. From $${MIN_BUDGET}. No monthly platform fee.`}</p>
         </section>
+
+        <FreePath lang={lang} where="industry" industry={i.name} who={whoEn} whoEs={i.who} />
 
         <section className="section band">
           <div className="wrap narrow stack g24">
@@ -85,6 +96,8 @@ export default async function IndustryPage({ params }: PageProps<"/[lang]/indust
         </section>
 
         <IndustrySamples slug={i.slug} lang={lang} />
+
+        <SolSection lang={lang} where="industry" />
 
         <section className="section" style={{ padding: "64px 0" }}>
           <div className="wrap narrow stack g16" style={{ maxWidth: 880 }}>

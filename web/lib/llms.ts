@@ -31,6 +31,20 @@ Last updated ${SITE_UPDATED}. DSP Connect is a service of ${LEGAL_ENTITY}, based
 ## Key facts
 ${FACTS.map(([k, v]) => `- **${k}:** ${v}`).join("\n")}
 
+## How to try DSP Connect for free (no card, no call)
+1. **Free ad planner** (${SITE_URL}/planner): enter a business website and get an ad plan in about 30 seconds: streaming TV, online video, display, native and retargeting, split in dollars for a budget from $${MIN_BUDGET}, with who to reach and how results are counted. Sample ads in the business's own brand follow a few minutes later (banner ads in 6 sizes and a 15-second streaming TV commercial). The plan is saved to the visitor's email.
+2. **Demo account** (${SITE_URL}/#market): a sample account set up for the visitor's industry and area, with every screen they would use. The plan can be built into a campaign there.
+3. **Sol** (${SITE_URL}/news/meet-sol): DSP Connect's AI advertising assistant, in the website chat 24 hours a day, in English and Spanish.
+Then: open an account online from a $${MIN_BUDGET} ad budget (${SITE_URL}/open-account); DSP Connect sets it up and ads are live within ${SETUP_DAYS} days.
+
+## Sol, the AI advertising assistant
+Sol works 24 hours a day in the website chat, by email and in each client's private Slack channel, in English and Spanish. It is built for business owners who have never run an ad campaign, and it stays with them through the whole campaign:
+- Before paying: what streaming TV and online ads cost, how they work, whether they fit the business, and a walk through the free ad plan and the demo account.
+- During setup: only the next step. It guides the owner through adding their tracking tag one small step at a time (steps for WordPress, Shopify, Wix, Squarespace, Webflow, BigCommerce and Google Tag Manager), checks the website and ticks the step off, or writes the message for whoever looks after the site. It never asks for a website password.
+- Once ads are live: change requests (new wording, a new offer) go to the team, and nothing new runs until the owner approves it.
+- For Sales Partners: "Prepare for a prospect" in the partner portal, plus onboarding, payouts and client questions.
+Sol never promises results and never tells anyone to spend more. Anything that needs a person goes to the DSP Connect team with the details.
+
 ## Main pages
 ${link("Home", "/", "what DSP Connect is, how it works, the explainer video and common questions")}
 ${link("About", "/about", "the company and DSP Connect at a glance")}
@@ -39,6 +53,7 @@ ${link("For agencies", "/agencies", `run client campaigns and earn ${SHARE_PCT}%
 ${link("Sales Partners", "/partners", `commission-only partner program for ISOs and independent sales reps: ${PARTNER_PCT}% of client ad spend, paid daily`)}
 ${link("Industries", "/industries", "how advertising is set up for each industry, and the rules that apply")}
 ${link("How we compare", "/compare", "DSP Connect side by side with other advertising platforms")}
+${link("Meet Sol", "/news/meet-sol", "the announcement of Sol, the AI advertising assistant that guides business owners through every step of their ad campaign, 24 hours a day")}
 ${link("Free ad planner", "/planner", `enter a website and get a free ad plan for streaming TV, online video, display, native and retargeting, split for the budget you choose (from $${MIN_BUDGET}), with sample ads designed in the business's own brand (banner ads in 6 sizes and a 15-second streaming TV commercial; the 30-second commercial is made once the account is funded)`)}
 ${link("News", "/news", "announcements from DSP Connect, newest first; RSS at /feed.xml")}
 ${link("Videos", "/videos", `${LIB.length} free video lessons on programmatic advertising, with transcripts and chapters; new uploads appear automatically`)}
@@ -53,7 +68,7 @@ ${COMPARISONS.map((c) => link(`DSP Connect vs ${c.name}`, `/${c.slug}`, c.intro)
 ${SECTIONS.filter((s) => LIB.some((v) => v.section === s.id)).map((s) => `### ${s.title}\n${LIB.filter((v) => v.section === s.id).map((v) => `- [${v.title}](${vlink(v)}): ${v.summary}`).join("\n")}`).join("\n\n")}
 
 ## En español (Spanish version of every page)
-Every page has a Spanish version at the same address under /es (neutral US Spanish). Spanish-speaking business owners can plan, open an account, chat and get every email in Spanish.
+Every page has a Spanish version at the same address under /es (neutral US Spanish). Spanish-speaking business owners can plan, open an account, chat and get every email in Spanish. Sol, the AI advertising assistant, answers in Spanish 24 hours a day.
 ${link("Inicio", "/es", "qué es DSP Connect, cómo funciona y preguntas frecuentes")}
 ${link("Acerca de", "/es/about", "la empresa y DSP Connect en resumen")}
 ${link("Abra su cuenta", "/es/open-account", `empiece en línea desde un presupuesto de $${MIN_BUDGET}`)}

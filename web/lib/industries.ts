@@ -21,6 +21,17 @@ const liveFaq: [string, string] = [
   `Within ${SETUP_DAYS} days of payment. We create your account, place tracking on your website, review your ads and build your audience for you.`,
 ];
 
+// Every industry page also answers the two questions that decide whether someone tries it: can I see a plan
+// first, and what if I have never run ads. Same answers as the home page, worded for the reader.
+const planFaq = (who: string): [string, string] => [
+  `Can I see an ad plan for my ${who} before I pay?`,
+  "Yes, free. Enter your website in the ad planner and in about 30 seconds you get the channels, the budget split in dollars, who to reach and how results are counted. A few minutes later you get sample banner ads in 6 sizes and a 15-second streaming TV commercial designed in your own brand. No card, no call.",
+];
+const solFaq: [string, string] = [
+  "What if I have never run ads before?",
+  "That is who DSP Connect is built for. We set up your account, tracking, ads and audience, and Sol, our AI advertising assistant, answers at any hour in the website chat, by email and in your private Slack channel: what each channel does, what comes next in your setup, how to add your tracking tag one small step at a time, and changes to your ads once they run. Anything that needs a person goes to our team.",
+];
+
 // No results, client names or statistics appear here: only what the service does and the rules that apply.
 export const INDUSTRY_PAGES: Industry[] = [
   {
@@ -38,7 +49,7 @@ export const INDUSTRY_PAGES: Industry[] = [
       ["Tracking that stays off patient pages", "We place tracking on public pages only, never inside patient portals or on pages that reveal a condition, so it does not capture protected health information."],
       ["Claims you can stand behind", "Ads for treatments must be accurate and must not promise outcomes. Some treatments need extra review by the ad exchanges."],
     ],
-    faq: [startFaq("practice"), liveFaq, ["Is this suitable under HIPAA?", "We set tracking up to avoid patient portals and condition-specific pages, and we do not target by health condition. You remain responsible for your own compliance, so check our setup with your compliance lead before launch."]],
+    faq: [startFaq("practice"), liveFaq, planFaq("practice"), solFaq, ["Is this suitable under HIPAA?", "We set tracking up to avoid patient portals and condition-specific pages, and we do not target by health condition. You remain responsible for your own compliance, so check our setup with your compliance lead before launch."]],
   },
   {
     slug: "legal", name: "Legal", who: "law firm",
@@ -55,7 +66,7 @@ export const INDUSTRY_PAGES: Industry[] = [
       ["No promises of results", "Ads cannot guarantee an outcome or imply one from past results without the wording your bar requires."],
       ["Sensitive circumstances", "We do not build audiences from a person's criminal record, immigration status or financial hardship."],
     ],
-    faq: [startFaq("law firm"), liveFaq, ["Can we limit ads to the counties we serve?", "Yes. You choose states, cities, ZIP codes or a distance around an address, and ads are shown only there."]],
+    faq: [startFaq("law firm"), liveFaq, planFaq("law firm"), solFaq, ["Can we limit ads to the counties we serve?", "Yes. You choose states, cities, ZIP codes or a distance around an address, and ads are shown only there."]],
   },
   {
     slug: "financial-services", name: "Financial Services", who: "financial firm",
@@ -72,7 +83,7 @@ export const INDUSTRY_PAGES: Industry[] = [
       ["Required disclosures", "Rates, fees and terms must be shown as regulators require, and your compliance team should approve ads before launch. We build that approval into the setup."],
       ["No guaranteed returns", "Ads cannot promise investment performance."],
     ],
-    faq: [startFaq("financial firm"), liveFaq, ["Can our compliance team review ads first?", "Yes. Send us the approved ads, or we send drafts for approval. Nothing runs until you confirm it is approved."]],
+    faq: [startFaq("financial firm"), liveFaq, planFaq("financial firm"), solFaq, ["Can our compliance team review ads first?", "Yes. Send us the approved ads, or we send drafts for approval. Nothing runs until you confirm it is approved."]],
   },
   {
     slug: "automotive", name: "Automotive", who: "dealership",
@@ -89,7 +100,7 @@ export const INDUSTRY_PAGES: Industry[] = [
       ["Manufacturer advertising rules", "If you claim co-op funds, send us the brand's ad guidelines and we build to them."],
       ["Financing offers", "Ads that promote financing follow the same fair-lending targeting limits as any credit offer."],
     ],
-    faq: [startFaq("dealership"), liveFaq, ["Can each location have its own budget?", "Yes. Each location runs as its own campaign with its own area, budget and results."]],
+    faq: [startFaq("dealership"), liveFaq, planFaq("dealership"), solFaq, ["Can each location have its own budget?", "Yes. Each location runs as its own campaign with its own area, budget and results."]],
   },
   {
     slug: "real-estate", name: "Real Estate", who: "brokerage or agent",
@@ -106,7 +117,7 @@ export const INDUSTRY_PAGES: Industry[] = [
       ["Licensing details", "Ads carry the brokerage name and license details your state requires."],
       ["Accurate listings", "Prices and availability in ads must match the live listing."],
     ],
-    faq: [startFaq("brokerage"), liveFaq, ["Can we advertise a single listing?", "Yes. A listing can run as its own short campaign and stop when it sells."]],
+    faq: [startFaq("brokerage"), liveFaq, planFaq("brokerage"), solFaq, ["Can we advertise a single listing?", "Yes. A listing can run as its own short campaign and stop when it sells."]],
   },
   {
     slug: "home-services", name: "Home Services", who: "home services business",
@@ -122,7 +133,7 @@ export const INDUSTRY_PAGES: Industry[] = [
       ["Licenses and offers", "Ads show license numbers where your state requires, and offers include their real terms and end dates."],
       ["Financing", "If you advertise financing, the same fair-lending limits apply as for any credit offer."],
     ],
-    faq: [startFaq("home services business"), liveFaq, ["Can we pause when we are fully booked?", "Yes. You can pause and restart campaigns in your account at any time."]],
+    faq: [startFaq("home services business"), liveFaq, planFaq("home services business"), solFaq, ["Can we pause when we are fully booked?", "Yes. You can pause and restart campaigns in your account at any time."]],
   },
   {
     slug: "franchise", name: "Franchise", who: "franchise",
@@ -138,7 +149,7 @@ export const INDUSTRY_PAGES: Industry[] = [
       ["Brand standards", "Send us your brand guidelines once and every location's ads are built to them."],
       ["Franchise sales advertising", "Ads that offer a franchise must follow franchise sales rules and state registration requirements. Your franchise counsel should approve them."],
     ],
-    faq: [startFaq("franchise location"), liveFaq, ["Can franchisees see only their own location?", "Yes. Each location can have its own login showing only its campaigns and results."]],
+    faq: [startFaq("franchise location"), liveFaq, planFaq("franchise location"), solFaq, ["Can franchisees see only their own location?", "Yes. Each location can have its own login showing only its campaigns and results."]],
   },
   {
     slug: "hospitality", name: "Hospitality", who: "hospitality business",
@@ -154,7 +165,7 @@ export const INDUSTRY_PAGES: Industry[] = [
       ["Prices and fees shown honestly", "Advertised rates must include mandatory fees, as price-display rules require."],
       ["Alcohol and gaming", "Ads that feature alcohol or gaming are shown only to adults and need extra review by the ad exchanges."],
     ],
-    faq: [startFaq("hospitality business"), liveFaq, ["Can we track bookings made on our booking engine?", "Usually, yes. We place tracking on your booking confirmation page, with help from your booking provider if it sits on their system."]],
+    faq: [startFaq("hospitality business"), liveFaq, planFaq("hospitality business"), solFaq, ["Can we track bookings made on our booking engine?", "Usually, yes. We place tracking on your booking confirmation page, with help from your booking provider if it sits on their system."]],
   },
   {
     slug: "political", name: "Political", who: "campaign or cause",
@@ -171,7 +182,7 @@ export const INDUSTRY_PAGES: Industry[] = [
       ["Some places and exchanges restrict political ads", "Certain states and ad exchanges limit or do not accept political advertising. We tell you where your ads can run before you pay."],
       ["Deadlines", `Setup takes up to ${SETUP_DAYS} days, plus verification. Start early: we cannot shorten an exchange's review before an election.`],
     ],
-    faq: [startFaq("campaign"), liveFaq, ["Can ads be limited to one district?", "Yes, by state, county, city or ZIP code. Where a district cuts across ZIP codes, we use the closest match and tell you where the edges fall."]],
+    faq: [startFaq("campaign"), liveFaq, planFaq("campaign"), solFaq, ["Can ads be limited to one district?", "Yes, by state, county, city or ZIP code. Where a district cuts across ZIP codes, we use the closest match and tell you where the edges fall."]],
   },
 ];
 

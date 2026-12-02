@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { Footer, Header } from "@/components/Chrome";
+import { WebsiteStart } from "@/components/Grow";
+import { FreePath } from "@/components/GrowSections";
 import { CHECKED, COMPARISONS } from "@/lib/compare";
 import { ID, JsonLd, SITE_URL, pageGraph, pageMeta } from "@/lib/seo";
 import { SHARE_PCT } from "@/lib/site";
@@ -51,6 +53,13 @@ export default async function ComparePage({ params }: PageProps<"/[lang]/[slug]"
             DSP Connect vs. {c.name}: {c.headline}
           </h1>
           <p className="lead" style={{ maxWidth: 720 }}>{c.intro}</p>
+          <div className="card stack g12" style={{ background: "var(--ground)", border: 0, maxWidth: 760 }}>
+            <h2 className="h3" style={{ fontSize: 17 }}>{t("Compare with your own numbers.", "Compare con sus propios números.")}</h2>
+            <p className="p" style={{ fontSize: 14, margin: 0 }}>{t(
+              "Enter your website and get a free plan for your budget: channels, budget split and sample ads in your brand. No card, no call.",
+              "Escriba su sitio web y reciba un plan gratis para su presupuesto: canales, reparto del presupuesto y anuncios de muestra con su marca. Sin tarjeta ni llamada.")}</p>
+            <WebsiteStart where={`compare-${c.slug}`} />
+          </div>
         </section>
 
         <section aria-label={t("At a glance", "De un vistazo")} className="grid cols-4" style={{ gap: 16 }}>
@@ -78,7 +87,10 @@ export default async function ComparePage({ params }: PageProps<"/[lang]/[slug]"
           <article className="card card-strong stack g16">
             <h2 className="h2" style={{ fontSize: 22 }}>{t("If you own the business", "Si usted es dueño del negocio")}</h2>
             <p className="p">{c.owner}</p>
-            <Link className="btn btn-blue" href="/open-account" style={{ alignSelf: "flex-start" }}>{t("Open your account", "Abra su cuenta")}</Link>
+            <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+              <Link className="btn btn-blue" href="/planner#top">{t("Get your free ad plan", "Obtenga su plan gratis")}</Link>
+              <Link href="/open-account" style={{ fontSize: 15 }}>{t("Open your account →", "Abra su cuenta →")}</Link>
+            </div>
           </article>
           <article className="card stack g16">
             <h2 className="h2" style={{ fontSize: 22 }}>{t("If you run an agency", "Si dirige una agencia")}</h2>
@@ -97,6 +109,8 @@ export default async function ComparePage({ params }: PageProps<"/[lang]/[slug]"
           <p className="p" style={{ maxWidth: 760 }}>{c.whenText}</p>
         </section>
 
+        <FreePath lang={lang} where="compare" bare />
+
         <section className="stack g16" aria-labelledby="faq-h">
           <h2 id="faq-h" className="h2" style={{ fontSize: 24 }}>{t("Common questions", "Preguntas frecuentes")}</h2>
           {faq.map(([q, a]) => (
@@ -110,9 +124,12 @@ export default async function ComparePage({ params }: PageProps<"/[lang]/[slug]"
         <section className="cta dark">
           <div className="stack g8" style={{ flex: "1 1 360px", minWidth: 0 }}>
             <h2 className="h2" style={{ fontSize: 26 }}>{t("See inside before you decide.", "Véalo por dentro antes de decidir.")}</h2>
-            <p className="p">{t("Open a sample account set up for a business like yours. No call required.", "Abra una cuenta de ejemplo configurada para un negocio como el suyo. Sin necesidad de llamada.")}</p>
+            <p className="p">{t("Your plan, your sample ads and a demo account set up for a business like yours. No card, no call.", "Su plan, sus anuncios de muestra y una cuenta de demostración configurada para un negocio como el suyo. Sin tarjeta ni llamada.")}</p>
           </div>
-          <Link className="btn btn-white" href="/#market">{t("See the demo", "Ver la demostración")}</Link>
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+            <Link className="btn btn-white" href="/planner#top">{t("Get your free ad plan", "Obtenga su plan gratis")}</Link>
+            <Link className="btn btn-line on-dark" href="/#market">{t("Open the demo", "Abrir la demostración")}</Link>
+          </div>
         </section>
       </main>
       <Footer />
