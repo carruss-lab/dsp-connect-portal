@@ -56,8 +56,8 @@ export default async function ComparePage({ params }: PageProps<"/[lang]/[slug]"
           <div className="card stack g12" style={{ background: "var(--ground)", border: 0, maxWidth: 760 }}>
             <h2 className="h3" style={{ fontSize: 17 }}>{t("Compare with your own numbers.", "Compare con sus propios números.")}</h2>
             <p className="p" style={{ fontSize: 14, margin: 0 }}>{t(
-              "Enter your website and get a free plan for your budget: channels, budget split and sample ads in your brand. No card, no call.",
-              "Escriba su sitio web y reciba un plan gratis para su presupuesto: canales, reparto del presupuesto y anuncios de muestra con su marca. Sin tarjeta ni llamada.")}</p>
+              "Enter your website and get a free plan for your budget, with the channels, the budget split and sample ads in your brand. No card, no call.",
+              "Escriba su sitio web y reciba un plan gratis para su presupuesto, con los canales, el reparto del presupuesto y anuncios de muestra con su marca. Sin tarjeta ni llamada.")}</p>
             <WebsiteStart where={`compare-${c.slug}`} />
           </div>
         </section>

@@ -87,7 +87,7 @@ const EVERY_DAY = { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", 
 export const PLANNER_APP: Node = {
   "@type": "WebApplication", "@id": `${SITE_URL}/planner#app`, name: "DSP Connect free ad planner", url: `${SITE_URL}/planner`,
   applicationCategory: "BusinessApplication", operatingSystem: "Any (web browser)", isAccessibleForFree: true, provider: ref(`${SITE_URL}/#org`),
-  description: `Enter a business website and get a free ad plan in about 30 seconds: streaming TV, online video, display, native and retargeting, split in dollars for a budget from $${MIN_BUDGET}, with who to reach and how results are counted. Sample ads in the business's own brand follow a few minutes later: banner ads in 6 sizes and a 15-second streaming TV commercial. No card or call needed.`,
+  description: `Enter a business website and get a free ad plan in about 30 seconds, covering streaming TV, online video, display, native and retargeting, split in dollars for a budget from $${MIN_BUDGET}, with who to reach and how results are counted. Sample ads in the business's own brand follow a few minutes later, with banner ads in 6 sizes and a 15-second streaming TV commercial. No card or call needed.`,
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
 };
 
@@ -96,7 +96,7 @@ export const SOL: Node = {
   "@type": "Service", "@id": `${SITE_URL}/#sol`, name: "Sol", alternateName: "Sol, the DSP Connect AI advertising assistant",
   serviceType: "AI advertising assistant", provider: ref(`${SITE_URL}/#org`), url: `${SITE_URL}/news/meet-sol`, areaServed: AREA_SERVED,
   audience: [{ "@type": "BusinessAudience", name: "Business owners, including first-time advertisers" }, { "@type": "BusinessAudience", name: "Authorized Sales Partners" }],
-  description: "Sol guides business owners through their whole ad campaign at any hour: what streaming TV and online ads cost and whether they fit, the free ad plan, each setup step including adding a tracking tag to their website (with steps for WordPress, Shopify, Wix, Squarespace, Webflow, BigCommerce and Google Tag Manager, then a check of the site), and change requests once ads are live. It helps Sales Partners prepare for prospects. It never promises results, never tells anyone to spend more, never asks for a website password, and passes anything that needs a person to the DSP Connect team.",
+  description: "Sol guides business owners through their whole ad campaign at any hour, from what streaming TV and online ads cost and whether they fit, to the free ad plan, each setup step including adding a tracking tag to their website (with steps for WordPress, Shopify, Wix, Squarespace, Webflow, BigCommerce and Google Tag Manager, then a check of the site), and change requests once ads are live. It helps Sales Partners prepare for prospects. It never promises results, never tells anyone to spend more, never asks for a website password, and passes anything that needs a person to the DSP Connect team.",
   hoursAvailable: EVERY_DAY,
   availableChannel: [
     { "@type": "ServiceChannel", name: "Website chat", serviceUrl: SITE_URL, availableLanguage: ["English", "Spanish"] },

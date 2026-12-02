@@ -19,7 +19,7 @@ const planFaq = (who: string): [string, string] => [
 ];
 const solFaq: [string, string] = [
   "¿Y si nunca he hecho publicidad?",
-  "Para eso está hecho DSP Connect. Nosotros configuramos su cuenta, el seguimiento, los anuncios y la audiencia, y Sol, nuestro asistente de publicidad con IA, responde a cualquier hora en el chat del sitio web, por correo y en su canal privado de Slack: qué hace cada canal, qué sigue en su configuración, cómo agregar su etiqueta de seguimiento un paso pequeño a la vez y los cambios a sus anuncios cuando ya estén activos. Lo que necesita a una persona pasa a nuestro equipo.",
+  "Para eso está hecho DSP Connect. Nosotros configuramos su cuenta, el seguimiento, los anuncios y la audiencia, y Sol, nuestro asistente de publicidad con IA, responde a cualquier hora en el chat del sitio web, por correo y en su canal privado de Slack. Le explica qué hace cada canal y qué sigue en su configuración, le guía para agregar su etiqueta de seguimiento un paso pequeño a la vez y recibe los cambios a sus anuncios cuando ya estén activos. Lo que necesita a una persona pasa a nuestro equipo.",
 ];
 
 const ES: Record<string, IndustryEs> = {

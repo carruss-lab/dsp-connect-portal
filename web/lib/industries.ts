@@ -29,7 +29,7 @@ const planFaq = (who: string): [string, string] => [
 ];
 const solFaq: [string, string] = [
   "What if I have never run ads before?",
-  "That is who DSP Connect is built for. We set up your account, tracking, ads and audience, and Sol, our AI advertising assistant, answers at any hour in the website chat, by email and in your private Slack channel: what each channel does, what comes next in your setup, how to add your tracking tag one small step at a time, and changes to your ads once they run. Anything that needs a person goes to our team.",
+  "That is who DSP Connect is built for. We set up your account, tracking, ads and audience, and Sol, our AI advertising assistant, answers at any hour in the website chat, by email and in your private Slack channel. It explains what each channel does and what comes next in your setup, walks you through adding your tracking tag one small step at a time, and takes changes to your ads once they run. Anything that needs a person goes to our team.",
 ];
 
 // No results, client names or statistics appear here: only what the service does and the rules that apply.

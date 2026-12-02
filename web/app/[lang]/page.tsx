@@ -38,7 +38,7 @@ export default async function Home() {
   const owners = forLang(VIDEOS.owners, lang);
   const STEPS = [
     [t("See your plan and the demo", "Vea su plan y la demo"), t("Get a free ad plan and sample ads from your website, then click through a demo account set up for a business like yours.", "Reciba un plan de anuncios y anuncios de muestra gratis a partir de su sitio web, y recorra una cuenta de demostración configurada para un negocio como el suyo.")],
-    [t("Confirm your plan", "Confirme su plan"), t("Sign up online and check the answers we fill in from your plan: your goals, your area and the ads you want to run.", "Regístrese en línea y revise las respuestas que llenamos a partir de su plan: sus metas, su zona y los anuncios que quiere publicar.")],
+    [t("Confirm your plan", "Confirme su plan"), t("Sign up online and check the answers we fill in from your plan, from your goals and your area to the ads you want to run.", "Regístrese en línea y revise las respuestas que llenamos a partir de su plan, desde sus metas y su zona hasta los anuncios que quiere publicar.")],
     [t("Pay online", "Pague en línea"), t(`Agree to the terms and pay your ad budget by card or bank transfer. Budgets start at $${MIN_BUDGET}.`, `Acepte los términos y pague su presupuesto de anuncios con tarjeta o transferencia bancaria. Los presupuestos empiezan en $${MIN_BUDGET}.`)],
     [t(`Live within ${SETUP_DAYS} days`, `Activo en ${SETUP_DAYS} días`), t("We set up your account and launch your ads. Log in any time to see views, clicks, leads and spend.", "Configuramos su cuenta y lanzamos sus anuncios. Entre cuando quiera para ver visualizaciones, clics, contactos y gasto.")],
   ];
@@ -91,16 +91,16 @@ export default async function Home() {
 
         <PlannerVideo v={VIDEOS.plannerOwners} id="planner" eyebrow={t("Free ad planner", "Planificador de anuncios gratis")} title={t("Get a free ad plan and sample ads from your website.", "Obtenga un plan de anuncios y anuncios de muestra gratis a partir de su sitio web.")} cta={t("Get your free ad plan", "Obtenga su plan gratis")}
           points={lang === "es"
-            ? [`Escriba su sitio web y el presupuesto que tiene en mente, desde $${MIN_BUDGET}.`, "Reciba un plan para TV por streaming, video en línea, display, native y retargeting, repartido en dólares.", "Vea anuncios de banner y comerciales de muestra diseñados con su propia marca.", "Gratis: el plan en unos 30 segundos, sus anuncios unos minutos después, guardado en su correo."]
-            : ["Enter your website and the budget you have in mind, from $750.", "Get a plan for streaming TV, online video, display, native and retargeting, split in dollars.", "See sample banner ads and commercials designed in your own brand.", "Free: the plan in about 30 seconds, your ads a few minutes later, saved to your email."]} />
+            ? [`Escriba su sitio web y el presupuesto que tiene en mente, desde $${MIN_BUDGET}.`, "Reciba un plan para TV por streaming, video en línea, display, native y retargeting, repartido en dólares.", "Vea anuncios de banner y comerciales de muestra diseñados con su propia marca.", "Gratis. El plan en unos 30 segundos y sus anuncios unos minutos después, guardados en su correo."]
+            : ["Enter your website and the budget you have in mind, from $750.", "Get a plan for streaming TV, online video, display, native and retargeting, split in dollars.", "See sample banner ads and commercials designed in your own brand.", "Free. The plan in about 30 seconds and your ads a few minutes later, saved to your email."]} />
 
         <SampleAdsPromo audience="owners" />
 
         <section className="wrap" style={{ padding: "8px 32px 56px" }} aria-labelledby="video-h">
           <div className="stack g16" style={{ maxWidth: 960, margin: "0 auto" }}>
             <h2 id="video-h" className="h2" style={{ textAlign: "center" }}>{t("See how it works in 2 minutes", "Vea cómo funciona en 2 minutos")}</h2>
-            <p className="p" style={{ textAlign: "center", maxWidth: 720, margin: "0 auto" }}>{t(`The same kind of buying big brands do through The Trade Desk and Amazon DSP: streaming TV, apps and websites across ${EXCHANGES} ad exchanges. We set it up for you, and Autopilot rules keep tuning it.`,
-              `El mismo tipo de compra que hacen las grandes marcas con The Trade Desk y Amazon DSP: TV por streaming, aplicaciones y sitios web en ${EXCH_ES} exchanges de anuncios. Nosotros lo configuramos, y las reglas de Autopilot lo siguen ajustando.`)}</p>
+            <p className="p" style={{ textAlign: "center", maxWidth: 720, margin: "0 auto" }}>{t(`The same kind of buying big brands do through The Trade Desk and Amazon DSP, on streaming TV, apps and websites across ${EXCHANGES} ad exchanges. We set it up for you, and Autopilot rules keep tuning it.`,
+              `El mismo tipo de compra que hacen las grandes marcas con The Trade Desk y Amazon DSP, en TV por streaming, aplicaciones y sitios web en ${EXCH_ES} exchanges de anuncios. Nosotros lo configuramos, y las reglas de Autopilot lo siguen ajustando.`)}</p>
             <VideoEmbed id={owners.id} title={owners.title} poster={owners.poster} />
           </div>
         </section>

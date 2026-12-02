@@ -79,8 +79,8 @@ export function SolSection({ lang, where, compact }: { lang: Lang; where: Where;
       "Only the next step, never the whole list. Sol guides you through adding your tracking tag one small step at a time, checks your website and ticks it off. It never asks for your password.",
       "Solo el siguiente paso, nunca la lista completa. Sol le guía para agregar su etiqueta de seguimiento un paso pequeño a la vez, revisa su sitio web y lo marca como hecho. Nunca le pide su contraseña.")],
     [t("Once you are live", "Con sus anuncios activos"), t(
-      "New wording, a new offer, a question about your campaign: tell Sol. It takes changes to our team, and nothing new runs until you approve it.",
-      "Un texto nuevo, una oferta nueva, una pregunta sobre su campaña: dígaselo a Sol. Lleva los cambios a nuestro equipo, y nada nuevo sale hasta que usted lo apruebe.")],
+      "Want new wording, a new offer or an answer about your campaign? Tell Sol. It takes changes to our team, and nothing new runs until you approve it.",
+      "¿Quiere un texto nuevo, una oferta nueva o una respuesta sobre su campaña? Dígaselo a Sol. Lleva los cambios a nuestro equipo, y nada nuevo sale hasta que usted lo apruebe.")],
   ];
   return (
     <section className={`section${compact ? "" : " band"}`} aria-labelledby={`sol-${where}`} style={{ padding: compact ? "56px 0" : "72px 0" }}>
