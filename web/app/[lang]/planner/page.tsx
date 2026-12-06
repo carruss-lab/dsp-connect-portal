@@ -8,6 +8,8 @@ import { VIDEOS, videoNode } from "@/lib/videos";
 import { ID, JsonLd, SITE_URL, pageGraph, pageMeta } from "@/lib/seo";
 import { MIN_BUDGET, SETUP_DAYS } from "@/lib/site";
 import { getLang } from "@/lib/lang";
+import CaseStudySlider from "@/components/CaseStudySlider";
+import { caseCards, caseStudyListNode } from "@/lib/caseStudies";
 import { localePath, tr, type Lang } from "@/lib/i18n";
 
 const PATH = "/planner";
@@ -69,6 +71,7 @@ export default async function Planner() {
       featureList: COVERS.map(([t]) => t),
     },
     videoNode(VIDEOS.plannerOwners, PATH, "video", lang),
+    caseStudyListNode(lang, URL),
     {
       "@type": "HowTo", "@id": `${URL}#howto`, name: t("How to get a free ad plan from your website", "Cómo obtener un plan de anuncios gratis a partir de su sitio web"),
       description: t("Get a streaming TV and programmatic ad plan written from your own website, then build the campaign in the demo account.", "Reciba un plan de anuncios de TV por streaming y programática escrito a partir de su propio sitio web, y luego arme la campaña en la cuenta de demostración."),
@@ -118,6 +121,8 @@ export default async function Planner() {
             : ["Enter your website, area and the budget you have in mind.", "Get the channel mix and budget split, in dollars, with the reason for each.", "See sample ads designed in your brand: banners and commercials.", "Open it in your demo account and build the campaign.", "Open your account with the plan attached when you are ready."]} />
 
         <SampleAdsPromo audience="owners" href="#top" />
+
+        <CaseStudySlider cards={caseCards(lang)} title={t("What a plan like yours can do.", "Lo que puede lograr un plan como el suyo.")} lead={t("Real campaigns built the same way: streaming TV, digital audio, geo-targeting and retargeting.", "Campañas reales armadas de la misma forma: TV por streaming, audio digital, geosegmentación y retargeting.")} />
 
         <section className="section band" aria-labelledby="covers-h">
           <div className="wrap stack g24">

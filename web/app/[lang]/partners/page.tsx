@@ -7,6 +7,8 @@ import SampleAdsPromo from "@/components/SampleAdsPromo";
 import { VIDEOS, forLang, videoNode } from "@/lib/videos";
 import { partnerFaq } from "@/lib/faq";
 import { getLang } from "@/lib/lang";
+import CaseStudySlider from "@/components/CaseStudySlider";
+import { caseCards, caseStudyListNode } from "@/lib/caseStudies";
 import { industryName, localePath, tr } from "@/lib/i18n";
 import { JsonLd, PARTNER_PROGRAM, SITE_URL, pageGraph, pageMeta } from "@/lib/seo";
 import { INDUSTRIES, LEGAL_ENTITY, MIN_BUDGET, SETUP_DAYS, PARTNER_PCT } from "@/lib/site";
@@ -56,7 +58,7 @@ export default async function Partners() {
         lang, path: "/partners", name: t("Become an Authorized Sales Partner", "Hágase Socio de Ventas Autorizado"), description: DESCRIPTION,
         trail: [[t("Home", "Inicio"), "/"], [t("Sales Partners", "Socios de Ventas"), "/partners"]], main: PARTNER_PROGRAM, faq: FAQ,
         image: `${SITE_URL}${localePath("/partners", lang)}/opengraph-image`,
-        nodes: [videoNode(VIDEOS.partners, "/partners", "video", lang), videoNode(VIDEOS.plannerPartners, "/partners", "planner-video", lang), {
+        nodes: [videoNode(VIDEOS.partners, "/partners", "video", lang), videoNode(VIDEOS.plannerPartners, "/partners", "planner-video", lang), caseStudyListNode(lang, `${SITE_URL}${localePath("/partners", lang)}`), {
           "@type": "HowTo", "@id": `${SITE_URL}${localePath("/partners", lang)}#how`, name: t("How to become a DSP Connect Authorized Sales Partner", "Cómo hacerse Socio de Ventas Autorizado de DSP Connect"),
           step: STEPS.map(([name, text], i) => ({ "@type": "HowToStep", position: i + 1, name, text, url: `${SITE_URL}${localePath("/partners", lang)}#apply` })),
         }],
@@ -89,6 +91,8 @@ export default async function Partners() {
             : ["Type in the owner's website and get a streaming TV and programmatic plan for their business.", "Minutes later, the plan comes with sample banner ads and commercials in the owner's own brand.", "Walk them through it in the demo account and build the campaign together.", "Your planner link credits every plan and sign-up to you, even if they finish later on their own.", "No advertising experience needed, and no promises: the plan never predicts results."]} />
 
         <SampleAdsPromo audience="partners" id="sample-ads" />
+
+        <CaseStudySlider cards={caseCards(lang)} title={t("Results you can show your clients.", "Resultados que puede mostrarles a sus clientes.")} lead={t("Real campaigns with real numbers, client names withheld. Send a prospect the one that fits their business.", "Campañas reales con cifras reales, sin nombres de clientes. Envíele a cada prospecto el caso que va con su negocio.")} />
 
         <section className="section band"><div className="wrap stack g32">
           <h2 className="h2">{t("Why sales partners choose DSP Connect.", "Por qué los socios de ventas eligen DSP Connect.")}</h2>

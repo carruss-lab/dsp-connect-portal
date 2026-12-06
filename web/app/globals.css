@@ -241,3 +241,25 @@ li[data-on] .pl-dot{border-color:var(--blue);border-top-color:transparent;animat
 .path-card .go{margin-top:auto;font-size:15px;font-weight:600}
 .sol-mark{display:inline-flex;align-items:center;gap:10px}
 .sol-mark img{border-radius:50%}
+
+/* Case studies: cards, the slider on the home, Sales Partner and planner pages, and each case study's page */
+.cs-card{display:flex;flex-direction:column;gap:8px;height:100%;border:1px solid var(--line);border-radius:10px;padding:24px;background:#fff;color:var(--ink);text-decoration:none;transition:border-color .15s}
+.cs-card:hover{border-color:var(--ink);color:var(--ink)}
+.cs-stat{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1;color:var(--blue);margin-top:6px}
+.cs-statlabel{font-size:13px;color:var(--muted);line-height:1.4}
+.cs-head{font-size:17px;font-weight:600;line-height:1.35;margin-top:8px;flex-grow:1}
+.cs-more{font-size:14px;font-weight:600;color:var(--blue);margin-top:8px}
+.cs-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
+.cs-arrows{display:flex;gap:8px}.cs-arrows .btn{min-width:44px;padding:0 14px}
+.cs-track{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,320px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin}
+.cs-track>div{scroll-snap-align:start}
+.cs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.cs-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0}
+.cs-meta dt{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-family:var(--font-mono),monospace}
+.cs-meta dd{margin:4px 0 0;font-size:15px;font-weight:500}
+.cs-table{width:100%;border-collapse:collapse;font-size:15px}
+.cs-table th,.cs-table td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.cs-table th{font-size:13px;color:var(--muted);font-weight:600;background:var(--ground)}
+.cs-table td:not(:first-child){font-weight:600}
+.cs-tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+@media (max-width:640px){.cs-arrows{display:none}.cs-track{grid-auto-columns:82%}.cs-stat{font-size:30px}}

@@ -48,6 +48,7 @@ export function Footer() {
           {LOGIN_URL && <a href={LOGIN_URL}>{t("Client log in", "Acceso de clientes")}</a>}
           <Link href="/about">{t("About", "Quiénes somos")}</Link>
           <Link href="/industries">{t("Industries", "Industrias")}</Link>
+          <Link href="/case-studies">{t("Case studies", "Casos de éxito")}</Link>
           <Link href="/agencies">{t("Agencies", "Agencias")}</Link>
           <Link href="/partners">{t("Sales Partners", "Socios de Ventas")}</Link>
           <Link href="/compare">{t("Comparisons", "Comparaciones")}</Link>
