@@ -7,6 +7,7 @@ import { LEGAL_UPDATED, SITE_UPDATED as UPDATED } from "@/lib/site";
 import { VIDEOS, forLang, type Video } from "@/lib/videos";
 import { SECTIONS, getLibrary, isLive } from "@/lib/videoLibrary";
 import { newsSorted } from "@/lib/news";
+import { CASE_STUDIES } from "@/lib/caseStudies";
 
 // When the pages last changed (set in lib/site.ts); legal pages follow the date shown on them.
 const SITE_UPDATED = new Date(UPDATED);
@@ -48,6 +49,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       title: v.title, description: (v.summary || v.title).slice(0, 2048), thumbnail_loc: `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
       player_loc: `https://www.youtube-nocookie.com/embed/${v.id}`, ...(v.seconds ? { duration: v.seconds } : {}), publication_date: v.published,
     })) }),
+    page("/case-studies", 0.8),
+    ...CASE_STUDIES.flatMap((c) => page("/case-studies/" + c.slug, 0.7)),
     page("/industries", 0.8),
     ...INDUSTRY_PAGES.flatMap((i) => page("/industries/" + i.slug, 0.8)),
     ...COMPARISONS.flatMap((c) => page("/" + c.slug, 0.7)),

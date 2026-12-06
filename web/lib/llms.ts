@@ -14,6 +14,7 @@ import LIBRARY from "./video-library.json";
 import { VIDEO_FAQ } from "./videoFaq";
 import { newsDay, newsFor, newsSorted, newsText } from "./news";
 import { SECTIONS, type LibraryVideo } from "./videoLibrary";
+import { CASE_STUDIES, caseStudyFor } from "./caseStudies";
 
 const LIB = LIBRARY as LibraryVideo[];
 const vlink = (v: LibraryVideo) => `${SITE_URL}/videos#v-${v.key}`;
@@ -52,13 +53,18 @@ ${link("Open your account", "/open-account", `start online from a $${MIN_BUDGET}
 ${link("For agencies", "/agencies", `run client campaigns and earn ${SHARE_PCT}% of the ad spend you manage`)}
 ${link("Sales Partners", "/partners", `commission-only partner program for ISOs and independent sales reps: ${PARTNER_PCT}% of client ad spend, paid daily`)}
 ${link("Industries", "/industries", "how advertising is set up for each industry, and the rules that apply")}
+${link("Case studies", "/case-studies", "real campaign results from programmatic streaming TV (CTV), digital audio, geo-targeting and retargeting, client names withheld")}
 ${link("How we compare", "/compare", "DSP Connect side by side with other advertising platforms")}
 ${link("Meet Sol", "/news/meet-sol", "the announcement of Sol, the AI advertising assistant that guides business owners through every step of their ad campaign, 24 hours a day")}
 ${link("Free ad planner", "/planner", `enter a website and get a free ad plan for streaming TV, online video, display, native and retargeting, split for the budget you choose (from $${MIN_BUDGET}), with sample ads designed in the business's own brand (banner ads in 6 sizes and a 15-second streaming TV commercial; the 30-second commercial is made once the account is funded)`)}
 ${link("News", "/news", "announcements from DSP Connect, newest first; RSS at /feed.xml")}
 ${link("Videos", "/videos", `${LIB.length} free video lessons on programmatic advertising, with transcripts and chapters; new uploads appear automatically`)}
 
-${news()}## Industries
+${news()}## Case studies (${SITE_URL}/case-studies)
+Real 2025 campaigns planned, bought and managed by DSP Connect. Client names are withheld; results the client reported are marked as client-reported. Results vary by business and market.
+${CASE_STUDIES.map((c) => { const x = caseStudyFor(c, "en"); return link(x.headline, `/case-studies/${c.slug}`, `${x.industry}, ${x.location}. ${x.dek}`); }).join("\n")}
+
+## Industries
 ${INDUSTRY_PAGES.map((i) => link(`Programmatic advertising for ${i.name.toLowerCase()}`, `/industries/${i.slug}`, i.intro)).join("\n")}
 
 ## Comparisons (competitor details from public sources, checked ${CHECKED})
@@ -76,6 +82,8 @@ ${link("Planificador de anuncios gratis", "/es/planner", "escriba su sitio web y
 ${link("Para agencias", "/es/agencies", `campañas para sus clientes; gane el ${SHARE_PCT}% del gasto que maneja`)}
 ${link("Socios de Ventas", "/es/partners", `programa de socios solo por comisión: ${PARTNER_PCT}% del gasto de sus clientes, pagado a diario`)}
 ${link("Industrias", "/es/industries", "cómo se configura la publicidad para cada industria")}
+${link("Casos de éxito", "/es/case-studies", "resultados reales de campañas de TV por streaming, audio digital, geosegmentación y retargeting")}
+${CASE_STUDIES.map((c) => { const x = caseStudyFor(c, "es"); return link(x.headline, `/es/case-studies/${c.slug}`, x.dek); }).join("\n")}
 ${INDUSTRY_PAGES.map((i) => { const e = industryFor(i, "es"); return link(`Publicidad programática para ${e.label.toLowerCase()}`, `/es/industries/${i.slug}`, e.intro); }).join("\n")}
 ${link("Cómo nos comparamos", "/es/compare", "DSP Connect frente a otras plataformas de publicidad")}
 ${COMPARISONS.map((c) => link(`DSP Connect vs ${c.name}`, `/es/${c.slug}`, comparisonFor(c, "es").intro)).join("\n")}
@@ -100,7 +108,7 @@ export function llmsTxt() {
   return `${head()}
 
 ## Optional
-- [Full text for AI assistants](${SITE_URL}/llms-full.txt): every question answered on the site, each industry page and each comparison in full.
+- [Full text for AI assistants](${SITE_URL}/llms-full.txt): every question answered on the site, each case study, each industry page and each comparison in full.
 `;
 }
 
@@ -126,9 +134,30 @@ ${c.rows.map(([f, us, them]) => `| ${f} | ${us} | ${them} |`).join("\n")}
 
 ${compareFaq(c).map(([q, a]) => `Q: ${q}\nA: ${a}`).join("\n\n")}`).join("\n\n");
 
+  const cases = CASE_STUDIES.map((c) => { const x = caseStudyFor(c, "en");
+    const table = x.compare && x.resultsHead ? `| ${x.resultsHead.join(" | ")} |\n| --- | --- | --- |\n${x.compare.map((r) => `| ${r.join(" | ")} |`).join("\n")}` : x.results.map(([k, v]) => `- ${k}: ${v}`).join("\n");
+    return `### ${x.headline} (${SITE_URL}/case-studies/${c.slug})
+Industry: ${x.industry}. Location: ${x.location}. Channels: ${x.channels}. Timeframe: ${x.timeframe}.
+${x.dek}
+
+The challenge: ${x.challenge}
+Why programmatic: ${x.why}
+What DSP Connect did:
+${x.did.map((d) => `- ${d}`).join("\n")}
+
+Results:
+${table}${x.note ? `\n${x.note}` : ""}
+
+What it means for a business like yours: ${x.means}`; }).join("\n\n");
+
   return `${head()}
 
-${newsFull()}## Common questions
+${newsFull()}## Case studies in full
+Real 2025 campaigns, client names withheld. Results the client reported are marked as client-reported. Results vary by business and market.
+
+${cases}
+
+## Common questions
 ${qa(HOME_FAQ)}
 
 ## Sales Partner program: questions

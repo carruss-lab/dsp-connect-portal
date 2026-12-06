@@ -10,11 +10,13 @@ import PlannerVideo from "@/components/PlannerVideo";
 import SampleAdsPromo from "@/components/SampleAdsPromo";
 import { AskSol, WebsiteStart } from "@/components/Grow";
 import { FreePath, SolSection } from "@/components/GrowSections";
-import { ADS_SERVICE, JsonLd, pageGraph, pageMeta } from "@/lib/seo";
+import { ADS_SERVICE, JsonLd, SITE_URL, pageGraph, pageMeta } from "@/lib/seo";
 import { VIDEOS, forLang, videoNode } from "@/lib/videos";
 import { INDUSTRY_PAGES } from "@/lib/industries";
 import { homeFaq } from "@/lib/faq";
 import { getLang } from "@/lib/lang";
+import CaseStudySlider from "@/components/CaseStudySlider";
+import { caseCards, caseStudyListNode } from "@/lib/caseStudies";
 import { industryName, tr } from "@/lib/i18n";
 
 const EXCH_ES = `más de ${EXCHANGES.replace("+", "")}`;
@@ -56,7 +58,7 @@ export default async function Home() {
   ];
   return (
     <>
-      <JsonLd data={pageGraph({ lang, path: "/", name: t("DSP Connect | Enterprise programmatic advertising, without the enterprise contract", "DSP Connect | Publicidad programática sin contrato empresarial"), description: t(`Streaming TV and online ads from a $${MIN_BUDGET} budget. Get a free ad plan and sample ads from your website, ask Sol any hour, and go live in ${SETUP_DAYS} days.`, `Anuncios en TV por streaming e internet desde $${MIN_BUDGET}. Plan y anuncios de muestra gratis con su sitio web, Sol a cualquier hora y activo en ${SETUP_DAYS} días.`), main: ADS_SERVICE, faq: FAQ, nodes: [videoNode(VIDEOS.owners, "/", "video", lang), videoNode(VIDEOS.plannerOwners, "/", "planner-video", lang)] })} />
+      <JsonLd data={pageGraph({ lang, path: "/", name: t("DSP Connect | Enterprise programmatic advertising, without the enterprise contract", "DSP Connect | Publicidad programática sin contrato empresarial"), description: t(`Streaming TV and online ads from a $${MIN_BUDGET} budget. Get a free ad plan and sample ads from your website, ask Sol any hour, and go live in ${SETUP_DAYS} days.`, `Anuncios en TV por streaming e internet desde $${MIN_BUDGET}. Plan y anuncios de muestra gratis con su sitio web, Sol a cualquier hora y activo en ${SETUP_DAYS} días.`), main: ADS_SERVICE, faq: FAQ, nodes: [videoNode(VIDEOS.owners, "/", "video", lang), videoNode(VIDEOS.plannerOwners, "/", "planner-video", lang), caseStudyListNode(lang, SITE_URL + (lang === "es" ? "/es" : "/"))] })} />
       <Header />
       <main>
         <section className="hero">
@@ -95,6 +97,8 @@ export default async function Home() {
             : ["Enter your website and the budget you have in mind, from $750.", "Get a plan for streaming TV, online video, display, native and retargeting, split in dollars.", "See sample banner ads and commercials designed in your own brand.", "Free. The plan in about 30 seconds and your ads a few minutes later, saved to your email."]} />
 
         <SampleAdsPromo audience="owners" />
+
+        <CaseStudySlider cards={caseCards(lang)} title={t("Real campaigns. Real results.", "Campañas reales. Resultados reales.")} lead={t("From a family restaurant that saw nearly 10x return on Mother's Day to zip code geo-targeting that cut cost per click to $1.74.", "Desde un restaurante familiar que obtuvo casi 10 veces su inversión el Día de las Madres hasta la geosegmentación por código postal que bajó el costo por clic a $1.74.")} />
 
         <section className="wrap" style={{ padding: "8px 32px 56px" }} aria-labelledby="video-h">
           <div className="stack g16" style={{ maxWidth: 960, margin: "0 auto" }}>
