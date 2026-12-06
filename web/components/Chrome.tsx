@@ -20,6 +20,7 @@ export function Header() {
           <Link href="/#how">{t("How it works", "Cómo funciona")}</Link>
           <Link href="/#who">{t("Who it is for", "Para quién es")}</Link>
           <Link href="/industries">{t("Industries", "Industrias")}</Link>
+          <Link href="/case-studies">{t("Case studies", "Casos de éxito")}</Link>
           <Link href="/agencies">{t("For agencies", "Para agencias")}</Link>
           <Link href="/compare">{t("How we compare", "Comparaciones")}</Link>
           <Link href="/videos">{t("Videos", "Videos")}</Link>
