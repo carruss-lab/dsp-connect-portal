@@ -1,0 +1,9 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.getdspconnect/ad-planner",
+  "title": "DSP Connect",
+  "description": "Free ad plans, sample ads and commercials for streaming TV (CTV) and online ads, for businesses of any size.",
+  "version": "1.0.0",
+  "websiteUrl": "https://getdspconnect.com",
+  "remotes": [{ "type": "streamable-http", "url": "https://getdspconnect.com/api/mcp" }]
+}
