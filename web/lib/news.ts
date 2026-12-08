@@ -33,6 +33,87 @@ const FEE_ES = "Sin cuota mensual de plataforma. Nuestra tarifa está incluida e
 
 export const NEWS: NewsPost[] = [
   {
+    slug: "ad-plans-in-chatgpt-claude-perplexity",
+    date: "2026-12-07",
+    product: "/answers/dsp-connect-in-chatgpt-claude-perplexity",
+    audience: "owners",
+    en: {
+      title: "Make your ad plan in ChatGPT, Claude or Perplexity",
+      headline: "DSP Connect brings free ad plans, sample ads and TV commercials into ChatGPT, Claude, Perplexity and AI agents",
+      description: "Ask your AI assistant for an ad plan and DSP Connect writes it from your website, with sample ads and a 15-second TV commercial in your brand.",
+      deck: ["Business owners can now ask ChatGPT, Claude, Perplexity or their own AI agent for a streaming TV ad plan and get it in the chat, written from their website.", "Each plan comes with sample ads and a 15-second commercial in the business’s own brand, and in Claude and Perplexity the owner can open their account and launch from the same conversation."],
+      opening: "DSP Connect today opened its ad planner to AI assistants and agents, so a business owner can get a free streaming TV and online advertising plan, sample ads and a TV commercial without leaving the chat they already use.",
+      lead: "More business owners now start with an AI assistant when they want to know how to advertise. Ask yours for an ad plan and DSP Connect reads your website and writes one for your business, the same plan our free ad planner makes at getdspconnect.com/planner, for businesses of any size.",
+      sections: [
+        { h: "What you can do from the chat", list: [
+          `Make a free ad plan and strategy: which channels fit (streaming TV, online video, display, native and retargeting), how to split your budget in dollars from $${MIN_BUDGET}, who to reach, the ads you need and how results are counted.`,
+          "See your sample ads: banner ads in 6 sizes in three design directions and a 15-second streaming TV commercial, designed from your website with your logo, colors and photos.",
+          "Launch your campaign in Claude, Perplexity and other assistants that support it: after you agree to our terms, it opens your account with your plan attached and gives you a secure payment link to pay your starting ad budget yourself.",
+        ] },
+        { h: "Works where you already ask", p: [
+          "DSP Connect runs as an MCP connector, the open standard AI assistants use to work with outside services. It works in Claude, ChatGPT and Perplexity, and in any AI agent built on MCP, so an assistant working for you can make the plan and bring back your sample ads.",
+          "No sign-in is needed. Add DSP Connect with the address https://getdspconnect.com/api/mcp, then ask for an ad plan. Step-by-step setup for each assistant is at getdspconnect.com/answers/dsp-connect-in-chatgpt-claude-perplexity.",
+        ] },
+        { h: "You stay in charge of every decision", p: [
+          "Nothing is charged in the chat. Agreeing to the terms and paying stay with you, on the payment page itself. In ChatGPT, you open your account from your plan page on our website.",
+          `Once your account is funded, your ads are live within ${SETUP_DAYS} days, and you approve every ad before it runs. ${FEE}`,
+        ] },
+        { h: "The same plan, wherever you make it", p: [
+          "A plan made in a chat is saved to your email and carries into your account, the same as one made on our website. You can open it, change it, see it in the demo account or ask Sol, our AI advertising assistant, about it any time.",
+        ] },
+        { h: "In English and Spanish", p: ["Ask in Spanish and the plan, the sample ads and the emails come in Spanish."] },
+        { h: "A starting plan, not a forecast", p: ["The plan never predicts clicks, leads or sales, and advertising can't guarantee results. It shows where your ads would run, who they would reach and how results would be counted."] },
+      ],
+      faq: [
+        ["How do I make an ad plan in ChatGPT, Claude or Perplexity?", "Add DSP Connect as a connector or app with the address https://getdspconnect.com/api/mcp (in ChatGPT, https://getdspconnect.com/api/mcp?client=chatgpt), then ask for an ad plan with your website and email. Setup steps are at getdspconnect.com/answers/dsp-connect-in-chatgpt-claude-perplexity."],
+        ["Is it free?", "Yes. The connector, the plan and one set of sample ads are free. You only pay when you choose to fund your ad budget."],
+        ["Can my AI agent do this for me?", "Yes. Any agent that supports MCP can make the plan and fetch your sample ads. Agreeing to the terms and paying stay with you."],
+        ["Do I need an account?", "No. You give your website and email, and the plan is saved to your email."],
+        ["Can I get a TV commercial this way?", "Yes. Every plan comes with a 15-second sample commercial in your brand. Your final commercials, with music and the voice you choose, are made once your account is funded."],
+        ["How much does it cost to launch?", `Accounts start from a $${MIN_BUDGET} ad budget. ${FEE}`],
+      ],
+      cta: [["Set it up in your AI assistant", "/answers/dsp-connect-in-chatgpt-claude-perplexity"], ["Get your free ad plan", "/planner"]],
+      keywords: ["ad plan in ChatGPT", "advertising plan with Claude", "Perplexity advertising plan", "AI ad planner", "make a TV commercial with AI assistant", "streaming TV ads for small business", "MCP advertising connector", "AI agent advertising", "free ad plan for my business"],
+    },
+    es: {
+      title: "Haga su plan de anuncios en ChatGPT, Claude o Perplexity",
+      headline: "DSP Connect lleva planes de anuncios, anuncios de muestra y comerciales de TV gratis a ChatGPT, Claude, Perplexity y agentes de IA",
+      description: "Pida un plan de anuncios a su asistente de IA y DSP Connect lo escribe a partir de su sitio web, con anuncios de muestra y un comercial con su marca.",
+      deck: ["Los dueños de negocio ya pueden pedir a ChatGPT, Claude, Perplexity o a su propio agente de IA un plan de anuncios en TV por streaming y recibirlo en el chat, escrito a partir de su sitio web.", "Cada plan incluye anuncios de muestra y un comercial de 15 segundos con la marca del negocio, y en Claude y Perplexity el dueño puede abrir su cuenta y lanzar desde la misma conversación."],
+      opening: "DSP Connect abrió hoy su planificador de anuncios a los asistentes y agentes de IA, para que un dueño de negocio reciba un plan gratis de publicidad en TV por streaming y en internet, anuncios de muestra y un comercial de TV sin salir del chat que ya usa.",
+      lead: "Cada vez más dueños de negocio empiezan con un asistente de IA cuando quieren saber cómo anunciarse. Pida al suyo un plan de anuncios y DSP Connect lee su sitio web y escribe uno para su negocio, el mismo plan que hace nuestro planificador gratis en getdspconnect.com/es/planner, para negocios de cualquier tamaño.",
+      sections: [
+        { h: "Lo que puede hacer desde el chat", list: [
+          `Hacer un plan y una estrategia de anuncios gratis: qué canales le convienen (TV por streaming, video en línea, display, native y retargeting), cómo repartir su presupuesto en dólares desde $${MIN_BUDGET}, a quién llegar, qué anuncios necesita y cómo se cuentan los resultados.`,
+          "Ver sus anuncios de muestra: banners en 6 tamaños en tres estilos de diseño y un comercial de 15 segundos para TV por streaming, diseñados a partir de su sitio web con su logotipo, sus colores y sus fotos.",
+          "Lanzar su campaña en Claude, Perplexity y otros asistentes que lo permiten: después de aceptar nuestros términos, abre su cuenta con su plan y le da un enlace de pago seguro para que usted pague su presupuesto inicial.",
+        ] },
+        { h: "Funciona donde usted ya pregunta", p: [
+          "DSP Connect funciona como conector MCP, el estándar abierto que usan los asistentes de IA para trabajar con otros servicios. Funciona en Claude, ChatGPT y Perplexity, y en cualquier agente de IA hecho con MCP, para que un asistente que trabaja para usted haga el plan y le traiga sus anuncios de muestra.",
+          "No hace falta iniciar sesión. Agregue DSP Connect con la dirección https://getdspconnect.com/api/mcp y pida un plan de anuncios. Los pasos para cada asistente están en getdspconnect.com/es/answers/dsp-connect-in-chatgpt-claude-perplexity.",
+        ] },
+        { h: "Usted decide cada paso", p: [
+          "No se cobra nada en el chat. Aceptar los términos y pagar quedan en sus manos, en la propia página de pago. En ChatGPT, usted abre su cuenta desde la página de su plan en nuestro sitio.",
+          `Cuando su cuenta tiene fondos, sus anuncios están activos en ${SETUP_DAYS} días, y usted aprueba cada anuncio antes de que salga. ${FEE_ES}`,
+        ] },
+        { h: "El mismo plan, donde lo haga", p: [
+          "Un plan hecho en un chat se guarda en su correo y pasa a su cuenta, igual que uno hecho en nuestro sitio. Puede abrirlo, cambiarlo, verlo en la cuenta de demostración o preguntarle a Sol, nuestro asistente de publicidad con IA, cuando quiera.",
+        ] },
+        { h: "En inglés y en español", p: ["Pregunte en español y el plan, los anuncios de muestra y los correos llegan en español."] },
+        { h: "Un plan inicial, no un pronóstico", p: ["El plan nunca predice clics, contactos ni ventas, y la publicidad no puede garantizar resultados. Muestra dónde se mostrarían sus anuncios, a quién llegarían y cómo se contarían los resultados."] },
+      ],
+      faq: [
+        ["¿Cómo hago un plan de anuncios en ChatGPT, Claude o Perplexity?", "Agregue DSP Connect como conector o app con la dirección https://getdspconnect.com/api/mcp (en ChatGPT, https://getdspconnect.com/api/mcp?client=chatgpt) y pida un plan de anuncios con su sitio web y su correo."],
+        ["¿Es gratis?", "Sí. El conector, el plan y un juego de anuncios de muestra son gratis. Solo paga si decide fondear su presupuesto de anuncios."],
+        ["¿Mi agente de IA puede hacerlo por mí?", "Sí. Cualquier agente que acepte MCP puede hacer el plan y traer sus anuncios de muestra. Aceptar los términos y pagar quedan en sus manos."],
+        ["¿Necesito una cuenta?", "No. Usted da su sitio web y su correo, y el plan se guarda en su correo."],
+        ["¿Cuánto cuesta lanzar?", `Las cuentas empiezan con un presupuesto de anuncios de $${MIN_BUDGET}. ${FEE_ES}`],
+      ],
+      cta: [["Configúrelo en su asistente de IA", "/answers/dsp-connect-in-chatgpt-claude-perplexity"], ["Reciba su plan de anuncios gratis", "/planner"]],
+      keywords: ["plan de anuncios en ChatGPT", "plan de publicidad con Claude", "planificador de anuncios con IA", "comercial de TV con asistente de IA", "publicidad en TV por streaming para pequeños negocios"],
+    },
+  },
+  {
     slug: "free-ad-planner",
     date: "2026-12-01",
     product: "/planner",
