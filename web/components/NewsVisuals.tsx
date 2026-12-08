@@ -58,7 +58,7 @@ export function NewsGallery({ v, lang }: { v: NewsVisuals; lang: Lang }) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 28 }}>
         {v.items.map((m) => <Item key={m.kind === "youtube" ? m.video.id : m.src} m={m} lang={lang} />)}
       </div>
-      <p className="small">{DEMO_NOTE[lang]}</p>
+      <p className="small">{(v.note || DEMO_NOTE)[lang]}</p>
     </section>
   );
 }
