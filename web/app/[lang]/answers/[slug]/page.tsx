@@ -3,6 +3,7 @@ import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { Footer, Header, TalkBand } from "@/components/Chrome";
 import { WebsiteStart } from "@/components/Grow";
+import AddToAssistant from "@/components/AddToAssistant";
 import { ANSWERS, answerBySlug, answerFor } from "@/lib/answers";
 import { caseCards } from "@/lib/caseStudies";
 import { ID, JsonLd, pageGraph, pageMeta } from "@/lib/seo";
@@ -43,6 +44,7 @@ export default async function AnswerPage({ params }: PageProps<"/[lang]/answers/
           <div className="eyebrow"><Link href="/answers">{t("Answers", "Respuestas")}</Link></div>
           <h1 className="h1" style={{ fontSize: "clamp(30px,4vw,42px)" }}>{a.q}</h1>
           <p className="lead">{a.short}</p>
+          {a.slug === "dsp-connect-in-chatgpt-claude-perplexity" && <AddToAssistant />}
           {a.body.map((s) => (
             <section className="stack g12" key={s.h}>
               <h2 className="h2" style={{ fontSize: 24 }}>{s.h}</h2>
