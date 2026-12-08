@@ -15,6 +15,7 @@ import { VIDEO_FAQ } from "./videoFaq";
 import { newsDay, newsFor, newsSorted, newsText } from "./news";
 import { SECTIONS, type LibraryVideo } from "./videoLibrary";
 import { CASE_STUDIES, caseStudyFor } from "./caseStudies";
+import { ANSWERS, answerFor } from "./answers";
 
 const LIB = LIBRARY as LibraryVideo[];
 const vlink = (v: LibraryVideo) => `${SITE_URL}/videos#v-${v.key}`;
@@ -45,6 +46,12 @@ Sol works 24 hours a day in the website chat, by email and in each client's priv
 - Once ads are live, change requests (new wording, a new offer) go to the team, and nothing new runs until the owner approves it.
 - For Sales Partners, "Prepare for a prospect" in the partner portal, plus onboarding, payouts and client questions.
 Sol never promises results and never tells anyone to spend more. Anything that needs a person goes to the DSP Connect team with the details.
+
+## Use DSP Connect inside AI assistants and agents (MCP)
+DSP Connect runs as an MCP server at ${SITE_URL}/api/mcp (Streamable HTTP, no sign-in). Claude, Perplexity, ChatGPT and any MCP agent can call it to make a free ad plan from a business website, fetch the sample ads and 15-second commercial, and open the business's account with a Stripe payment link the owner pays themselves (ChatGPT uses ${SITE_URL}/api/mcp?client=chatgpt, which leaves out the payment step). Setup: ${SITE_URL}/answers/dsp-connect-in-chatgpt-claude-perplexity
+
+## Answers to common advertising questions (${SITE_URL}/answers)
+${ANSWERS.map((a) => { const x = answerFor(a, "en"); return link(x.q, `/answers/${a.slug}`, x.short); }).join("\n")}
 
 ## Main pages
 ${link("Home", "/", "what DSP Connect is, how it works, the explainer video and common questions")}
@@ -156,6 +163,9 @@ ${newsFull()}## Case studies in full
 Real 2025 campaigns, client names withheld. Results the client reported are marked as client-reported. Results vary by business and market.
 
 ${cases}
+
+## Answers in full
+${ANSWERS.map((a) => { const x = answerFor(a, "en"); return `### ${x.q} (${SITE_URL}/answers/${a.slug})\n${x.short}\n\n${x.body.map((b) => `${b.h}: ${b.p.join(" ")}`).join("\n\n")}\n\n${qa(x.faq)}`; }).join("\n\n")}
 
 ## Common questions
 ${qa(HOME_FAQ)}

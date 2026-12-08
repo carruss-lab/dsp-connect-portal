@@ -8,6 +8,7 @@ import { VIDEOS, forLang, type Video } from "@/lib/videos";
 import { SECTIONS, getLibrary, isLive } from "@/lib/videoLibrary";
 import { newsSorted } from "@/lib/news";
 import { CASE_STUDIES } from "@/lib/caseStudies";
+import { ANSWERS } from "@/lib/answers";
 
 // When the pages last changed (set in lib/site.ts); legal pages follow the date shown on them.
 const SITE_UPDATED = new Date(UPDATED);
@@ -51,6 +52,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })) }),
     page("/case-studies", 0.8),
     ...CASE_STUDIES.flatMap((c) => page("/case-studies/" + c.slug, 0.7)),
+    page("/answers", 0.8),
+    ...ANSWERS.flatMap((a) => page("/answers/" + a.slug, 0.8)),
     page("/industries", 0.8),
     ...INDUSTRY_PAGES.flatMap((i) => page("/industries/" + i.slug, 0.8)),
     ...COMPARISONS.flatMap((c) => page("/" + c.slug, 0.7)),
