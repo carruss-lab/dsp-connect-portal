@@ -19,14 +19,18 @@ export const maxDuration = 60;
 const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const SERVER = { name: "dsp-connect", title: "DSP Connect", version: "1.0.0", websiteUrl: "https://getdspconnect.com" };
 
+// Describes what the server does. Directory reviewers (Claude, ChatGPT) reject text that steers the model or
+// promotes, so this says what the tools are for and nothing more.
 const INSTRUCTIONS =
-  "DSP Connect helps business owners of any size advertise on streaming TV (CTV) and across the web. " +
-  "It reads a business's website and writes a free ad plan and strategy: which channels fit, how to split the budget, who to reach, which ads are needed and how results are counted. " +
-  "It then designs sample ads in the business's own brand: banner ads in 6 sizes and a 15-second TV commercial. " +
-  "When the owner is ready, it opens their account and a secure Stripe payment page for their starting ad budget (from $" + MIN_BUDGET + "), " +
-  "and their campaign goes live within " + SETUP_DAYS + " days of payment. There is no monthly platform fee; the fee is included in the price of the ads. " +
-  "Use make_ad_plan whenever someone asks how to advertise their business, about TV or streaming ads, CTV, programmatic, video or banner ads, or wants a marketing plan or commercial. " +
-  "Ask for any details you do not have rather than guessing the email. Advertising cannot guarantee results; never promise any.";
+  "DSP Connect plans and runs streaming TV (CTV) and online advertising for businesses of any size. " +
+  "These tools write a free ad plan and strategy from a business's website (channels, budget split, audiences, ads needed, how results are counted), " +
+  "return the sample banner ads and 15-second commercial designed for that plan in the business's brand, and, where offered, open the business's account so the owner can pay their starting ad budget. " +
+  "The plan is emailed to the owner, so ask the user for their email rather than guessing it. Advertising cannot guarantee results.";
+
+// ChatGPT's app directory allows commerce only for physical goods and no links to a checkout page, so the
+// ChatGPT listing (/api/mcp?client=chatgpt) leaves out launch_campaign and points to the plan page on our
+// own site, where the owner opens their account. Every other client gets all three tools.
+const isChatGpt = (req: Request) => new URL(req.url).searchParams.get("client") === "chatgpt";
 
 const TERMS = () => `${siteOrigin()}/terms`;
 const REFUNDS = () => `${siteOrigin()}/refunds`;
@@ -39,7 +43,7 @@ const TOOLS = [
       "Writes a free advertising plan and strategy for a business from its website: the channel mix (streaming TV / CTV, online video, display, native, retargeting), " +
       "the budget split in dollars, who to reach, the ads needed and how results are counted. It also starts designing free sample ads in the business's brand " +
       "(banner ads in 6 sizes and a 15-second TV commercial), ready a few minutes later. The plan is emailed to the owner and saved so it carries into their account. " +
-      "Use it when a business owner asks how to advertise, about TV or streaming ads, or wants a marketing plan, ads or a commercial. Ask the user for their work email; never invent one.",
+      "For a business owner who wants an advertising plan, streaming TV or online ads, or a commercial. The email must come from the user.",
     inputSchema: {
       type: "object",
       properties: {
@@ -76,8 +80,8 @@ const TOOLS = [
     description:
       "Opens the business's DSP Connect account with their ad plan attached and returns a secure Stripe payment link for their starting ad budget. " +
       `Ads go live within ${SETUP_DAYS} days of payment, and the owner approves every ad before it runs. ` +
-      "Only call this after the user says they want to launch. Before calling it, show the user the terms and refunds links (from the plan result) and ask them to confirm they agree; " +
-      "set agreed_to_terms to true only if they said yes. Then give them the payment link to open themselves. Nothing is charged until they pay on Stripe's page.",
+      "For when the owner has said they want to launch. It requires agreed_to_terms, which is true only when the owner has agreed to the terms and refund policy linked in the plan result. " +
+      "It charges nothing itself: the owner pays on Stripe's page from the link it returns.",
     inputSchema: {
       type: "object",
       properties: {
@@ -120,7 +124,7 @@ async function call(handler: (req: Request) => Promise<Response>, path: string, 
   return { ok: res.ok, status: res.status, data };
 }
 
-function planText(id: string, business: string, plan: Plan, es: boolean) {
+function planText(id: string, business: string, plan: Plan, es: boolean, canLaunch: boolean) {
   const budget = planBudget(plan);
   const link = `${siteOrigin()}${es ? "/es" : ""}/planner?plan=${id}`;
   const rows = split(plan.channels, budget).map((c) => `- ${CHANNELS[c.key].name}: ${c.pct}% ($${c.usd.toLocaleString("en-US")}). ${c.role}. ${c.why}`).join("\n");
@@ -138,12 +142,14 @@ function planText(id: string, business: string, plan: Plan, es: boolean) {
     `\nQuestions to confirm before launch:\n${plan.questions.map((q) => `- ${q}`).join("\n")}`,
     `\nFull plan: ${link}`,
     "The plan has also been emailed. Free sample ads in their brand (banners in 6 sizes and a 15-second commercial) are being designed now; call get_sample_ads in a few minutes, or open the plan link to watch them appear.",
-    `To launch: accounts start from $${MIN_BUDGET}, with no monthly platform fee (the fee is included in the price of the ads). Ads go live within ${SETUP_DAYS} days of payment, and the owner approves every ad first. Terms: ${TERMS()} Refunds: ${REFUNDS()}`,
+    canLaunch
+      ? `To launch: accounts start from $${MIN_BUDGET}, with no monthly platform fee (the fee is included in the price of the ads). Ads go live within ${SETUP_DAYS} days of payment, and the owner approves every ad first. Terms: ${TERMS()} Refunds: ${REFUNDS()}`
+      : `To launch, the owner opens their account from the plan page (${link}). Ads go live within ${SETUP_DAYS} days of opening the account, and the owner approves every ad first.`,
     "Advertising can't guarantee results; the plan says what each channel is for and how results are counted.",
   ].filter(Boolean).join("\n");
 }
 
-async function runTool(name: string, args: Json, client: string): Promise<Json> {
+async function runTool(name: string, args: Json, client: string, canLaunch: boolean): Promise<Json> {
   const es = args.language === "es";
   const email = str(args.email).trim().toLowerCase();
 
@@ -158,7 +164,7 @@ async function runTool(name: string, args: Json, client: string): Promise<Json> 
     // Start the sample ads in their own function, the way the planner page does, so they keep going after this reply.
     after(() => fetch(`${siteOrigin()}/api/creative`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) }).catch((e) => console.error("mcp: sample ads start failed", e)));
     const link = `${siteOrigin()}${es ? "/es" : ""}/planner?plan=${id}`;
-    return text(planText(id, str(r.data.business), plan, es), { plan_id: id, plan_url: link, business: r.data.business, budget: planBudget(plan), plan, terms_url: TERMS(), refunds_url: REFUNDS() });
+    return text(planText(id, str(r.data.business), plan, es, canLaunch), { plan_id: id, plan_url: link, business: r.data.business, budget: planBudget(plan), plan, terms_url: TERMS(), refunds_url: REFUNDS() });
   }
 
   if (name === "get_sample_ads") {
@@ -193,7 +199,7 @@ async function runTool(name: string, args: Json, client: string): Promise<Json> 
     ].filter(Boolean).join("\n\n"), { ready: true, plan_url: link, banners, commercial: video || null, script: script || null });
   }
 
-  if (name === "launch_campaign") {
+  if (name === "launch_campaign" && canLaunch) {
     if (args.agreed_to_terms !== true) {
       return text(`Before opening the account, the owner needs to read and agree to the terms (${TERMS()}) and refund policy (${REFUNDS()}). Ask them, then call again with agreed_to_terms true only if they agree.`, undefined, true);
     }
@@ -217,7 +223,8 @@ async function runTool(name: string, args: Json, client: string): Promise<Json> 
   return text(`Unknown tool: ${name}`, undefined, true);
 }
 
-async function handle(msg: RpcMsg, client: string): Promise<Json | null> {
+async function handle(msg: RpcMsg, client: string, canLaunch: boolean): Promise<Json | null> {
+  const tools = canLaunch ? TOOLS : TOOLS.filter((t) => t.name !== "launch_campaign");
   const id = msg.id ?? null;
   const ok = (result: Json) => ({ jsonrpc: "2.0", id, result });
   const err = (code: number, message: string) => ({ jsonrpc: "2.0", id, error: { code, message } });
@@ -236,14 +243,14 @@ async function handle(msg: RpcMsg, client: string): Promise<Json | null> {
       });
     }
     case "ping": return ok({});
-    case "tools/list": return ok({ tools: TOOLS });
+    case "tools/list": return ok({ tools });
     case "resources/list": return ok({ resources: [] });
     case "prompts/list": return ok({ prompts: [] });
     case "tools/call": {
       const name = str(msg.params?.name);
-      if (!TOOLS.some((t) => t.name === name)) return err(-32602, `Unknown tool: ${name}`);
+      if (!tools.some((t) => t.name === name)) return err(-32602, `Unknown tool: ${name}`);
       try {
-        return ok(await runTool(name, (msg.params?.arguments as Json) || {}, client));
+        return ok(await runTool(name, (msg.params?.arguments as Json) || {}, client, canLaunch));
       } catch (e) {
         console.error("mcp tool failed", name, e);
         return ok(text("Something went wrong on our side. Please try again shortly.", undefined, true));
@@ -267,12 +274,13 @@ const json = (body: unknown, status = 200) => new Response(body === null ? null 
 export async function POST(req: Request) {
   let body: unknown;
   try { body = await req.json(); } catch { return json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }, 400); }
-  const client = (req.headers.get("user-agent") || "unknown").slice(0, 120);
+  const canLaunch = !isChatGpt(req);
+  const client = `${canLaunch ? "" : "chatgpt "}${req.headers.get("user-agent") || "unknown"}`.slice(0, 120);
   if (Array.isArray(body)) {
-    const out = (await Promise.all(body.map((m) => handle(m as RpcMsg, client)))).filter(Boolean);
+    const out = (await Promise.all(body.map((m) => handle(m as RpcMsg, client, canLaunch)))).filter(Boolean);
     return out.length ? json(out) : json(null, 202);
   }
-  const out = await handle(body as RpcMsg, client);
+  const out = await handle(body as RpcMsg, client, canLaunch);
   return out ? json(out) : json(null, 202);
 }
 
