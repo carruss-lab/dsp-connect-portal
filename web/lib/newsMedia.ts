@@ -9,7 +9,7 @@ export type NewsMedia =
   | { kind: "image"; src: string; w: number; h: number; alt: T; cap: T; half?: boolean }
   | { kind: "clip"; src: string; poster: string; w: number; h: number; seconds: number; name: T; cap: T }
   | { kind: "youtube"; video: Video; lang?: "es"; cap: T };
-export type NewsVisuals = { hero: Extract<NewsMedia, { kind: "clip" }>; items: NewsMedia[]; og: string };
+export type NewsVisuals = { hero: Extract<NewsMedia, { kind: "clip" }>; items: NewsMedia[]; og: string; /** Replaces DEMO_NOTE when the business shown is not the demo client. */ note?: T };
 
 const BLOB = "https://dd1i7xitwfeh3eiq.public.blob.vercel-storage.com/sample-ads";
 const SPOT = {
@@ -25,9 +25,30 @@ export const DEMO_NOTE: T = {
   es: "Se muestra con Saguaro Smile Studio, un consultorio dental ficticio que usamos como cliente de demostración.",
 };
 
-const P = "free-ad-planner", S = "meet-sol", E = "advertising-in-spanish", R = "sales-partner-program";
+const P = "free-ad-planner", S = "meet-sol", E = "advertising-in-spanish", R = "sales-partner-program", A = "ad-plans-in-chatgpt-claude-perplexity";
 
 export const VISUALS: Record<string, NewsVisuals> = {
+  [A]: {
+    og: `/news/${A}/og.jpg`,
+    note: {
+      en: "Shown with The Black Executive Journal, a business owned by the DSP Connect founder, in Claude. The owner’s email is blurred.",
+      es: "Se muestra con The Black Executive Journal, un negocio del fundador de DSP Connect, en Claude. El correo del dueño está difuminado.",
+    },
+    hero: { kind: "clip", src: `/news/${A}/demo.mp4`, poster: `/news/${A}/demo.jpg`, w: 1280, h: 720, seconds: 82,
+      name: { en: "DSP Connect inside Claude, start to finish", es: "DSP Connect dentro de Claude, de principio a fin" },
+      cap: { en: "From adding the connector to your ad plan, sample ads, TV commercial and launch. Play it below with narration.", es: "Desde agregar el conector hasta su plan, los anuncios de muestra, el comercial de TV y el lanzamiento. Véalo abajo con narración (en inglés)." } },
+    items: [
+      { kind: "clip", src: `/news/${A}/demo.mp4`, poster: `/news/${A}/demo.jpg`, w: 1280, h: 720, seconds: 82,
+        name: { en: "The full demo, with narration", es: "La demostración completa, con narración (en inglés)" },
+        cap: { en: "Press play, with sound.", es: "Dele play, con sonido." } },
+      img(A, "plan", 1280, 720, { en: "An ad plan in a Claude chat, with channels, budget split and the job of each channel", es: "Un plan de anuncios en un chat de Claude, con canales, reparto del presupuesto y la función de cada canal" },
+        { en: "The plan comes back in the chat in about 30 seconds.", es: "El plan llega al chat en unos 30 segundos." }, true),
+      img(A, "sample-ads", 1280, 720, { en: "Sample banner ads designed in the business’s own brand", es: "Banners de muestra diseñados con la marca del negocio" },
+        { en: "Sample banners in every standard size, from the business’s own website.", es: "Banners de muestra en todos los tamaños estándar, a partir del sitio web del negocio." }, true),
+      img(A, "launch", 1280, 720, { en: "Claude asking the owner to agree to the terms and refund policy before launch", es: "Claude pide al dueño aceptar los términos y la política de reembolsos antes de lanzar" },
+        { en: "Launching starts with the owner agreeing to the terms. Nothing is charged in the chat.", es: "Lanzar empieza con el dueño aceptando los términos. No se cobra nada en el chat." }),
+    ],
+  },
   [P]: {
     og: `/news/${P}/og.jpg`,
     hero: clip(P, "walkthrough", 37, { en: "The free ad planner, start to finish", es: "El planificador de anuncios gratis, de principio a fin" },
