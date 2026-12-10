@@ -1,0 +1,32 @@
+{
+  "name": "dsp-connect",
+  "version": "1.0.0",
+  "description": "Free ad plans, sample ads and a 15-second TV commercial for businesses of any size, written from the business's website.",
+  "author": { "name": "DSP Connect", "email": "hello@mail.getdspconnect.com", "url": "https://getdspconnect.com" },
+  "homepage": "https://getdspconnect.com",
+  "keywords": ["advertising", "streaming TV ads", "CTV", "TV commercial", "ad plan", "marketing plan", "small business", "programmatic", "banner ads", "local advertising"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "DSP Connect",
+        "shortDescription": "Free ad plans and TV ads",
+        "longDescription": "DSP Connect plans and runs streaming TV (CTV) and online advertising for business owners, from a single shop to a franchise. Share your website and where your customers are, and DSP Connect writes your ad plan and strategy: which channels fit (streaming TV, online video, display, native and retargeting), how to split your budget in dollars, who to reach, the ads you need and how results are counted.\n\nWith the plan, DSP Connect designs sample ads in your own brand, using your logo, colors and photos: banner ads in 6 standard sizes in three design directions, and a 15-second TV commercial with its narration script. The plan is emailed to you and saved to your plan page on getdspconnect.com, where you can open your account when you're ready.\n\nNo sign-in needed to make a plan. Available in English and Spanish. Advertising can't guarantee results; the plan explains what each channel is for and how results are counted.",
+        "developerName": "DSP Connect",
+        "category": "Business",
+        "websiteURL": "https://getdspconnect.com",
+        "supportURL": "https://getdspconnect.com/answers/dsp-connect-in-chatgpt-claude-perplexity",
+        "privacyPolicyURL": "https://getdspconnect.com/privacy",
+        "termsOfServiceURL": "https://getdspconnect.com/terms",
+        "defaultPrompt": [
+          "Make me an ad plan for my business",
+          "How can I get my business on streaming TV?",
+          "I want a TV commercial for my restaurant",
+          "Show me the sample ads for my plan"
+        ],
+        "brandColor": "#0A4FD6",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      }
+    }
+  }
+}

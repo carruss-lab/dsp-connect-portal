@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "dsp-connect": {
+      "type": "streamable-http",
+      "url": "https://getdspconnect.com/api/mcp?client=chatgpt",
+      "extensions": { "com.openai": { "auth": { "type": "none" } } }
+    }
+  }
+}
