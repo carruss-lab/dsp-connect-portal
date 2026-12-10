@@ -20,6 +20,6 @@ export function trackPurchase(id: string, value: number) {
 }
 
 /** A step toward a lead that is not a form yet: someone started the free planner from a page, or opened Sol. */
-export function trackStep(name: "planner_start" | "sol_open", where: string) {
+export function trackStep(name: "planner_start" | "sol_open" | "mcp_copy" | "mcp_add", where: string) {
   g()?.("event", name, { where });
 }

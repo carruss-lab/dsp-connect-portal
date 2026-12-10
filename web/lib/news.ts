@@ -72,7 +72,7 @@ export const NEWS: NewsPost[] = [
         ["Can I get a TV commercial this way?", "Yes. Every plan comes with a 15-second sample commercial in your brand. Your final commercials, with music and the voice you choose, are made once your account is funded."],
         ["How much does it cost to launch?", `Accounts start from a $${MIN_BUDGET} ad budget. ${FEE}`],
       ],
-      cta: [["Set it up in your AI assistant", "/answers/dsp-connect-in-chatgpt-claude-perplexity"], ["Get your free ad plan", "/planner"]],
+      cta: [["Set it up in your AI assistant", "/answers/dsp-connect-in-chatgpt-claude-perplexity#add"], ["Get your free ad plan", "/planner"]],
       keywords: ["ad plan in ChatGPT", "advertising plan with Claude", "Perplexity advertising plan", "AI ad planner", "make a TV commercial with AI assistant", "streaming TV ads for small business", "MCP advertising connector", "AI agent advertising", "free ad plan for my business"],
     },
     es: {
@@ -109,7 +109,7 @@ export const NEWS: NewsPost[] = [
         ["¿Necesito una cuenta?", "No. Usted da su sitio web y su correo, y el plan se guarda en su correo."],
         ["¿Cuánto cuesta lanzar?", `Las cuentas empiezan con un presupuesto de anuncios de $${MIN_BUDGET}. ${FEE_ES}`],
       ],
-      cta: [["Configúrelo en su asistente de IA", "/answers/dsp-connect-in-chatgpt-claude-perplexity"], ["Reciba su plan de anuncios gratis", "/planner"]],
+      cta: [["Configúrelo en su asistente de IA", "/answers/dsp-connect-in-chatgpt-claude-perplexity#add"], ["Reciba su plan de anuncios gratis", "/planner"]],
       keywords: ["plan de anuncios en ChatGPT", "plan de publicidad con Claude", "planificador de anuncios con IA", "comercial de TV con asistente de IA", "publicidad en TV por streaming para pequeños negocios"],
     },
   },
