@@ -1,5 +1,6 @@
 "use client";
 import AdminSlack from "./AdminSlack";
+import Link from "next/link";
 import { createClient, type Session } from "@supabase/supabase-js";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { fieldLabel } from "@/lib/brief";
@@ -220,6 +221,7 @@ export default function Admin() {
         <h1 className="h2" style={{ fontSize: 26 }}>Back office</h1>
         <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
           <span className="small">{session.user.email}</span>
+          <Link className="btn btn-line" href="/partner/practice">Sales call practice</Link>
           <button className="btn btn-line" onClick={load}>Refresh</button>
           <button className="btn btn-line" onClick={() => supabase.auth.signOut()}>Sign out</button>
         </div>

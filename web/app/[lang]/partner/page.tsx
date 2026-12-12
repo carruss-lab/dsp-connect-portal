@@ -246,6 +246,15 @@ function Selling({ code, me, company, credited, clients, training, trained, toda
 
       <ProspectPrep me={me} planLink={`${L("/planner")}?p=${code}`} demoLink={`${L("/demo")}?p=${code}`} />
 
+      <section className="card card-strong stack g12" aria-labelledby="practice-h">
+        <div className="eyebrow">{t("New", "Nuevo")}</div>
+        <h2 id="practice-h" className="h3">{t("Practise the call before you make it", "Practique la llamada antes de hacerla")}</h2>
+        <p className="p" style={{ margin: 0 }}>{t(
+          "Talk out loud with a business owner who pushes back on price, results, timing and trust. A coach scores you out of 100 against the Operating Rules and tells you exactly what to say better. Twenty objections, eight owners, three levels.",
+          "Hable en voz alta con un dueño de negocio que pone resistencia sobre el precio, los resultados, el momento y la confianza. Un coach lo califica sobre 100 según las Reglas de Operación y le dice exactamente qué decir mejor. Veinte objeciones, ocho dueños, tres niveles.")}</p>
+        <div><a className="btn btn-blue" href={localePath("/partner/practice", lang)}>{t("Open sales call practice", "Abrir la práctica de llamadas")}</a></div>
+      </section>
+
       <section className="card stack g16" aria-labelledby="planner-h">
         <h2 id="planner-h" className="h3">{t("Your sales tool: the free ad planner", "Su herramienta de ventas: el planificador de anuncios gratis")}</h2>
         <p className="p">{lang === "es"
