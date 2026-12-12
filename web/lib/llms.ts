@@ -45,6 +45,7 @@ Sol works 24 hours a day in the website chat, by email and in each client's priv
 - During setup, only the next step. It guides the owner through adding their tracking tag one small step at a time (steps for WordPress, Shopify, Wix, Squarespace, Webflow, BigCommerce and Google Tag Manager), checks the website and ticks the step off, or writes the message for whoever looks after the site. It never asks for a website password.
 - Once ads are live, change requests (new wording, a new offer) go to the team, and nothing new runs until the owner approves it.
 - For Sales Partners, "Prepare for a prospect" in the partner portal, plus onboarding, payouts and client questions.
+- Sales Partners and their reps also get sales call practice in the partner portal. It is a live voice role play with a business owner who raises real objections (20 objections, 8 kinds of business, three levels), and a coach scores each call out of 100 and coaches them on what to improve.
 Sol never promises results and never tells anyone to spend more. Anything that needs a person goes to the DSP Connect team with the details.
 
 ## Use DSP Connect inside AI assistants and agents (MCP)
