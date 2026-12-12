@@ -10,7 +10,7 @@ import { GROUPS, HOUSE_RULES, LEVELS, NEXT_STEPS, PERSONAS, RUBRIC, SCENARIOS, p
  */
 type Turn = { role: "seller" | "owner"; text: string };
 type Feedback = { worked: string[]; missed: string[]; better: string; summary: string };
-type Result = { score: number; parts: Record<string, number>; feedback: Feedback; saved?: boolean };
+type Result = { score: number; parts: Record<string, number>; feedback: Feedback; saved?: boolean; broken?: string };
 type Row = { id: string; name: string; mine: boolean; scenario: string; persona: string; level: Level; score: number; created_at: string; parts: Record<string, number>; feedback: Feedback };
 
 // Staff signed in to the back office send their sign-in token; partners and reps are known by their portal cookie.
@@ -304,6 +304,7 @@ function ScoreCard({ r }: { r: Result }) {
       <div className="stack g8">{RUBRIC.map((x) => (
         <div key={x.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 14 }}><span>{x.label}</span><b>{r.parts[x.id] ?? 0} / {x.points}</b></div>
       ))}</div>
+      {r.broken && <div className="note note-err"><b>Operating Rule broken</b> You said &ldquo;{r.broken}&rdquo;</div>}
       {r.feedback.worked.length > 0 && <div><b className="p">What worked</b><ul className="list" style={{ marginTop: 4 }}>{r.feedback.worked.map((x) => <li key={x}>{x}</li>)}</ul></div>}
       {r.feedback.missed.length > 0 && <div><b className="p">What to work on</b><ul className="list" style={{ marginTop: 4 }}>{r.feedback.missed.map((x) => <li key={x}>{x}</li>)}</ul></div>}
       {r.feedback.better && <div><b className="p">Try saying it this way</b><p className="p" style={{ margin: "4px 0 0" }}>{r.feedback.better}</p></div>}
