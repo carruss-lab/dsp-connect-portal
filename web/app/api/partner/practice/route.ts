@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { session } from "@/lib/partner";
-import { secretRpc } from "@/lib/server";
+import { rest, secretRpc } from "@/lib/server";
 import { LEVELS, RUBRIC, personaById, scenarioById, type Level } from "@/lib/practice";
 import { CARTESIA_VERSION, SAMPLE_RATE, TTS_MODEL, VOICES, agentToken, callAgent, cartesiaKey, coachVariables, ownerVariables } from "@/lib/practiceAgents";
 import { MIN_BUDGET } from "@/lib/site";
@@ -10,7 +10,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 /**
- * Sales call practice for approved Authorized Sales Partners and the active reps on their teams. Nobody else.
+ * Sales call practice for approved Authorized Sales Partners and the active reps on their teams, and for DSP Connect
+ * staff signed in to the back office (to try it and coach). Nobody else. Staff runs are scored but never saved.
  *
  *   tts   { text, voice }                                        → audio/mpeg (model answers read aloud)
  *   call  { mode: "owner", scenario, persona, level }             → { agent, token, rate } to open a role play
@@ -33,13 +34,21 @@ export async function POST(req: Request) {
   const action = String(body.action ?? "");
 
   const s = await session();
-  if (!/^[0-9a-f]{64}$/.test(s)) return fail("Please sign in again.", 401);
-  const allowed = await secretRpc<boolean>("practice_allowed", { p_session: s }).catch(() => false);
-  if (!allowed) return fail("Practice is for approved Sales Partners and their teams.", 403);
+  const partner = /^[0-9a-f]{64}$/.test(s) && (await secretRpc<boolean>("practice_allowed", { p_session: s }).catch(() => false));
+  let staff = false;
+  if (!partner) {
+    const jwt = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
+    if (jwt) {
+      const r = await rest("rpc/am_i_staff", { method: "POST", body: "{}", jwt }).catch(() => null);
+      staff = !!r && r.ok && (await r.json()) === true;
+    }
+  }
+  if (!partner && !staff) return fail("Practice is for approved Sales Partners and their teams.", 403);
+  const who = partner ? s : `staff:${(req.headers.get("authorization") || "").slice(-24)}`;
 
   try {
     if (action === "list") {
-      const rows = await secretRpc<unknown[]>("practice_list", { p_session: s }).catch(() => []);
+      const rows = partner ? await secretRpc<unknown[]>("practice_list", { p_session: s }).catch(() => []) : [];
       return NextResponse.json({ rows });
     }
 
@@ -69,9 +78,9 @@ export async function POST(req: Request) {
     if (action === "call") {
       if (!cartesiaKey()) return fail("Voice practice isn't switched on yet. Check back soon.", 503);
       const now = Date.now();
-      const mine = (used.get(s) || []).filter((t) => now - t < 3_600_000);
+      const mine = (used.get(who) || []).filter((t) => now - t < 3_600_000);
       if (mine.length >= PER_HOUR) return fail("You've practised a lot this hour. Take a short break and try again.", 429);
-      used.set(s, [...mine, now]);
+      used.set(who, [...mine, now]);
       if (body.mode === "coach") {
         if (!turns.some((t) => t.role === "seller")) return fail("Say something in the role play first.");
         const transcript = turns.map((t) => `${t.role === "seller" ? "PARTNER" : persona.owner.toUpperCase()}: ${t.text}`).join("\n");
@@ -92,7 +101,7 @@ export async function POST(req: Request) {
       const list = (v: unknown) => (Array.isArray(v) ? v : []).slice(0, 3).map((x) => clean(x, 300)).filter(Boolean);
       const feedback = { worked: list(fb.worked), missed: list(fb.missed), better: clean(fb.better, 900), summary: clean(fb.summary, 300) };
       let id: string | null = null;
-      try {
+      if (partner) try {
         id = await secretRpc<string>("practice_save", {
           p_session: s, p_scenario: scenario.id, p_persona: persona.id, p_level: level,
           p_score: score, p_parts: parts, p_feedback: feedback, p_turns: turns,

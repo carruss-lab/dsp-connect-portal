@@ -13,8 +13,12 @@ type Feedback = { worked: string[]; missed: string[]; better: string; summary: s
 type Result = { score: number; parts: Record<string, number>; feedback: Feedback; saved?: boolean };
 type Row = { id: string; name: string; mine: boolean; scenario: string; persona: string; level: Level; score: number; created_at: string; parts: Record<string, number>; feedback: Feedback };
 
+// Staff signed in to the back office send their sign-in token; partners and reps are known by their portal cookie.
+let staffToken = "";
 async function api<T>(action: string, extra: Record<string, unknown> = {}, raw = false): Promise<T> {
-  const res = await fetch("/api/partner/practice", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, ...extra }) });
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (staffToken) headers.Authorization = `Bearer ${staffToken}`;
+  const res = await fetch("/api/partner/practice", { method: "POST", headers, body: JSON.stringify({ action, ...extra }) });
   if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error((j as { error?: string }).error ?? "Something went wrong."); }
   return (raw ? res.blob() : res.json()) as Promise<T>;
 }
@@ -42,11 +46,14 @@ const personaName = (id: string) => { const p = personaById(id); return p ? `${p
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const ORDER: Group[] = ["price", "proof", "fit", "trust", "timing", "closing"];
 
-export default function Practice({ es }: { es: boolean }) {
+export default function Practice({ es, token }: { es: boolean; token?: string }) {
+  // Set before any call: every call starts from a tap, after this has run.
+  useEffect(() => { staffToken = token ?? ""; }, [token]);
   const [tab, setTab] = useState<"library" | "play" | "scores">("library");
   const [pick, setPick] = useState<string>(SCENARIOS[0].id);
   return (
     <div className="stack g24">
+      {token && <p className="note" style={{ background: "var(--chip)" }}>You&rsquo;re in as DSP Connect staff. Everything works the same as for a partner, but your scores aren&rsquo;t saved.</p>}
       {es && <p className="note" style={{ background: "var(--chip)" }}>La práctica por voz está en inglés por ahora. Los escenarios en español llegarán pronto.</p>}
       <div role="tablist" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {([["library", "Objections"], ["play", "Role play"], ["scores", "Scores"]] as const).map(([k, l]) => (
@@ -55,7 +62,7 @@ export default function Practice({ es }: { es: boolean }) {
       </div>
       {tab === "library" && <Library onPractice={(id) => { setPick(id); setTab("play"); }} />}
       {tab === "play" && <RolePlay initial={pick} />}
-      {tab === "scores" && <Scores />}
+      {tab === "scores" && (token ? <p className="note" style={{ background: "var(--ground)" }}>Staff runs aren&rsquo;t saved. Partners see their own and their team&rsquo;s scores here.</p> : <Scores />)}
     </div>
   );
 }
