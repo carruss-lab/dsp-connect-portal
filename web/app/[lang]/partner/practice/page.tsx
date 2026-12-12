@@ -47,9 +47,10 @@ export default async function PracticePage() {
         </div>
         {allowed
           ? <Practice es={lang === "es"} />
-          : <p className="note" style={{ background: "var(--ground)" }}>{t(
+          // Not approved yet: staff signed in to the back office in this browser still get in; anyone else is told when it opens.
+          : <StaffPractice signIn={localePath("/partner", lang)} notYet={t(
               "Practice opens as soon as your partnership is approved, once your agreement is signed and Stripe has verified your payout account.",
-              "La práctica se abre en cuanto se apruebe su asociación, cuando su acuerdo esté firmado y Stripe haya verificado su cuenta de pagos.")}</p>}
+              "La práctica se abre en cuanto se apruebe su asociación, cuando su acuerdo esté firmado y Stripe haya verificado su cuenta de pagos.")} />}
       </main>
     </>
   );
