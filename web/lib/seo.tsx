@@ -121,7 +121,7 @@ export const PARTNER_PROGRAM: Node = {
   serviceType: "Independent sales partner program", provider: ref(ID.org), url: `${SITE_URL}/partners`,
   areaServed: AREA_SERVED,
   audience: { "@type": "BusinessAudience", name: "ISOs, merchant-services agents and independent sales representatives who call on local businesses" },
-  description: `Independent individuals and companies refer local businesses to DSP Connect and earn ${PARTNER_PCT}% of their clients' qualified ad spend, with residuals for as long as the client's account is open. Commission only; no fee to join.`,
+  description: `Independent individuals and companies refer local businesses to DSP Connect and earn ${PARTNER_PCT}% of their clients' qualified ad spend, with residuals for as long as the client's account is open. Commission only; no fee to join. Partners and their teams get a training course and private sales call practice, a live voice role play with business owners and a coach that scores each call.`,
   isRelatedTo: ref(ID.ads),
   offers: {
     "@type": "Offer", url: `${SITE_URL}/partners#apply`, price: 0, priceCurrency: "USD", availability: "https://schema.org/InStock", seller: ref(ID.org),

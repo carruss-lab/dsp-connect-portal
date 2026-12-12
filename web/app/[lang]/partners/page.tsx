@@ -32,13 +32,13 @@ export default async function Partners() {
     ["Solicite", "Cuéntenos a quién le vende hoy. Toma tres minutos."],
     ["Firme su acuerdo", "Su enlace de inscripción llega por correo de inmediato. Firme su Acuerdo de Socio de Ventas en línea, como persona o por su empresa."],
     ["Verifíquese con Stripe", "Configure sus pagos diarios con Stripe, que verifica su identidad y sus datos bancarios. Cuando Stripe lo verifica, queda aprobado automáticamente."],
-    ["Capacítese", "Un curso corto sobre el producto, la demo, la conversación y las reglas."],
+    ["Capacítese", "Un curso corto sobre el producto, la demo, la conversación y las reglas, y práctica de llamadas por voz con un coach que califica cada una."],
     ["Venda y gane", `Los clientes abren su cuenta con su enlace. Usted gana el ${PARTNER_PCT}% de lo que gastan, mientras sigan gastando.`],
   ] : [
     ["Apply", "Tell us who you sell to today. It takes three minutes."],
     ["Sign your agreement", "Your enrollment link arrives by email right away. Sign your Sales Partner Agreement online, as yourself or for your company."],
     ["Verify with Stripe", "Set up daily payouts with Stripe, which verifies your identity and bank details. Once Stripe verifies you, you are approved automatically."],
-    ["Train", "A short course on the product, the demo, the conversation and the rules."],
+    ["Train", "A short course on the product, the demo, the conversation and the rules, plus live voice call practice with a coach who scores every call."],
     ["Sell and earn", `Clients open their account through your link. You earn ${PARTNER_PCT}% of what they spend, for as long as they spend.`],
   ];
   const WHY = es ? [
@@ -91,6 +91,31 @@ export default async function Partners() {
             : ["Type in the owner's website and get a streaming TV and programmatic plan for their business.", "Minutes later, the plan comes with sample banner ads and commercials in the owner's own brand.", "Walk them through it in the demo account and build the campaign together.", "Your planner link credits every plan and sign-up to you, even if they finish later on their own.", "No advertising experience needed, and no promises: the plan never predicts results."]} />
 
         <SampleAdsPromo audience="partners" id="sample-ads" />
+
+        <section className="section band" aria-labelledby="trainer-h"><div className="wrap stack g32">
+          <div className="stack g12" style={{ maxWidth: 760 }}>
+            <div className="eyebrow">{t("New · Sales call practice", "Nuevo · Práctica de llamadas de venta")}</div>
+            <h2 id="trainer-h" className="h2">{t("Rehearse every objection before you meet the owner.", "Ensaye cada objeción antes de reunirse con el dueño.")}</h2>
+            <p className="lead">{t(
+              "Your partner portal includes a full sales trainer. Talk out loud with a business owner who pushes back the way real owners do, then get scored and coached. You don't need advertising experience. You walk in ready.",
+              "Su portal de socio incluye un entrenador de ventas completo. Hable en voz alta con un dueño de negocio que pone resistencia como lo hacen los dueños reales, y luego reciba una calificación y coaching. No necesita experiencia en publicidad. Llega preparado.")}</p>
+          </div>
+          <div className="grid cols-3">
+            {(es ? [
+              ["20 objeciones reales", "Precio, resultados, encaje, confianza, momento y cierre. Cada una con lo que hay detrás, cómo manejarla, qué nunca decir y una respuesta modelo que puede escuchar."],
+              ["Role play en vivo por voz", "Ocho dueños de negocio, del dentista al concesionario de autos y la firma de abogados, en tres niveles de dificultad. Responden en su propia voz y reaccionan a lo que usted dice."],
+              ["Una calificación sobre 100", "Un coach califica cada llamada en escuchar, encontrar la preocupación real, responder con precisión, las reglas y el siguiente paso, y lo orienta sobre qué mejorar."],
+            ] : [
+              ["20 real objections", "Price, results, fit, trust, timing and closing. Each one comes with what's behind it, how to handle it, what never to say and a model answer you can hear."],
+              ["Live voice role play", "Eight business owners, from a dentist to a car dealer to a law firm, at three levels of difficulty. They answer in their own voice and react to what you say."],
+              ["A score out of 100", "A coach scores every call on listening, finding the real concern, answering accurately, the rules and the next step, then coaches you on what to improve."],
+            ]).map(([h, d]) => <div className="card stack g8" key={h}><h3 className="h3">{h}</h3><p className="p" style={{ fontSize: 14 }}>{d}</p></div>)}
+          </div>
+          <p className="p" style={{ margin: 0 }}>{t(
+            "Company partners get it for every rep on their team, and see the team's scores in one place.",
+            "Los socios que son empresas lo tienen para cada representante de su equipo, y ven las calificaciones del equipo en un solo lugar.")}{" "}
+            <a href="#apply">{t("Apply to get access", "Solicite acceso")}</a></p>
+        </div></section>
 
         <CaseStudySlider cards={caseCards(lang)} title={t("Results you can show your clients.", "Resultados que puede mostrarles a sus clientes.")} lead={t("Real campaigns with real numbers, client names withheld. Send a prospect the one that fits their business.", "Campañas reales con cifras reales, sin nombres de clientes. Envíele a cada prospecto el caso que va con su negocio.")} />
 
