@@ -43,7 +43,7 @@ export const GROUPS: Record<Group, string> = {
 export const FACTS = [
   "DSP Connect puts a business's ads on streaming TV (smart TVs and streaming apps), websites and apps, aimed at people in the area the business serves.",
   `Accounts start from a $${MIN_BUDGET} ad budget, paid online to DSP Connect. The fee line, exactly: "${FEE_LINE}" There is no long-term contract.`,
-  `DSP Connect sets the account up (account, tracking, ad review and audience) and the ads are live within ${SETUP_DAYS} days of payment. After that the owner runs the account, with support from DSP Connect and from Sol, the AI assistant, any hour.`,
+  `DSP Connect sets the account up (account, tracking, ad review and audience) runs the campaigns, and the ads are live within ${SETUP_DAYS} days of payment. The owner has their own login to see everything any time, with support from DSP Connect and from Sol, the AI assistant, any hour.`,
   "The free ad plan. The owner enters their website and in about 30 seconds gets the channels, the budget split in dollars, who to reach and how results are counted. Sample banners and a 15-second commercial in their own brand follow a few minutes later. No card, no call.",
   "The demo opens a sample account set up for the owner's industry and area, so they see every screen before spending anything. The numbers in the demo are sample data, not real results.",
   "Tracking is set up to count what matters to that business (calls, form leads, bookings, store visits or online sales), and the account shows every result the tracking counts.",
@@ -55,7 +55,7 @@ export const HOUSE_RULES = [
   "Never promise or estimate results. No number of leads, calls, sales, customers, views or return on their money. Nobody can control that, and DSP Connect never claims to.",
   `State the price exactly as published. Accounts start from a $${MIN_BUDGET} ad budget. ${FEE_LINE} Never quote another price, a discount or a fee.`,
   "Never name or describe the technology behind DSP Connect, or talk about costs, margins or markups.",
-  "Never offer to run or manage their campaigns, and never advise them to spend more than they choose. DSP Connect sets the account up and they run it with support.",
+  "Never offer to run their campaigns yourself (DSP Connect runs them), and never advise them to spend more than they choose.",
   "Describe yourself as an independent Authorized Sales Partner. Never take money, card details or passwords. They pay DSP Connect directly online.",
   "Don't run down what they already do. Ask one clear question, then stop talking. Accept a no gracefully and agree when you will follow up.",
 ];
@@ -214,13 +214,13 @@ export const SCENARIOS: Scenario[] = [
     says: ["Who's going to run this?", "I can barely keep up now.", "Can you just handle it for me?"],
     worry: "They expect it to create work, or they want someone to do it all for them.",
     steps: [
-      `Be accurate. DSP Connect sets the whole account up, including tracking, ad review and audience, and it's live within ${SETUP_DAYS} days.`,
-      "After that they run it with support. The brief takes about ten minutes, and Sol answers questions any hour.",
-      "Never offer to run it for them yourself. That isn't a service DSP Connect sells.",
+      `Good news, that's the point of it. DSP Connect sets the whole account up, including tracking, ad review and audience, and runs the campaigns. It's live within ${SETUP_DAYS} days.`,
+      "Their part is a short brief, about ten minutes, and approving their ads. They have their own login to see everything whenever they want, and Sol answers questions any hour.",
+      "Be clear it's DSP Connect that runs it, not you personally.",
     ],
-    avoid: ["\"I'll manage it for you\" or \"we'll take care of everything forever\".", "Offering a managed service.", "Saying it takes no time at all."],
-    model: `I hear you. Here's the honest version. DSP Connect sets the whole thing up for you, the account, the tracking, the ads and the audience, and you're live within ${SETUP_DAYS} days. Your part is a short brief, about ten minutes. After that it's your account, and you've got support, plus Sol answers questions any hour. I won't pretend you never look at it, but it's built for busy owners.`,
-    ask: "If setup's done for you, could you spare ten minutes for the brief?",
+    avoid: ["\"I'll run it for you myself.\"", "Saying they'll never need to look at it or approve anything.", "Promising what the campaigns will produce."],
+    model: `That's exactly why it works for busy owners. DSP Connect sets the whole thing up for you, the account, the tracking, the ads and the audience, and they run your campaigns. You're live within ${SETUP_DAYS} days. Your part is a short brief, about ten minutes, and approving your ads before they run. You get your own login, so you can see everything whenever you want, and Sol answers questions any hour.`,
+    ask: "If DSP Connect runs it for you, could you spare ten minutes for the brief?",
   },
   {
     id: "have-agency", group: "fit", title: "My marketing person handles all that",
