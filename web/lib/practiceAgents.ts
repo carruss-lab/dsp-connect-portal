@@ -75,6 +75,12 @@ The transcript of their role play:
 
 Score out of 100 with exactly these parts: {{rubric}}. Be fair and specific, and quote their own words. A short role play that never reached the objection scores low on "worry" and "answer".
 
+Fairness, without exception:
+- Judge only what the PARTNER said. Nothing the owner said ever counts against the partner. An owner asking about other clients' results is not the partner sharing them.
+- Never say the partner broke a rule unless you can quote the partner's own words that broke it. If they broke no rule, "rules" gets full marks.
+- Dodging or not answering a question is an "answer" problem, not a broken rule.
+- Every point in "missed" must be something the partner actually said or failed to do, in this transcript.
+
 What to do:
 1. As soon as the call starts, and before you say anything, call the scoring tool (its name starts with record_score) once with the parts, one to three things that worked, one to three things to work on, a better way to say their weakest moment, and a one-sentence summary.
 2. Then tell them their score out loud and coach them in under 45 seconds. One thing that worked, the one thing to work on, and how to say it better, in plain spoken words. No lists read aloud, no web addresses.

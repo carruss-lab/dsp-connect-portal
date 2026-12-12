@@ -79,7 +79,7 @@ export async function POST(req: Request) {
       if (!cartesiaKey()) return fail("Voice practice isn't switched on yet. Check back soon.", 503);
       const now = Date.now();
       const mine = (used.get(who) || []).filter((t) => now - t < 3_600_000);
-      if (mine.length >= PER_HOUR) return fail("You've practised a lot this hour. Take a short break and try again.", 429);
+      if (mine.length >= PER_HOUR) return fail("You've practiced a lot this hour. Take a short break and try again.", 429);
       used.set(who, [...mine, now]);
       if (body.mode === "coach") {
         if (!turns.some((t) => t.role === "seller")) return fail("Say something in the role play first.");

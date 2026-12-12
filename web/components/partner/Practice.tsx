@@ -103,7 +103,7 @@ function Library({ onPractice }: { onPractice: (id: string) => void }) {
                     <p className="p" style={{ margin: 0 }}><b>Then ask</b> {s.ask}</p>
                     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                       <button className="btn btn-line" onClick={() => (playing === s.id ? (stopVoice(), setPlaying(null)) : hear(s))}>{playing === s.id ? "Stop" : "▶ Hear it"}</button>
-                      <button className="btn btn-blue" onClick={() => { stopVoice(); onPractice(s.id); }}>Practise this one</button>
+                      <button className="btn btn-blue" onClick={() => { stopVoice(); onPractice(s.id); }}>Practice this one</button>
                     </div>
                   </div>
                 )}

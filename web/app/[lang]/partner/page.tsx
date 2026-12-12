@@ -248,10 +248,10 @@ function Selling({ code, me, company, credited, clients, training, trained, toda
 
       <section className="card card-strong stack g12" aria-labelledby="practice-h">
         <div className="eyebrow">{t("New", "Nuevo")}</div>
-        <h2 id="practice-h" className="h3">{t("Practise the call before you make it", "Practique la llamada antes de hacerla")}</h2>
+        <h2 id="practice-h" className="h3">{t("Practice the call before you make it", "Practique la llamada antes de hacerla")}</h2>
         <p className="p" style={{ margin: 0 }}>{t(
-          "Talk out loud with a business owner who pushes back on price, results, timing and trust. A coach scores you out of 100 against the Operating Rules and tells you exactly what to say better. Twenty objections, eight owners, three levels.",
-          "Hable en voz alta con un dueño de negocio que pone resistencia sobre el precio, los resultados, el momento y la confianza. Un coach lo califica sobre 100 según las Reglas de Operación y le dice exactamente qué decir mejor. Veinte objeciones, ocho dueños, tres niveles.")}</p>
+          "Talk out loud with a business owner who pushes back on price, results, timing and trust. A coach scores you out of 100 against the Operating Rules and coaches you on what to improve. Twenty objections, eight owners, three levels.",
+          "Hable en voz alta con un dueño de negocio que pone resistencia sobre el precio, los resultados, el momento y la confianza. Un coach lo califica sobre 100 según las Reglas de Operación y lo orienta sobre qué mejorar. Veinte objeciones, ocho dueños, tres niveles.")}</p>
         <div><a className="btn btn-blue" href={localePath("/partner/practice", lang)}>{t("Open sales call practice", "Abrir la práctica de llamadas")}</a></div>
       </section>
 
