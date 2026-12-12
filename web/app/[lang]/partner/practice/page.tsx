@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import { redirect } from "next/navigation";
+import Practice from "@/components/partner/Practice";
+import { loadPortal } from "@/lib/partner";
+import { getLang } from "@/lib/lang";
+import { localePath, tr } from "@/lib/i18n";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: tr(await getLang())("Sales call practice", "Práctica de llamadas de venta"), robots: { index: false, follow: false } };
+}
+export const dynamic = "force-dynamic";
+
+const OPEN = ["admitted", "active"];
+
+// Sales call practice, inside the partner portal. Approved Sales Partners and the active reps on their teams only.
+// Not linked from any public page, not in the sitemap, and never indexed.
+export default async function PracticePage() {
+  const lang = await getLang(); const t = tr(lang);
+  const portal = await loadPortal();
+  if (!portal) redirect(localePath("/partner", lang));
+  const allowed = portal.role === "owner" ? OPEN.includes(portal.partner.status) : OPEN.includes(portal.company.status);
+  const name = portal.role === "owner" ? portal.partner.name : portal.member.name;
+  return (
+    <>
+      <header className="header"><div className="wrap">
+        <span className="brand"><Image src="/logo.png" alt="" width={30} height={30} />DSP Connect</span>
+        <span className="small" style={{ flexGrow: 1 }}>{t("Sales Partner portal", "Portal del Socio de Ventas")}</span>
+        <span className="small">{name}</span>
+      </div></header>
+      <main className="wrap narrow stack g24" style={{ padding: "40px 32px 80px", maxWidth: 920 }}>
+        <a href={localePath("/partner", lang)} className="small">← {t("Back to your portal", "Volver a su portal")}</a>
+        <div className="stack g12">
+          <div className="eyebrow">{t("Training", "Capacitación")}</div>
+          <h1 className="h1" style={{ fontSize: "clamp(30px,4vw,42px)" }}>{t("Sales call practice", "Práctica de llamadas de venta")}</h1>
+          <p className="lead" style={{ maxWidth: 720 }}>{t(
+            "Learn the objections business owners raise, hear a strong answer, then practise out loud with an owner who pushes back. A coach scores every role play out of 100 and tells you exactly what to say better.",
+            "Aprenda las objeciones que plantean los dueños de negocios, escuche una buena respuesta y practique en voz alta con un dueño que pone resistencia. Un coach califica cada práctica sobre 100 y le dice exactamente qué decir mejor.")}</p>
+        </div>
+        {allowed
+          ? <Practice es={lang === "es"} />
+          : <p className="note" style={{ background: "var(--ground)" }}>{t(
+              "Practice opens as soon as your partnership is approved, once your agreement is signed and Stripe has verified your payout account.",
+              "La práctica se abre en cuanto se apruebe su asociación, cuando su acuerdo esté firmado y Stripe haya verificado su cuenta de pagos.")}</p>}
+      </main>
+    </>
+  );
+}
