@@ -83,7 +83,7 @@ export const CALL_SCRIPT: { step: string; say: string[] }[] = [
   ] },
   { step: "Explain how it works (3 minutes)", say: [
     `Accounts start from a $${MIN_BUDGET} ad budget, paid online to DSP Connect. ${FEE_LINE}`,
-    `DSP Connect does the setup (account, tracking, ad review and audience) and they are live within ${SETUP_DAYS} days. After that they run the account themselves, with support.`,
+    `DSP Connect does the setup (account, tracking, ad review and audience) runs the campaigns, and they are live within ${SETUP_DAYS} days. They have their own login to see everything, any time.`,
     "There is no long-term contract.",
   ] },
   { step: "One next step (2 minutes)", say: [
@@ -97,7 +97,7 @@ export const OBJECTIONS: { q: string; a: string }[] = [
   { q: "What does it cost?", a: `Accounts start from a $${MIN_BUDGET} ad budget. ${FEE_LINE} There is no long-term contract.` },
   { q: `Is $${MIN_BUDGET} enough?`, a: "It is the starting budget, and you choose what to spend. I will not tell you to spend more; the setup team will help you make the most of the budget you choose." },
   { q: "I already run Google or Facebook ads.", a: "This reaches people in other places: streaming TV, apps and websites. Many businesses use it alongside what they already run." },
-  { q: "Who runs the ads after setup?", a: "You do, with support. DSP Connect does the setup and helps you along the way, and your account shows everything." },
+  { q: "Who runs the ads after setup?", a: "DSP Connect does. We set everything up and run your campaigns, and you have your own login to see everything whenever you want." },
   { q: "Do I pay you?", a: "No. You pay DSP Connect directly through their website. I never handle your money or your card details." },
   { q: "What do you use to run the ads?", a: "DSP Connect's own platform. I am not able to go into the technology behind it, but the demo shows exactly what you get." },
 ];
@@ -186,7 +186,7 @@ export const CALL_SCRIPT_ES: { step: string; say: string[] }[] = [
   ] },
   { step: "Explique cómo funciona (3 minutos)", say: [
     `Las cuentas empiezan con un presupuesto publicitario de $${MIN_BUDGET}, pagado en línea a DSP Connect. ${FEE_LINE_ES}`,
-    `DSP Connect hace la configuración (cuenta, seguimiento, revisión de anuncios y audiencia) y está activo en ${SETUP_DAYS} días. Después, él maneja la cuenta con apoyo.`,
+    `DSP Connect hace la configuración (cuenta, seguimiento, revisión de anuncios y audiencia) y maneja las campañas, y está activo en ${SETUP_DAYS} días. El dueño tiene su propio acceso para ver todo, cuando quiera.`,
     "No hay contrato a largo plazo.",
   ] },
   { step: "Un siguiente paso (2 minutos)", say: [
@@ -200,7 +200,7 @@ export const OBJECTIONS_ES: { q: string; a: string }[] = [
   { q: "¿Cuánto cuesta?", a: `Las cuentas empiezan con un presupuesto publicitario de $${MIN_BUDGET}. ${FEE_LINE_ES} No hay contrato a largo plazo.` },
   { q: `¿Alcanzan $${MIN_BUDGET}?`, a: "Es el presupuesto inicial, y usted decide cuánto invertir. No le voy a decir que gaste más; el equipo de configuración le ayudará a aprovechar al máximo el presupuesto que elija." },
   { q: "Ya tengo anuncios en Google o Facebook.", a: "Esto llega a las personas en otros lugares: TV por streaming, apps y sitios web. Muchos negocios lo usan junto con lo que ya tienen." },
-  { q: "¿Quién maneja los anuncios después de la configuración?", a: "Usted, con apoyo. DSP Connect hace la configuración y le ayuda en el camino, y su cuenta le muestra todo." },
+  { q: "¿Quién maneja los anuncios después de la configuración?", a: "DSP Connect. Configuramos todo y manejamos sus campañas, y usted tiene su propio acceso para ver todo cuando quiera." },
   { q: "¿Le pago a usted?", a: "No. Usted le paga directamente a DSP Connect en su sitio web. Yo nunca manejo su dinero ni los datos de su tarjeta." },
   { q: "¿Qué usan para manejar los anuncios?", a: "La plataforma propia de DSP Connect. No puedo entrar en detalles de la tecnología, pero la demostración le muestra exactamente lo que recibe." },
 ];
