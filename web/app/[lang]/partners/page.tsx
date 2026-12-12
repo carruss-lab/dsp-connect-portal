@@ -42,15 +42,19 @@ export default async function Partners() {
     ["Sell and earn", `Clients open their account through your link. You earn ${PARTNER_PCT}% of what they spend, for as long as they spend.`],
   ];
   const WHY = es ? [
+    ["Entrenado antes de su primera llamada", "Practique en voz alta con dueños de negocio de IA, reciba una calificación sobre 100 y coaching sobre qué mejorar. Incluido para usted y su equipo."],
+    ["Las herramientas de venta ya están hechas", "Un plan de anuncios gratis y anuncios de muestra con la marca de cada dueño, más una cuenta de demostración. Usted llega con algo que mostrar."],
     ["Residuales de por vida", "Sigue ganando por cada cliente que trae mientras siga gastando, aunque usted deje de vender. Sin tope y sin fecha de fin."],
     ["Pagos diarios", "La comisión de cada día se deposita en su banco por Stripe después de 7 días de retención. Sin esperar a fin de mes."],
     ["Nada que cobrar ni facturar", "Los clientes le pagan directamente a DSP Connect a nuestros precios publicados. Usted nunca maneja dinero, datos de tarjeta ni facturas."],
-    ["Nosotros hacemos la configuración", `Sus clientes están activos en ${SETUP_DAYS} días después de pagar: cuenta, seguimiento, revisión de anuncios y audiencia, todo hecho por nosotros.`],
+    ["Nosotros hacemos la configuración", `Sus clientes están activos en ${SETUP_DAYS} días después de pagar. Nosotros hacemos la cuenta, el seguimiento, la revisión de anuncios y la audiencia.`],
   ] : [
+    ["Trained before your first call", "Practice out loud with AI business owners, get a score out of 100 and coaching on what to improve. Included for you and your team."],
+    ["The sales tools are already built", "A free ad plan and sample ads in each owner's own brand, plus a demo account. You walk in with something to show."],
     ["Residuals for life", "You keep earning on every client you bring for as long as they keep spending, even if you stop selling. No cap, no end date."],
     ["Paid daily", "Each day's commission is paid to your bank through Stripe after a 7-day hold. No waiting for month end."],
     ["Nothing to bill or collect", "Clients pay DSP Connect directly at our published prices. You never handle money, card details or invoices."],
-    ["We do the setup", `Your clients are live within ${SETUP_DAYS} days of paying: account, tracking, ad review and audience, done for them.`],
+    ["We do the setup", `Your clients are live within ${SETUP_DAYS} days of paying. We handle the account, tracking, ad review and audience.`],
   ];
   return (
     <>
@@ -71,7 +75,11 @@ export default async function Partners() {
             <h1 className="h1">{t(`Sell DSP Connect to the businesses you already call on. Earn ${PARTNER_PCT}% of what they spend, for life.`, `Venda DSP Connect a los negocios que ya visita. Gane el ${PARTNER_PCT}% de lo que gastan, de por vida.`)}</h1>
             <p className="lead" style={{ maxWidth: 600, fontWeight: 600, color: "var(--ink)" }}>{t("You make the introduction. We set up and run the ads.", "Usted hace la presentación. Nosotros configuramos y manejamos los anuncios.")}</p>
             <p className="lead" style={{ maxWidth: 600 }}>{t("Built for ISOs, merchant-services agents and local sales pros. You bring the relationships. We provide the product, the demo, the setup and the support, and pay you residuals for as long as your clients spend.", "Hecho para ISOs, agentes de servicios para comerciantes y vendedores locales. Usted pone las relaciones. Nosotros ponemos el producto, la demo, la configuración y el soporte, y le pagamos residuales mientras sus clientes sigan gastando.")}</p>
-            <div className="ticks"><span>{t(`${PARTNER_PCT}% of qualified ad spend`, `${PARTNER_PCT}% del gasto publicitario calificado`)}</span><span>{t("Residuals for life", "Residuales de por vida")}</span><span>{t("Paid daily", "Pagos diarios")}</span><span>{t("Individual or company", "Persona o empresa")}</span></div>
+            <div className="ticks"><span>{t(`${PARTNER_PCT}% of qualified ad spend`, `${PARTNER_PCT}% del gasto publicitario calificado`)}</span><span>{t("Residuals for life", "Residuales de por vida")}</span><span>{t("Paid daily", "Pagos diarios")}</span><span>{t("Individual or company", "Persona o empresa")}</span><span>{t("Sales trainer included", "Entrenador de ventas incluido")}</span></div>
+            <a href="#trainer" className="card" style={{ display: "flex", gap: 12, alignItems: "center", padding: "12px 16px", maxWidth: 600, textDecoration: "none", color: "var(--ink)", borderLeft: "4px solid var(--blue)" }}>
+              <span style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".06em", color: "var(--blue)", whiteSpace: "nowrap" }}>{t("New", "Nuevo")}</span>
+              <span style={{ fontSize: 15, lineHeight: 1.4 }}><strong>{t("A full sales trainer is built into your portal.", "Su portal incluye un entrenador de ventas completo.")}</strong> {t("Practice real objections out loud with an AI business owner and get scored and coached. Watch a real call.", "Practique objeciones reales en voz alta con un dueño de negocio de IA y reciba calificación y coaching. Vea una llamada real.")}</span>
+            </a>
           </div>
           <div id="apply" className="card formcard stack g16" style={{ background: "var(--ground)", scrollMarginTop: 80 }}>
             <div className="h3" style={{ fontSize: 18 }}>{t("Apply to become a Sales Partner", "Solicite ser Socio de Ventas")}</div>
@@ -85,14 +93,7 @@ export default async function Partners() {
             <VideoEmbed id={pv.id} title={pv.title} poster={pv.poster} />
           </div>
         </section>
-        <PlannerVideo v={VIDEOS.plannerPartners} id="planner" eyebrow={t("Your sales tool", "Su herramienta de ventas")} title={t("Hand any business owner an ad plan, and their own sample ads.", "Entréguele a cualquier dueño de negocio un plan de anuncios y sus propios anuncios de muestra.")} cta={t("See the free ad planner", "Ver el planificador de anuncios gratis")}
-          points={es
-            ? ["Escriba el sitio web del dueño y reciba un plan de TV por streaming y programática para su negocio.", "Minutos después, el plan trae anuncios de banner y comerciales de muestra con la marca del dueño.", "Explíqueselo en la cuenta de demostración y armen la campaña juntos.", "Su enlace del planificador le acredita cada plan y cada registro, aunque el dueño termine después por su cuenta.", "No necesita experiencia en publicidad, y sin promesas: el plan nunca predice resultados."]
-            : ["Type in the owner's website and get a streaming TV and programmatic plan for their business.", "Minutes later, the plan comes with sample banner ads and commercials in the owner's own brand.", "Walk them through it in the demo account and build the campaign together.", "Your planner link credits every plan and sign-up to you, even if they finish later on their own.", "No advertising experience needed, and no promises: the plan never predicts results."]} />
-
-        <SampleAdsPromo audience="partners" id="sample-ads" />
-
-        <section className="section band" aria-labelledby="trainer-h"><div className="wrap stack g32">
+        <section id="trainer" className="section band" aria-labelledby="trainer-h" style={{ scrollMarginTop: 64 }}><div className="wrap stack g32">
           <div className="stack g12" style={{ maxWidth: 760 }}>
             <div className="eyebrow">{t("New · Sales call practice", "Nuevo · Práctica de llamadas de venta")}</div>
             <h2 id="trainer-h" className="h2">{t("Rehearse every objection before you meet the owner.", "Ensaye cada objeción antes de reunirse con el dueño.")}</h2>
@@ -122,11 +123,18 @@ export default async function Partners() {
             <a href="#apply">{t("Apply to get access", "Solicite acceso")}</a></p>
         </div></section>
 
+        <PlannerVideo v={VIDEOS.plannerPartners} id="planner" eyebrow={t("Your sales tool", "Su herramienta de ventas")} title={t("Hand any business owner an ad plan, and their own sample ads.", "Entréguele a cualquier dueño de negocio un plan de anuncios y sus propios anuncios de muestra.")} cta={t("See the free ad planner", "Ver el planificador de anuncios gratis")}
+          points={es
+            ? ["Escriba el sitio web del dueño y reciba un plan de TV por streaming y programática para su negocio.", "Minutos después, el plan trae anuncios de banner y comerciales de muestra con la marca del dueño.", "Explíqueselo en la cuenta de demostración y armen la campaña juntos.", "Su enlace del planificador le acredita cada plan y cada registro, aunque el dueño termine después por su cuenta.", "No necesita experiencia en publicidad, y sin promesas: el plan nunca predice resultados."]
+            : ["Type in the owner's website and get a streaming TV and programmatic plan for their business.", "Minutes later, the plan comes with sample banner ads and commercials in the owner's own brand.", "Walk them through it in the demo account and build the campaign together.", "Your planner link credits every plan and sign-up to you, even if they finish later on their own.", "No advertising experience needed, and no promises: the plan never predicts results."]} />
+
+        <SampleAdsPromo audience="partners" id="sample-ads" />
+
         <CaseStudySlider cards={caseCards(lang)} title={t("Results you can show your clients.", "Resultados que puede mostrarles a sus clientes.")} lead={t("Real campaigns with real numbers, client names withheld. Send a prospect the one that fits their business.", "Campañas reales con cifras reales, sin nombres de clientes. Envíele a cada prospecto el caso que va con su negocio.")} />
 
         <section className="section band"><div className="wrap stack g32">
           <h2 className="h2">{t("Why sales partners choose DSP Connect.", "Por qué los socios de ventas eligen DSP Connect.")}</h2>
-          <div className="grid cols-4">{WHY.map(([h, d]) => <div className="card stack g8" key={h}><h3 className="h3">{h}</h3><p className="p" style={{ fontSize: 14 }}>{d}</p></div>)}</div>
+          <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))" }}>{WHY.map(([h, d]) => <div className="card stack g8" key={h}><h3 className="h3">{h}</h3><p className="p" style={{ fontSize: 14 }}>{d}</p></div>)}</div>
         </div></section>
 
         <section className="section"><div className="wrap stack g32">
