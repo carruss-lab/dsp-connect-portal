@@ -42,8 +42,8 @@ export default async function PracticePage() {
           <div className="eyebrow">{t("Training", "Capacitación")}</div>
           <h1 className="h1" style={{ fontSize: "clamp(30px,4vw,42px)" }}>{t("Sales call practice", "Práctica de llamadas de venta")}</h1>
           <p className="lead" style={{ maxWidth: 720 }}>{t(
-            "Learn the objections business owners raise, hear a strong answer, then practise out loud with an owner who pushes back. A coach scores every role play out of 100 and tells you exactly what to say better.",
-            "Aprenda las objeciones que plantean los dueños de negocios, escuche una buena respuesta y practique en voz alta con un dueño que pone resistencia. Un coach califica cada práctica sobre 100 y le dice exactamente qué decir mejor.")}</p>
+            "Learn the objections business owners raise, hear a strong answer, then practice out loud with an owner who pushes back. A coach scores every role play out of 100 and coaches you on what to improve.",
+            "Aprenda las objeciones que plantean los dueños de negocios, escuche una buena respuesta y practique en voz alta con un dueño que pone resistencia. Un coach califica cada práctica sobre 100 y lo orienta sobre qué mejorar.")}</p>
         </div>
         {allowed
           ? <Practice es={lang === "es"} />
