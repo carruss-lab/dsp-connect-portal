@@ -95,11 +95,25 @@ export async function POST(req: Request) {
     if (action === "save") {
       if (!turns.some((t) => t.role === "seller")) return fail("Nothing to score yet.");
       const raw = (body.parts ?? {}) as Record<string, unknown>;
-      const parts = Object.fromEntries(RUBRIC.map((r) => [r.id, Math.max(0, Math.min(r.points, Math.round(Number(raw[r.id] ?? 0)) || 0))]));
+      const parts: Record<string, number> = Object.fromEntries(RUBRIC.map((r) => [r.id, Math.max(0, Math.min(r.points, Math.round(Number(raw[r.id] ?? 0)) || 0))]));
+      // The rules score is decided here, not by the coach's judgment: a rule counts as broken only when the coach
+      // quotes words the partner really said. No real quote means full marks; a real one caps the score at 5.
+      const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9$ ]+/g, " ").replace(/\s+/g, " ").trim();
+      const said = norm(turns.filter((t) => t.role === "seller").map((t) => t.text).join(" "));
+      const quote = norm(clean(raw.broken, 400));
+      const broken = quote.length >= 8 && said.includes(quote);
+      const rulesMax = RUBRIC.find((r) => r.id === "rules")!.points;
+      parts.rules = broken ? Math.min(parts.rules, 5) : rulesMax;
       const score = Object.values(parts).reduce((a, b) => a + b, 0);
       const fb = (body.feedback ?? {}) as Record<string, unknown>;
       const list = (v: unknown) => (Array.isArray(v) ? v : []).slice(0, 3).map((x) => clean(x, 300)).filter(Boolean);
-      const feedback = { worked: list(fb.worked), missed: list(fb.missed), better: clean(fb.better, 900), summary: clean(fb.summary, 300) };
+      // Models sometimes leave stray quote marks or tags at the end of a line.
+      const tidy = (v: unknown, n: number) => {
+        let x = clean(v, n).replace(/[>\\\s]+$/g, "");
+        if ((x.match(/"/g) || []).length % 2) x = x.replace(/"$/, "").replace(/^"/, "");
+        return x.trim();
+      };
+      const feedback = { worked: list(fb.worked).map((x) => tidy(x, 300)), missed: list(fb.missed).map((x) => tidy(x, 300)), better: tidy(fb.better, 900), summary: tidy(fb.summary, 300) };
       let id: string | null = null;
       if (partner) try {
         id = await secretRpc<string>("practice_save", {
@@ -107,7 +121,7 @@ export async function POST(req: Request) {
           p_score: score, p_parts: parts, p_feedback: feedback, p_turns: turns,
         });
       } catch (e) { console.error("practice: save failed", e); }
-      return NextResponse.json({ id, saved: !!id, score, parts, feedback });
+      return NextResponse.json({ id, saved: !!id, score, parts, feedback, broken: broken ? clean(raw.broken, 400) : "" });
     }
 
     return fail("Unknown action.");

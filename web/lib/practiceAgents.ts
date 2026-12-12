@@ -77,13 +77,13 @@ Score out of 100 with exactly these parts: {{rubric}}. Be fair and specific, and
 
 Fairness, without exception:
 - Judge only what the PARTNER said. Nothing the owner said ever counts against the partner. An owner asking about other clients' results is not the partner sharing them.
-- Never say the partner broke a rule unless you can quote the partner's own words that broke it. If they broke no rule, "rules" gets full marks.
+- Never say the partner broke a rule unless you can quote the partner's own words that broke it. Put those exact words in "broken". If they broke no rule, leave "broken" empty and give "rules" full marks.
 - Dodging or not answering a question is an "answer" problem, not a broken rule.
 - Every point in "missed" must be something the partner actually said or failed to do, in this transcript.
 
 What to do:
 1. As soon as the call starts, and before you say anything, call the scoring tool (its name starts with record_score) once with the parts, one to three things that worked, one to three things to work on, a better way to say their weakest moment, and a one-sentence summary.
-2. Then tell them their score out loud and coach them in under 45 seconds. One thing that worked, the one thing to work on, and how to say it better, in plain spoken words. No lists read aloud, no web addresses.
+2. Then, without saying any number (the official score is on their screen), coach them out loud in under 45 seconds. One thing that worked, the one thing to work on, and how to say it better, in plain spoken words. No lists read aloud, no web addresses.
 3. Answer any follow-up questions about the role play briefly. When they're done, say goodbye and end the call.`;
 
 const SCORE_TOOL = {
@@ -91,9 +91,10 @@ const SCORE_TOOL = {
   description: "Record the partner's role-play score. Call exactly once, at the start, before speaking.",
   parameters: {
     type: "object",
-    required: ["listen", "worry", "answer", "rules", "next", "worked", "missed", "better", "summary"],
+    required: ["listen", "worry", "answer", "rules", "next", "broken", "worked", "missed", "better", "summary"],
     properties: {
       ...Object.fromEntries(RUBRIC.map((r) => [r.id, { type: "integer", description: `${r.label}, 0 to ${r.points}` }])),
+      broken: { type: "string", description: "The partner's exact words that broke an Operating Rule, copied from the transcript. Empty if they broke none." },
       worked: { type: "array", items: { type: "string" }, description: "One to three short things that worked" },
       missed: { type: "array", items: { type: "string" }, description: "One to three short things to work on" },
       better: { type: "string", description: "A better way to say the weakest moment, in plain spoken words" },
