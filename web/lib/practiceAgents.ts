@@ -11,9 +11,10 @@ import { FACTS, HOUSE_RULES, LEVELS, NEXT_STEPS, RUBRIC, personaById, scenarioBy
  */
 const API = "https://api.cartesia.ai";
 const VERSION = "2026-08-14";
-// Stock voices from Cartesia's public library ("Steve - Curious Baritone", "Valerie - Support Authority").
+// Stock voices from Cartesia's public library ("Steve - Curious Baritone", "Valerie - Support Authority", and for the
+// partner's side, model answers read aloud, "Daniel - Modern Assistant").
 // Owner rule: never use the owner's own voice, or any clone of it, anywhere on Cartesia.
-export const VOICES = { steve: "c1c65fc2-528a-4dde-a2c4-f822785c2704", valerie: "af346552-54bf-4c2b-a4d4-9d2820f51b6c" } as const;
+export const VOICES = { steve: "c1c65fc2-528a-4dde-a2c4-f822785c2704", valerie: "af346552-54bf-4c2b-a4d4-9d2820f51b6c", daniel: "47c38ca4-5f35-497b-b1a3-415245fb35e1" } as const;
 export type VoiceName = keyof typeof VOICES;
 export const SAMPLE_RATE = 24000;
 export const TTS_MODEL = "sonic-3.6";
