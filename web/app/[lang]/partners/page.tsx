@@ -58,7 +58,7 @@ export default async function Partners() {
         lang, path: "/partners", name: t("Become an Authorized Sales Partner", "Hágase Socio de Ventas Autorizado"), description: DESCRIPTION,
         trail: [[t("Home", "Inicio"), "/"], [t("Sales Partners", "Socios de Ventas"), "/partners"]], main: PARTNER_PROGRAM, faq: FAQ,
         image: `${SITE_URL}${localePath("/partners", lang)}/opengraph-image`,
-        nodes: [videoNode(VIDEOS.partners, "/partners", "video", lang), videoNode(VIDEOS.plannerPartners, "/partners", "planner-video", lang), caseStudyListNode(lang, `${SITE_URL}${localePath("/partners", lang)}`), {
+        nodes: [videoNode(VIDEOS.partners, "/partners", "video", lang), videoNode(VIDEOS.plannerPartners, "/partners", "planner-video", lang), videoNode(VIDEOS.practice, "/partners", "practice-video", lang), caseStudyListNode(lang, `${SITE_URL}${localePath("/partners", lang)}`), {
           "@type": "HowTo", "@id": `${SITE_URL}${localePath("/partners", lang)}#how`, name: t("How to become a DSP Connect Authorized Sales Partner", "Cómo hacerse Socio de Ventas Autorizado de DSP Connect"),
           step: STEPS.map(([name, text], i) => ({ "@type": "HowToStep", position: i + 1, name, text, url: `${SITE_URL}${localePath("/partners", lang)}#apply` })),
         }],
@@ -110,6 +110,11 @@ export default async function Partners() {
               ["Live voice role play", "Eight business owners, from a dentist to a car dealer to a law firm, at three levels of difficulty. They answer in their own voice and react to what you say."],
               ["A score out of 100", "A coach scores every call on listening, finding the real concern, answering accurately, the rules and the next step, then coaches you on what to improve."],
             ]).map(([h, d]) => <div className="card stack g8" key={h}><h3 className="h3">{h}</h3><p className="p" style={{ fontSize: 14 }}>{d}</p></div>)}
+          </div>
+          <div id="practice-video" className="stack g12" style={{ maxWidth: 960, scrollMarginTop: 80 }}>
+            <h3 className="h3">{t("Watch a real practice call", "Vea una práctica real")}</h3>
+            <p className="p" style={{ margin: 0 }}>{t("Unedited. A partner handles the agency objection, then the coach scores the call and coaches on what to improve.", "Sin editar, en inglés. Un socio maneja la objeción de la agencia y luego el coach califica la llamada y lo orienta sobre qué mejorar.")}</p>
+            <VideoEmbed id={VIDEOS.practice.id} title={VIDEOS.practice.title} poster={VIDEOS.practice.poster} />
           </div>
           <p className="p" style={{ margin: 0 }}>{t(
             "Company partners get it for every rep on their team, and see the team's scores in one place.",

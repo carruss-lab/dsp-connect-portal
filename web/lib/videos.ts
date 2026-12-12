@@ -19,6 +19,9 @@ export const VIDEOS = {
     description: "How ISOs and local sales pros introduce DSP Connect to the business owners they already call on, and earn 7% of their clients' ad spend for life.",
     es: { id: "V52F0XZgIs8", seconds: 118, poster: "/video/vsl-partners-es.jpg", uploaded: "2026-11-27", title: "Hágase Socio de Ventas Autorizado de DSP Connect",
       description: "Cómo los ISO y profesionales de ventas locales presentan DSP Connect a los dueños de negocios que ya visitan, y ganan el 7% de la inversión publicitaria de sus clientes de por vida." } },
+  // Sales call practice: a real, unedited role play in the Sales Partner trainer, scored by the coach (English only).
+  practice: { id: "U7_MA-UJuMU", seconds: 221, poster: "/video/practice-demo.jpg", uploaded: "2026-12-11", title: "AI sales role play practice for Sales Partners, a real unedited call",
+    description: "A real, unedited practice call in the DSP Connect sales trainer. The partner talks out loud with an AI business owner who was burned by an agency, then an AI coach scores the call out of 100 and coaches the partner on what to improve." },
   // How to use the free ad planner (/planner), for each audience.
   plannerOwners: { id: "7nS9qKPk-xE", seconds: 100, poster: "/video/plan-owners.jpg", uploaded: "2026-11-28", title: "Get a free streaming TV ad plan for your business in 30 seconds",
     description: "Enter your website and get a free ad plan for streaming TV, online video, display, native and retargeting ads, split for the budget you choose, then build the campaign in your demo account.",

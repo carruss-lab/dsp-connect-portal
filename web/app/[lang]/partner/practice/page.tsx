@@ -4,6 +4,8 @@ import NextLink from "next/link";
 import Practice from "@/components/partner/Practice";
 import StaffPractice from "@/components/partner/StaffPractice";
 import { loadPortal } from "@/lib/partner";
+import VideoEmbed from "@/components/VideoEmbed";
+import { VIDEOS } from "@/lib/videos";
 import { getLang } from "@/lib/lang";
 import { localePath, tr } from "@/lib/i18n";
 
@@ -45,6 +47,12 @@ export default async function PracticePage() {
             "Learn the objections business owners raise, hear a strong answer, then practice out loud with an owner who pushes back. A coach scores every role play out of 100 and coaches you on what to improve.",
             "Aprenda las objeciones que plantean los dueños de negocios, escuche una buena respuesta y practique en voz alta con un dueño que pone resistencia. Un coach califica cada práctica sobre 100 y lo orienta sobre qué mejorar.")}</p>
         </div>
+        {allowed && (
+          <details className="card stack g12">
+            <summary style={{ cursor: "pointer", fontWeight: 600 }}>{t("Watch a real practice call first (3:41)", "Vea primero una práctica real (3:41, en inglés)")}</summary>
+            <div style={{ marginTop: 12 }}><VideoEmbed id={VIDEOS.practice.id} title={VIDEOS.practice.title} poster={VIDEOS.practice.poster} /></div>
+          </details>
+        )}
         {allowed
           ? <Practice es={lang === "es"} />
           // Not approved yet: staff signed in to the back office in this browser still get in; anyone else is told when it opens.
