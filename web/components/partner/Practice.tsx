@@ -27,7 +27,7 @@ async function api<T>(action: string, extra: Record<string, unknown> = {}, raw =
 let current: HTMLAudioElement | null = null;
 // A tiny silent clip played inside the tap unlocks the element on iPhone, so the real line can play after the fetch.
 const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
-async function say(text: string, voice: "steve" | "valerie") {
+async function say(text: string, voice: "steve" | "valerie" | "daniel") {
   current?.pause();
   const a = new Audio();
   a.setAttribute("playsinline", "");
@@ -71,7 +71,7 @@ export default function Practice({ es, token }: { es: boolean; token?: string })
 function Library({ onPractice }: { onPractice: (id: string) => void }) {
   const [open, setOpen] = useState<string | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
-  const hear = async (s: Scenario) => { setPlaying(s.id); await say(s.model, "valerie"); setPlaying(null); };
+  const hear = async (s: Scenario) => { setPlaying(s.id); await say(s.model, "daniel"); setPlaying(null); };
   return (
     <div className="stack g24">
       <section className="card stack g12" style={{ background: "var(--ground)", border: 0 }}>
