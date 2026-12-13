@@ -237,6 +237,10 @@ function Selling({ code, me, company, credited, clients, training, trained, toda
           : <p className="p">{rep
             ? <>Business owners who open their account through these links are credited to {rep} and show up under your name. Your code is <b>{code}</b>.</>
             : <>Clients who open their account through these links are credited to you{credited ? "" : " once you are approved (Stripe verified)"}. Your partner code is <b>{code}</b>.</>}</p>}
+        <CopyLink label={t("Ad Confidence Score (an easy opener)", "Puntuación de confianza publicitaria (para empezar la conversación)")} url={`${L("/survey")}?p=${code}`} />
+        <p className="small" style={{ margin: "-4px 0 8px" }}>{t(
+          "Four quick questions. The owner gets a score, a free ad plan from their website and 20% in advertising credits when they open an account. Everyone who takes it through your link, and the plan it writes, is credited to you.",
+          "Cuatro preguntas rápidas. El dueño recibe una puntuación, un plan de anuncios gratis a partir de su sitio web y el 20% en créditos de publicidad al abrir una cuenta. Todos los que la respondan con su enlace, y el plan que se escribe, se le acreditan a usted.")}</p>
         <CopyLink label={t("Open an account", "Abrir una cuenta")} url={`${L("/open-account")}?p=${code}`} />
         <CopyLink label={t("Free ad plan from their website", "Plan de anuncios gratis desde su sitio web")} url={`${L("/planner")}?p=${code}`} />
         <CopyLink label={t("Show the demo", "Mostrar la demostración")} url={`${L("/demo")}?p=${code}`} />
