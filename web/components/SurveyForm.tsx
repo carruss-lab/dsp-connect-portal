@@ -64,7 +64,7 @@ export default function SurveyForm() {
     <form onSubmit={submit} className="stack g24" key={JSON.stringify(pre)}>
       {QUESTIONS.map((q, n) => (
         <fieldset key={q.id} className="stack g8" style={{ border: 0, padding: 0, margin: 0 }}>
-          <legend className="h3" style={{ marginBottom: 8 }}><span className="mono" style={{ opacity: 0.6 }}>{n + 1}/3 </span>{es ? q.es : q.en}</legend>
+          <legend className="h3" style={{ marginBottom: 8 }}><span className="mono" style={{ opacity: 0.6 }}>{n + 1}/{QUESTIONS.length} </span>{es ? q.es : q.en}</legend>
           {q.options.map(([en, sp]) => (
             <label key={en} className="choice" style={{ display: "flex", gap: 10, alignItems: "center", padding: "10px 12px", border: "1px solid var(--line, #DDE3EE)", borderRadius: 8, cursor: "pointer" }}>
               <input type="radio" name={q.id} value={en} required />

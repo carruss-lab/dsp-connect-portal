@@ -1,6 +1,6 @@
 -- Small Business Advertising Survey and survey ad credit (2026-12-13, owner decisions in chat).
 --
--- The survey runs continuously: three questions, answers kept per quarter for the quarterly
+-- The survey runs continuously: four pain-point questions, answers kept per quarter for the quarterly
 -- Small Business Advertising Intelligence Report (only answers given with research consent, and only in aggregate).
 --
 -- The credit: a business that answered the survey and then opens a paid account gets free ad credit of
@@ -17,7 +17,8 @@ create table if not exists public.survey_responses (
   website text,
   acquire text not null,      -- Q1: how the business gets most of its customers
   obstacle text not null,     -- Q2: biggest obstacle to getting more customers
-  budget text not null,       -- Q3: monthly advertising budget, or what they'd consider
+  confidence text not null,   -- Q3: how confident they are their advertising pays off
+  ctv_barrier text not null,  -- Q4: what has held them back from streaming TV
   quarter text not null,      -- e.g. 2026-Q4, for the quarterly report
   research_consent boolean not null default false,
   partner_code text,
@@ -138,7 +139,7 @@ create trigger spend_entries_unlock after insert or update on public.spend_entri
 
 -- 3. Server functions ------------------------------------------------------------------------------------------
 create or replace function public.survey_save(p_secret text, p_email text, p_business text, p_website text,
-  p_acquire text, p_obstacle text, p_budget text, p_consent boolean, p_partner text, p_lang text)
+  p_acquire text, p_obstacle text, p_confidence text, p_ctv_barrier text, p_consent boolean, p_partner text, p_lang text)
  returns uuid language plpgsql security definer set search_path to '' as $function$
 declare v_id uuid; v_q text;
 begin
@@ -147,8 +148,8 @@ begin
     raise exception 'too many';
   end if;
   v_q := to_char(now() at time zone 'America/Phoenix', 'YYYY') || '-Q' || to_char(now() at time zone 'America/Phoenix', 'Q');
-  insert into public.survey_responses (email, business, website, acquire, obstacle, budget, quarter, research_consent, partner_code, lang)
-  values (lower(trim(p_email)), nullif(trim(p_business), ''), nullif(trim(p_website), ''), p_acquire, p_obstacle, p_budget, v_q,
+  insert into public.survey_responses (email, business, website, acquire, obstacle, confidence, ctv_barrier, quarter, research_consent, partner_code, lang)
+  values (lower(trim(p_email)), nullif(trim(p_business), ''), nullif(trim(p_website), ''), p_acquire, p_obstacle, p_confidence, p_ctv_barrier, v_q,
           coalesce(p_consent, false), nullif(trim(p_partner), ''), case when p_lang = 'es' then 'es' else 'en' end)
   returning id into v_id;
   return v_id;
@@ -182,14 +183,15 @@ begin
   return jsonb_build_object('quarter', p_quarter, 'responses', v_n,
     'acquire', (select jsonb_object_agg(a, n) from (select s.acquire a, count(*) n from public.survey_responses s where s.quarter = p_quarter and s.research_consent group by 1) x),
     'obstacle', (select jsonb_object_agg(a, n) from (select s.obstacle a, count(*) n from public.survey_responses s where s.quarter = p_quarter and s.research_consent group by 1) x),
-    'budget', (select jsonb_object_agg(a, n) from (select s.budget a, count(*) n from public.survey_responses s where s.quarter = p_quarter and s.research_consent group by 1) x));
+    'confidence', (select jsonb_object_agg(a, n) from (select s.confidence a, count(*) n from public.survey_responses s where s.quarter = p_quarter and s.research_consent group by 1) x),
+    'ctv_barrier', (select jsonb_object_agg(a, n) from (select s.ctv_barrier a, count(*) n from public.survey_responses s where s.quarter = p_quarter and s.research_consent group by 1) x));
 end $function$;
 
-revoke all on function public.survey_save(text, text, text, text, text, text, text, boolean, text, text) from public;
+revoke all on function public.survey_save(text, text, text, text, text, text, text, text, boolean, text, text) from public;
 revoke all on function public.credits_to_notify(text) from public;
 revoke all on function public.credit_notified(text, uuid) from public;
 revoke all on function public.survey_report(text, text) from public;
-grant execute on function public.survey_save(text, text, text, text, text, text, text, boolean, text, text) to anon, authenticated;
+grant execute on function public.survey_save(text, text, text, text, text, text, text, text, boolean, text, text) to anon, authenticated;
 grant execute on function public.credits_to_notify(text) to anon, authenticated;
 grant execute on function public.credit_notified(text, uuid) to anon, authenticated;
 grant execute on function public.survey_report(text, text) to anon, authenticated;

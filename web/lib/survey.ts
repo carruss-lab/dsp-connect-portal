@@ -1,11 +1,12 @@
-// The Small Business Advertising Survey (owner decision 2026-12-13): three questions, always open.
+// The Small Business Advertising Survey (owner decisions 2026-12-13): four pain-point questions, always open.
+// (The budget question was dropped by the owner and replaced by the confidence and streaming TV questions.)
 // Answers feed the quarterly Small Business Advertising Intelligence Report (counted only in aggregate, and only
 // for people who leave "Count my answers" ticked). Finishing it earns the free ad credit (CREDIT_PCT of what the
 // business pays when it opens its account, unlocked at half spent). The answer values saved are the English ones,
 // so a quarter's report counts both languages together.
 import { CREDIT_PCT, MIN_BUDGET } from "./site";
 
-export type Question = { id: "acquire" | "obstacle" | "budget"; en: string; es: string; options: [string, string][] };
+export type Question = { id: "acquire" | "obstacle" | "confidence" | "ctv_barrier"; en: string; es: string; options: [string, string][] };
 
 export const QUESTIONS: Question[] = [
   {
@@ -34,15 +35,25 @@ export const QUESTIONS: Question[] = [
     ],
   },
   {
-    id: "budget",
-    en: "What is your approximate monthly advertising budget, or what would you consider investing to grow your business?",
-    es: "¿Cuál es su presupuesto mensual aproximado de publicidad, o cuánto consideraría invertir para hacer crecer su negocio?",
+    id: "confidence",
+    en: "How confident are you that your advertising is actually paying off?",
+    es: "¿Qué tan seguro está de que su publicidad realmente está dando resultados?",
     options: [
-      ["Under $500", "Menos de $500"],
-      ["$500–$1,000", "$500–$1,000"],
-      ["$1,000–$2,500", "$1,000–$2,500"],
-      ["$2,500–$5,000", "$2,500–$5,000"],
-      ["$5,000+", "$5,000 o más"],
+      ["Very confident", "Muy seguro"],
+      ["Somewhat confident", "Algo seguro"],
+      ["Not really", "No mucho"],
+      ["No idea", "No tengo idea"],
+    ],
+  },
+  {
+    id: "ctv_barrier",
+    en: "What's held you back from advertising on streaming TV?",
+    es: "¿Qué le ha impedido anunciarse en TV por streaming?",
+    options: [
+      ["Too expensive", "Es muy caro"],
+      ["Too complicated", "Es muy complicado"],
+      ["Didn't know I could", "No sabía que podía"],
+      ["Not sure it would work", "No estoy seguro de que funcione"],
     ],
   },
 ];
@@ -55,7 +66,7 @@ export const MIN_CREDIT = Math.round((MIN_BUDGET * CREDIT_PCT) / 100);
 /** The offer's terms, shown on the survey page and its result. */
 export const TERMS = {
   en: [
-    "Answer the three-question survey, then open your DSP Connect account with the same email within 90 days.",
+    "Answer the four-question survey, then open your DSP Connect account with the same email within 90 days.",
     `Your credit is ${CREDIT_PCT}% of the ad budget you pay when you open your account ($${MIN_CREDIT} on the $${MIN_BUDGET} minimum). No cap.`,
     `Minimum paid ad budget: $${MIN_BUDGET}.`,
     "The credit is added once you have spent half of what you paid, and is used after your paid budget.",
@@ -64,7 +75,7 @@ export const TERMS = {
     "We may change or end this offer for future survey answers at any time; credits already earned are honored.",
   ],
   es: [
-    "Responda la encuesta de tres preguntas y abra su cuenta de DSP Connect con el mismo correo dentro de 90 días.",
+    "Responda la encuesta de cuatro preguntas y abra su cuenta de DSP Connect con el mismo correo dentro de 90 días.",
     `Su crédito es el ${CREDIT_PCT}% del presupuesto de anuncios que pague al abrir su cuenta ($${MIN_CREDIT} sobre el mínimo de $${MIN_BUDGET}). Sin tope.`,
     `Presupuesto de anuncios pagado mínimo: $${MIN_BUDGET}.`,
     "El crédito se agrega cuando haya invertido la mitad de lo que pagó, y se usa después de su presupuesto pagado.",
