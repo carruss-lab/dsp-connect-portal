@@ -32,10 +32,10 @@ export default async function Survey() {
         <section className="hero" style={{ paddingBottom: 48 }}>
           <div className="wrap narrow stack g24">
             <div className="eyebrow">{t("Small Business Ad Confidence Index", "Índice de confianza publicitaria de las pequeñas empresas")}</div>
-            <h1 className="h1">{t("How does your advertising stack up against other small businesses?", "¿Cómo se compara su publicidad con la de otras pequeñas empresas?")}</h1>
+            <h1 className="h1">{t("Take 60 seconds to get your Ad Confidence Score, plus a sample streaming TV commercial and ad plan built from your website.", "Tome 60 segundos para obtener su puntuación de confianza publicitaria, además de un comercial de muestra para TV por streaming y un plan de anuncios hechos a partir de su sitio web.")}</h1>
             <p className="lead">{t(
-              `Four quick questions, about 60 seconds, and you get your score with advice on each answer. For taking part, you also get a free ad plan for your business, the sample ads that come with it, and ${CREDIT_PCT}% in advertising credits when you open an account ($${MIN_CREDIT} on the minimum).`,
-              `Cuatro preguntas rápidas, unos 60 segundos, y recibe su puntuación con consejos para cada respuesta. Por participar, también recibe un plan de anuncios gratis para su negocio, los anuncios de muestra que lo acompañan y el ${CREDIT_PCT}% en créditos de publicidad al abrir una cuenta ($${MIN_CREDIT} sobre el mínimo).`)}</p>
+              `Four quick questions, and you get advice on each answer. The ad plan and sample ads are free, and you also get ${CREDIT_PCT}% in advertising credits when you open an account ($${MIN_CREDIT} on the minimum).`,
+              `Cuatro preguntas rápidas y recibe consejos para cada respuesta. El plan de anuncios y los anuncios de muestra son gratis, y también recibe el ${CREDIT_PCT}% en créditos de publicidad al abrir una cuenta ($${MIN_CREDIT} sobre el mínimo).`)}</p>
             <div className="card"><SurveyForm /></div>
           </div>
         </section>
