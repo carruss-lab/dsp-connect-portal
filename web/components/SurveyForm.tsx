@@ -41,8 +41,17 @@ export default function SurveyForm() {
   }, [step]);
 
   const total = QUESTIONS.length;
-  const answered = Object.keys(answers).length;
+  const answered = QUESTIONS.filter((q) => answers[q.id]).length;
   const pct = step === "intro" ? 0 : step === "details" || step === "result" ? 100 : Math.round(((step as number) / total) * 100);
+
+  // A ranked question (Q1): tapping adds the next rank, tapping a picked one removes it. "Next" moves on.
+  function toggleRank(v: string, max: number) {
+    setAnswers((a) => {
+      const cur = a.acquire_ranked || [];
+      const next = cur.includes(v) ? cur.filter((x) => x !== v) : cur.length < max ? [...cur, v] : cur;
+      return { ...a, acquire_ranked: next, acquire: next[0] || "" };
+    });
+  }
 
   function choose(id: string, v: string, n: number) {
     setAnswers((a) => ({ ...a, [id]: v }));
@@ -114,8 +123,22 @@ export default function SurveyForm() {
         {bar}
         <div className="small mono">{t(`Question ${step + 1} of ${total}`, `Pregunta ${step + 1} de ${total}`)}</div>
         <fieldset className="stack g8" style={{ border: 0, padding: 0, margin: 0 }}>
-          <legend className="h3" style={{ marginBottom: 12 }}>{es ? q.es : q.en}</legend>
-          {q.options.map(([en, sp]) => {
+          <legend className="h3" style={{ marginBottom: q.hint ? 4 : 12 }}>{es ? q.es : q.en}</legend>
+          {q.hint && <p className="small" style={{ margin: "0 0 8px" }}>{q.hint[es ? 1 : 0]}</p>}
+          {q.rank && q.options.map(([en, sp]) => {
+            const pos = (answers.acquire_ranked || []).indexOf(en);
+            const on = pos >= 0;
+            const full = !on && (answers.acquire_ranked || []).length >= q.rank!;
+            return (
+              <button key={en} type="button" onClick={() => toggleRank(en, q.rank!)} aria-pressed={on} disabled={full}
+                style={{ display: "flex", alignItems: "center", gap: 12, textAlign: "left", padding: "14px 16px", borderRadius: 10, border: `2px solid ${on ? "#1A14D4" : "var(--line, #DDE3EE)"}`, background: on ? "#EEF0FF" : "#fff", color: "#0B1530", fontSize: 16, cursor: full ? "default" : "pointer", opacity: full ? 0.5 : 1 }}>
+                <span aria-hidden="true" style={{ flex: "0 0 28px", height: 28, borderRadius: "50%", display: "grid", placeItems: "center", fontWeight: 700, fontSize: 14, background: on ? "#1A14D4" : "transparent", color: on ? "#fff" : "#8A94A6", border: on ? "none" : "2px solid #CBD3E1" }}>{on ? pos + 1 : ""}</span>
+                <span>{es ? sp : en}</span>
+                {on && <span className="sr-only">{t(`, ranked ${pos + 1}`, `, posición ${pos + 1}`)}</span>}
+              </button>
+            );
+          })}
+          {!q.rank && q.options.map(([en, sp]) => {
             const on = answers[q.id] === en;
             return (
               <button key={en} type="button" onClick={() => choose(q.id, en, step)} aria-pressed={on}
@@ -125,6 +148,7 @@ export default function SurveyForm() {
             );
           })}
         </fieldset>
+        {q.rank && <button className="btn btn-blue" type="button" disabled={!(answers.acquire_ranked || []).length} onClick={() => setStep(step + 1 < total ? step + 1 : "details")} style={{ alignSelf: "flex-start" }}>{t("Next", "Siguiente")}</button>}
         {step > 0 && <button type="button" className="small" onClick={() => setStep(step - 1)} style={{ alignSelf: "flex-start", background: "none", border: 0, padding: 0, textDecoration: "underline", cursor: "pointer", color: "inherit" }}>{t("← Back", "← Atrás")}</button>}
       </div>
     );
@@ -184,7 +208,7 @@ export default function SurveyForm() {
         {insights(a, es ? "es" : "en").map((i) => (
           <div key={i.q} className="stack g8" style={{ borderLeft: "3px solid #1A14D4", paddingLeft: 14 }}>
             <div className="small" style={{ opacity: 0.75 }}>{i.q}</div>
-            <div style={{ fontWeight: 700 }}>{i.answer}</div>
+            <div style={{ fontWeight: 700 }}>{i.lines.map((l) => <div key={l}>{l}</div>)}</div>
             <p className="p" style={{ margin: 0, fontSize: 15 }}>{i.text}</p>
           </div>
         ))}

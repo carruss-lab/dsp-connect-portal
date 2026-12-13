@@ -231,3 +231,44 @@ begin
 end $function$;
 revoke all on function public.survey_credit_until(text, text) from public;
 grant execute on function public.survey_credit_until(text, text) to anon, authenticated;
+
+-- 6. Question 1 ranked (added the same day): up to 3 channels in order of importance. `acquire` keeps the first pick.
+alter table public.survey_responses add column if not exists acquire_ranked text[];
+drop function if exists public.survey_save(text, text, text, text, text, text, text, text, boolean, text, text, int);
+create or replace function public.survey_save(p_secret text, p_email text, p_business text, p_website text,
+  p_acquire text, p_obstacle text, p_confidence text, p_ctv_barrier text, p_consent boolean, p_partner text, p_lang text, p_score int, p_acquire_ranked text[])
+ returns uuid language plpgsql security definer set search_path to '' as $function$
+declare v_id uuid; v_q text;
+begin
+  perform private.check_secret(p_secret);
+  if (select count(*) from public.survey_responses s where lower(s.email) = lower(p_email) and s.created_at > now() - interval '1 day') >= 3 then
+    raise exception 'too many';
+  end if;
+  v_q := to_char(now() at time zone 'America/Phoenix', 'YYYY') || '-Q' || to_char(now() at time zone 'America/Phoenix', 'Q');
+  insert into public.survey_responses (email, business, website, acquire, acquire_ranked, obstacle, confidence, ctv_barrier, quarter, research_consent, partner_code, lang, score)
+  values (lower(trim(p_email)), nullif(trim(p_business), ''), nullif(trim(p_website), ''), p_acquire, p_acquire_ranked[1:3], p_obstacle, p_confidence, p_ctv_barrier, v_q,
+          coalesce(p_consent, false), nullif(trim(p_partner), ''), case when p_lang = 'es' then 'es' else 'en' end, greatest(0, least(100, p_score)))
+  returning id into v_id;
+  return v_id;
+end $function$;
+revoke all on function public.survey_save(text, text, text, text, text, text, text, text, boolean, text, text, int, text[]) from public;
+grant execute on function public.survey_save(text, text, text, text, text, text, text, text, boolean, text, text, int, text[]) to anon, authenticated;
+
+-- Index figures: channels ranked 1st / 2nd / 3rd and a weighted total (3 / 2 / 1), plus the average score.
+create or replace function public.survey_report(p_secret text, p_quarter text)
+ returns jsonb language plpgsql security definer set search_path to '' as $function$
+declare v_n int;
+begin
+  perform private.check_secret(p_secret);
+  select count(*) into v_n from public.survey_responses s where s.quarter = p_quarter and s.research_consent;
+  return jsonb_build_object('quarter', p_quarter, 'responses', v_n,
+    'acquire_top', (select jsonb_object_agg(a, n) from (select s.acquire a, count(*) n from public.survey_responses s where s.quarter = p_quarter and s.research_consent group by 1) x),
+    'acquire_ranked', (select jsonb_object_agg(ch, jsonb_build_object('first', f, 'second', sd, 'third', th, 'weighted', 3 * f + 2 * sd + th)) from (
+        select u.ch, count(*) filter (where u.pos = 1) f, count(*) filter (where u.pos = 2) sd, count(*) filter (where u.pos = 3) th
+          from public.survey_responses s, unnest(coalesce(s.acquire_ranked, array[s.acquire])) with ordinality u(ch, pos)
+         where s.quarter = p_quarter and s.research_consent group by u.ch) y),
+    'obstacle', (select jsonb_object_agg(a, n) from (select s.obstacle a, count(*) n from public.survey_responses s where s.quarter = p_quarter and s.research_consent group by 1) x),
+    'confidence', (select jsonb_object_agg(a, n) from (select s.confidence a, count(*) n from public.survey_responses s where s.quarter = p_quarter and s.research_consent group by 1) x),
+    'ctv_barrier', (select jsonb_object_agg(a, n) from (select s.ctv_barrier a, count(*) n from public.survey_responses s where s.quarter = p_quarter and s.research_consent group by 1) x),
+    'avg_score', (select round(avg(s.score)) from public.survey_responses s where s.quarter = p_quarter and s.research_consent));
+end $function$;

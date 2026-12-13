@@ -6,13 +6,17 @@
 // so a quarter's report counts both languages together.
 import { CREDIT_PCT, MIN_BUDGET } from "./site";
 
-export type Question = { id: "acquire" | "obstacle" | "confidence" | "ctv_barrier"; en: string; es: string; options: [string, string][] };
+export type Question = { id: "acquire" | "obstacle" | "confidence" | "ctv_barrier"; en: string; es: string; options: [string, string][];
+  /** Pick up to this many, ranked by the order tapped (owner decision 2026-12-13: Q1 allows up to 3). */
+  rank?: number; hint?: [string, string] };
 
 export const QUESTIONS: Question[] = [
   {
     id: "acquire",
     en: "How does your business currently acquire most of its customers?",
     es: "¿Cómo consigue su negocio la mayoría de sus clientes hoy?",
+    rank: 3,
+    hint: ["Pick up to 3, in order of importance. Tap your biggest source first.", "Elija hasta 3, en orden de importancia. Toque primero su fuente principal."],
     options: [
       ["Referrals and word of mouth", "Referencias y recomendaciones"],
       ["Google/search advertising", "Anuncios en Google o buscadores"],
@@ -95,10 +99,13 @@ const POINTS: Partial<Record<Question["id"], Record<string, number>>> = {
 };
 const MAX = 90;
 
-export type Answers = Record<Question["id"], string>;
+/** Single answers by question; for a ranked question the value is the first pick, and `acquire_ranked` holds all picks in order. */
+export type Answers = Record<Question["id"], string> & { acquire_ranked?: string[] };
 
 export function score(a: Answers): number {
-  const got = (Object.keys(POINTS) as Question["id"][]).reduce((n, k) => n + (POINTS[k]![a[k]] ?? 0), 0);
+  // Q1 scores the top pick, plus 5 for each further channel they rely on (a spread is clearer than one source), up to 30.
+  const extra = Math.max(0, (a.acquire_ranked?.length || 1) - 1) * 5;
+  const got = (Object.keys(POINTS) as Question["id"][]).reduce((n, k) => n + (k === "acquire" ? Math.min(30, (POINTS.acquire![a.acquire] ?? 0) + extra) : (POINTS[k]![a[k]] ?? 0)), 0);
   return Math.round((got / MAX) * 100);
 }
 
@@ -142,10 +149,12 @@ const INSIGHTS: Record<string, [string, string]> = {
   "Not sure it would work": ["Fair question, and no one can promise it will. The honest way to find out is a small, tracked test in one area, judged on what happened after people saw the ad.", "Buena pregunta, y nadie puede prometer que funcione. La forma honesta de saberlo es una prueba pequeña y medida en una zona, juzgada por lo que pasó después de ver el anuncio."],
 };
 
-export function insights(a: Answers, lang: "en" | "es"): { q: string; answer: string; text: string }[] {
+export function insights(a: Answers, lang: "en" | "es"): { q: string; answer: string; lines: string[]; text: string }[] {
   return QUESTIONS.map((q) => {
-    const opt = q.options.find(([en]) => en === a[q.id]);
+    const label = (v: string) => { const o = q.options.find(([en]) => en === v); return o ? (lang === "es" ? o[1] : o[0]) : v; };
     const i = INSIGHTS[a[q.id]];
-    return { q: lang === "es" ? q.es : q.en, answer: opt ? (lang === "es" ? opt[1] : opt[0]) : a[q.id], text: i ? i[lang === "es" ? 1 : 0] : "" };
+    const picks = q.rank && a.acquire_ranked?.length ? a.acquire_ranked : null;
+    const lines = picks && picks.length > 1 ? picks.map((v, n) => `${n + 1}. ${label(v)}`) : [label(a[q.id])];
+    return { q: lang === "es" ? q.es : q.en, answer: lines.join(", "), lines, text: i ? i[lang === "es" ? 1 : 0] : "" };
   });
 }
