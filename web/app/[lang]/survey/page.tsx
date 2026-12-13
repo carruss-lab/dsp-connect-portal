@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Footer, Header } from "@/components/Chrome";
 import SurveyForm from "@/components/SurveyForm";
 import { ID, JsonLd, pageGraph, pageMeta } from "@/lib/seo";
-import { TERMS } from "@/lib/survey";
+import { MIN_CREDIT, TERMS } from "@/lib/survey";
+import { CREDIT_PCT } from "@/lib/site";
 import { getLang } from "@/lib/lang";
 import { tr } from "@/lib/i18n";
 
@@ -13,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang(); const t = tr(lang);
   return pageMeta({
     lang, path: PATH,
-    title: t("Advertising Clarity Scorecard: Is Your Advertising Working?", "Tarjeta de claridad publicitaria: ¿su publicidad funciona?"),
+    title: t("Is Your Advertising Working? Take the Advertising Clarity Scorecard", "¿Su publicidad funciona? Responda la tarjeta de claridad publicitaria"),
     description: t("Four quick questions, about 60 seconds. Get your Advertising Clarity Score out of 100 and advice for each of your answers. Free.",
       "Cuatro preguntas rápidas, unos 60 segundos. Reciba su puntuación de claridad publicitaria sobre 100 y consejos para cada respuesta. Gratis."),
   });
@@ -33,8 +34,8 @@ export default async function Survey() {
             <div className="eyebrow">{t("Advertising Clarity Scorecard", "Tarjeta de claridad publicitaria")}</div>
             <h1 className="h1">{t("Is your advertising actually working?", "¿Su publicidad realmente está funcionando?")}</h1>
             <p className="lead">{t(
-              "Answer 4 quick questions and get your Advertising Clarity Score: how clearly you can see where your customers come from and whether your ads pay off, with advice for each answer.",
-              "Responda 4 preguntas rápidas y reciba su puntuación de claridad publicitaria: qué tan claro ve de dónde vienen sus clientes y si sus anuncios dan resultado, con consejos para cada respuesta.")}</p>
+              `Four quick questions, about 60 seconds, and you get your score with advice on each answer. For taking part, you also get a free ad plan for your business, the sample ads that come with it, and ${CREDIT_PCT}% in advertising credits when you open an account ($${MIN_CREDIT} on the minimum).`,
+              `Cuatro preguntas rápidas, unos 60 segundos, y recibe su puntuación con consejos para cada respuesta. Por participar, también recibe un plan de anuncios gratis para su negocio, los anuncios de muestra que lo acompañan y el ${CREDIT_PCT}% en créditos de publicidad al abrir una cuenta ($${MIN_CREDIT} sobre el mínimo).`)}</p>
             <div className="card"><SurveyForm /></div>
           </div>
         </section>
@@ -42,8 +43,8 @@ export default async function Survey() {
           <div className="wrap narrow stack g16">
             <h2 id="why-h" className="h2">{t("Why we ask", "Por qué preguntamos")}</h2>
             <p className="p">{t(
-              "Every quarter, DSP Connect publishes the Small Business Advertising report: how small businesses get their customers, what holds them back, how sure they are their ads pay off and what keeps them off streaming TV. Your answers add to it. We never publish a name, email or business, only totals.",
-              "Cada trimestre, DSP Connect publica el informe de publicidad para pequeñas empresas: cómo consiguen sus clientes, qué las frena, qué tan seguras están de que su publicidad funciona y qué las aleja de la TV por streaming. Sus respuestas forman parte de él. Nunca publicamos un nombre, correo o negocio, solo totales.")}</p>
+              "Every quarter, DSP Connect publishes the Small Business Advertising report. It shows how small businesses get their customers, what holds them back, how sure they are their ads pay off and what keeps them off streaming TV. Your answers add to it. We never publish a name, email or business, only totals.",
+              "Cada trimestre, DSP Connect publica el informe de publicidad para pequeñas empresas. Muestra cómo consiguen sus clientes, qué las frena, qué tan seguras están de que su publicidad funciona y qué las aleja de la TV por streaming. Sus respuestas forman parte de él. Nunca publicamos un nombre, correo o negocio, solo totales.")}</p>
           </div>
         </section>
         <section className="section" aria-labelledby="terms-h">

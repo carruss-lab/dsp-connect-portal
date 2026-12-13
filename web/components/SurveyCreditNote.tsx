@@ -12,8 +12,8 @@ export default function SurveyCreditNote() {
   if (!on) return null;
   return (
     <div className="wrap"><p className="note" role="status" style={{ marginBottom: 16 }}>
-      {t(`Your survey credit is saved: ${CREDIT_PCT}% of your ad budget as free advertising when you open your account. Use the same email here and when you open your account.`,
-        `Su crédito de la encuesta está guardado: el ${CREDIT_PCT}% de su presupuesto en publicidad gratis cuando abra su cuenta. Use el mismo correo aquí y al abrir su cuenta.`)}
+      {t(`Your scorecard credit is saved. You get ${CREDIT_PCT}% of your ad budget as free advertising when you open your account. Use the same email here and when you open your account.`,
+        `Su crédito está guardado. Recibe el ${CREDIT_PCT}% de su presupuesto en publicidad gratis cuando abra su cuenta. Use el mismo correo aquí y al abrir su cuenta.`)}
     </p></div>
   );
 }

@@ -68,7 +68,7 @@ export const TERMS = {
   en: [
     "Answer the four-question survey, then open your DSP Connect account with the same email within 90 days.",
     `Your credit is ${CREDIT_PCT}% of the ad budget you pay when you open your account ($${MIN_CREDIT} on the $${MIN_BUDGET} minimum). No cap.`,
-    `Minimum paid ad budget: $${MIN_BUDGET}.`,
+    `The minimum paid ad budget is $${MIN_BUDGET}.`,
     "The credit is added once you have spent half of what you paid, and is used after your paid budget.",
     "One credit per business. Not redeemable for cash and not transferable.",
     "If you are refunded, any credit not yet used is cancelled.",
@@ -77,7 +77,7 @@ export const TERMS = {
   es: [
     "Responda la encuesta de cuatro preguntas y abra su cuenta de DSP Connect con el mismo correo dentro de 90 días.",
     `Su crédito es el ${CREDIT_PCT}% del presupuesto de anuncios que pague al abrir su cuenta ($${MIN_CREDIT} sobre el mínimo de $${MIN_BUDGET}). Sin tope.`,
-    `Presupuesto de anuncios pagado mínimo: $${MIN_BUDGET}.`,
+    `El presupuesto de anuncios pagado mínimo es de $${MIN_BUDGET}.`,
     "El crédito se agrega cuando haya invertido la mitad de lo que pagó, y se usa después de su presupuesto pagado.",
     "Un crédito por negocio. No se canjea por dinero y no es transferible.",
     "Si recibe un reembolso, se cancela el crédito que no se haya usado.",
@@ -105,8 +105,8 @@ export function score(a: Answers): number {
 export type Tier = { key: "strong" | "middle" | "low"; en: string; es: string; summary: [string, string] };
 export function tier(s: number): Tier {
   if (s >= 70) return { key: "strong", en: "Strong foundation", es: "Base sólida", summary: [
-    "You know where your customers come from and you can see what's working. The opportunity now is reach: putting your business in front of more of the right people.",
-    "Sabe de dónde vienen sus clientes y puede ver lo que funciona. La oportunidad ahora es el alcance: llegar a más de las personas correctas."] };
+    "You know where your customers come from and you can see what's working. The opportunity now is reach, putting your business in front of more of the right people.",
+    "Sabe de dónde vienen sus clientes y puede ver lo que funciona. La oportunidad ahora es el alcance, llegar a más de las personas correctas."] };
   if (s >= 40) return { key: "middle", en: "Room to sharpen", es: "Hay espacio para mejorar", summary: [
     "Some of your advertising is working, but you can't fully see which part. Clearer tracking and better targeting would let every dollar do more.",
     "Parte de su publicidad funciona, pero no puede ver bien cuál. Un mejor seguimiento y una segmentación más precisa harían rendir más cada dólar."] };
@@ -121,23 +121,23 @@ const INSIGHTS: Record<string, [string, string]> = {
   "Referrals and word of mouth": ["Referrals are your best customers, but you can't turn them up when you need more. Advertising to people who look like them makes that growth something you control.", "Las referencias le traen a sus mejores clientes, pero no puede aumentarlas cuando necesita más. Anunciarse a personas parecidas a ellos le da control sobre ese crecimiento."],
   "Google/search advertising": ["Search catches people who are already looking. Streaming TV and video reach the much larger group who would buy but haven't searched yet.", "Los buscadores captan a quienes ya están buscando. La TV por streaming y el video llegan al grupo mucho más grande que compraría pero aún no ha buscado."],
   "Social media advertising": ["Social ads compete with everyone else's feed. Streaming TV puts you on the biggest screen in the house, where your ad is the only thing on.", "Los anuncios en redes compiten con todo lo demás. La TV por streaming lo pone en la pantalla más grande de la casa, donde su anuncio es lo único que se ve."],
-  "Traditional media": ["Streaming TV keeps the reach of TV and radio, and adds what they can't: targeting by area and audience, and a count of what happened after people saw your ad.", "La TV por streaming conserva el alcance de la TV y la radio y agrega lo que ellas no pueden: segmentar por zona y audiencia, y contar lo que pasó después de ver su anuncio."],
+  "Traditional media": ["Streaming TV keeps the reach of TV and radio, and adds what they can't. You can target by area and audience, and count what happened after people saw your ad.", "La TV por streaming conserva el alcance de la TV y la radio y agrega lo que ellas no pueden. Puede segmentar por zona y audiencia, y contar lo que pasó después de ver su anuncio."],
   "A combination of channels": ["A mix is smart. The question is which part is earning its keep. Tracking every channel the same way shows you where to move money.", "Una mezcla es inteligente. La pregunta es qué parte rinde. Medir todos los canales de la misma forma le muestra dónde mover el dinero."],
   "Little to no paid advertising": ["You're starting with a clean slate, which means no wasted spend to undo. A small, well-targeted start shows you quickly what your customers respond to.", "Empieza desde cero, sin gasto desperdiciado que corregir. Un comienzo pequeño y bien dirigido le muestra rápido a qué responden sus clientes."],
   // Q2
   "Advertising costs": ["Cost usually hurts most when ads reach the wrong people. Narrow targeting by area, age and interest means you pay to reach the people who could actually buy.", "El costo duele más cuando los anuncios llegan a las personas equivocadas. Segmentar por zona, edad e intereses hace que pague por llegar a quienes realmente pueden comprar."],
-  "Reaching the right audience": ["Write down who your best customers are: where they live, their age, what they watch and read. Most ad platforms can target all of that, but only if you know it first.", "Escriba quiénes son sus mejores clientes: dónde viven, su edad, qué ven y leen. La mayoría de las plataformas de anuncios pueden segmentar todo eso, pero solo si usted lo sabe primero."],
+  "Reaching the right audience": ["Write down who your best customers are. Where do they live, how old are they, what do they watch and read? Most ad platforms can target all of that, but only if you know it first.", "Escriba quiénes son sus mejores clientes. ¿Dónde viven, qué edad tienen, qué ven y leen? La mayoría de las plataformas de anuncios pueden segmentar todo eso, pero solo si usted lo sabe primero."],
   "Generating qualified leads": ["Quality comes from who you reach and what you ask them to do. A clear offer, shown only to the right audience, filters out people who were never going to buy.", "La calidad viene de a quién llega y qué les pide hacer. Una oferta clara, mostrada solo a la audiencia correcta, filtra a quienes nunca iban a comprar."],
   "Measuring advertising performance": ["If you can't measure it, you can't improve it. Setting up tracking on your website before anything runs means every campaign tells you what it did.", "Si no lo puede medir, no lo puede mejorar. Configurar el seguimiento en su sitio antes de empezar hace que cada campaña le diga lo que logró."],
   "Not knowing where to advertise": ["Start with where your best customers already spend their time, not with where everyone else advertises. Then test one or two channels at a time, so you can tell which one is working.", "Empiece por dónde pasan el tiempo sus mejores clientes, no por dónde se anuncian todos. Luego pruebe uno o dos canales a la vez, para saber cuál funciona."],
   // Q3
   "Very confident": ["You already measure what matters, which puts you ahead of most businesses. You're ready to test new channels and judge them on the same numbers.", "Ya mide lo que importa, y eso lo pone por delante de la mayoría. Está listo para probar canales nuevos y juzgarlos con los mismos números."],
   "Somewhat confident": ["\"Somewhat\" usually means some channels are tracked and some aren't. Closing that gap is the fastest way to stop spending on what doesn't work.", "\"Algo\" suele significar que algunos canales se miden y otros no. Cerrar esa brecha es la forma más rápida de dejar de gastar en lo que no funciona."],
-  "Not really": ["You're not alone: many owners can't tell which ads bring customers. Start by putting tracking on your website, so every channel is judged on what happened after people saw the ad.", "No es el único: muchos dueños no saben qué anuncios les traen clientes. Empiece por poner seguimiento en su sitio web, para juzgar cada canal por lo que pasó después de ver el anuncio."],
+  "Not really": ["You're not alone. Many owners can't tell which ads bring customers. Start by putting tracking on your website, so every channel is judged on what happened after people saw the ad.", "No es el único. Muchos dueños no saben qué anuncios les traen clientes. Empiece por poner seguimiento en su sitio web, para juzgar cada canal por lo que pasó después de ver el anuncio."],
   "No idea": ["That's the most honest answer, and the most common. The first step isn't spending more. It's being able to see what happens after someone sees your ad.", "Es la respuesta más honesta, y la más común. El primer paso no es gastar más, sino poder ver qué pasa después de que alguien ve su anuncio."],
   // Q4
   "Too expensive": ["Streaming TV used to need big contracts. Today it can be bought in small amounts and aimed at one city or zip code, so a test doesn't have to be a big bet.", "La TV por streaming antes requería grandes contratos. Hoy se puede comprar en montos pequeños y dirigir a una sola ciudad o código postal, así que una prueba no tiene que ser una gran apuesta."],
-  "Too complicated": ["It has more moving parts than a social post: a short video, an audience, an area and tracking. Get those four right and the rest is mostly setup.", "Tiene más partes que una publicación en redes: un video corto, una audiencia, una zona y el seguimiento. Si esas cuatro están bien, lo demás es casi todo configuración."],
+  "Too complicated": ["It has more moving parts than a social post. You need a short video, an audience, an area and tracking. Get those four right and the rest is mostly setup.", "Tiene más partes que una publicación en redes. Necesita un video corto, una audiencia, una zona y el seguimiento. Si esas cuatro están bien, lo demás es casi todo configuración."],
   "Didn't know I could": ["Most small businesses don't. Ads on the streaming apps people watch on their TVs can be aimed at a single area and audience, the same way online ads are.", "La mayoría de las pequeñas empresas no lo sabe. Los anuncios en las apps de streaming que la gente ve en su TV se pueden dirigir a una sola zona y audiencia, igual que los anuncios en internet."],
   "Not sure it would work": ["Fair question, and no one can promise it will. The honest way to find out is a small, tracked test in one area, judged on what happened after people saw the ad.", "Buena pregunta, y nadie puede prometer que funcione. La forma honesta de saberlo es una prueba pequeña y medida en una zona, juzgada por lo que pasó después de ver el anuncio."],
 };

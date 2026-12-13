@@ -57,9 +57,9 @@ async function resultsEmail(to: string, a: Answers, points: number, lang: "en" |
   const es = lang === "es"; const level = tier(points);
   const rows = insights(a, lang).map((i) => `<p style="margin:16px 0 4px;color:#5B6577;font-size:13px">${esc(i.q)}</p><p style="margin:0 0 4px"><b>${esc(i.answer)}</b></p><p style="margin:0">${esc(i.text)}</p>`).join("");
   const html = es
-    ? `<p>Su puntuación de claridad publicitaria es <b>${points}/100: ${esc(level.es)}</b>.</p><p>${esc(level.summary[1])}</p>${rows}` +
-      `<p style="margin-top:24px"><b>Su plan de anuncios gratis</b> está en camino en otro correo, escrito a partir de su sitio web.</p><p><b>Su agradecimiento:</b> si abre una cuenta de DSP Connect con este correo dentro de 90 días, agregamos el ${CREDIT_PCT}% de su presupuesto en publicidad gratis ($${MIN_CREDIT} sobre el mínimo).</p>`
-    : `<p>Your Advertising Clarity Score is <b>${points}/100: ${esc(level.en)}</b>.</p><p>${esc(level.summary[0])}</p>${rows}` +
-      `<p style="margin-top:24px"><b>Your free ad plan</b> is on its way in a separate email, written from your website.</p><p><b>Your thank-you:</b> open a DSP Connect account with this email within 90 days and we add ${CREDIT_PCT}% of your ad budget as free advertising ($${MIN_CREDIT} on the minimum).</p>`;
-  await send(to, es ? `Su puntuación de claridad publicitaria: ${points}/100` : `Your Advertising Clarity Score: ${points}/100`, wrap(html, lang));
+    ? `<p>Su puntuación de claridad publicitaria es <b>${points}/100</b>. ${esc(level.es)}.</p><p>${esc(level.summary[1])}</p>${rows}` +
+      `<p style="margin-top:24px"><b>Su plan de anuncios gratis</b> está en camino en otro correo, escrito a partir de su sitio web.</p><p>Como agradecimiento, si abre una cuenta de DSP Connect con este correo dentro de 90 días, agregamos el ${CREDIT_PCT}% de su presupuesto en publicidad gratis ($${MIN_CREDIT} sobre el mínimo).</p>`
+    : `<p>Your Advertising Clarity Score is <b>${points}/100</b>. ${esc(level.en)}.</p><p>${esc(level.summary[0])}</p>${rows}` +
+      `<p style="margin-top:24px"><b>Your free ad plan</b> is on its way in a separate email, written from your website.</p><p>As a thank-you, open a DSP Connect account with this email within 90 days and we add ${CREDIT_PCT}% of your ad budget as free advertising ($${MIN_CREDIT} on the minimum).</p>`;
+  await send(to, es ? `Su puntuación de claridad publicitaria es ${points}/100` : `Your Advertising Clarity Score is ${points}/100`, wrap(html, lang));
 }

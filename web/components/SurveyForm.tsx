@@ -85,12 +85,21 @@ export default function SurveyForm() {
   if (step === "intro") {
     return (
       <div id="scorecard" className="stack g16">
-        <ul className="list" style={{ fontSize: 15 }}>
-          <li>{t("4 quick questions, about 60 seconds", "4 preguntas rápidas, unos 60 segundos")}</li>
-          <li>{t("Your Advertising Clarity Score out of 100, instantly", "Su puntuación de claridad publicitaria sobre 100, al instante")}</li>
-          <li>{t("Advice written for each of your answers", "Consejos escritos para cada una de sus respuestas")}</li>
-          <li>{t(`A free ad plan for your business, plus a thank-you of ${CREDIT_PCT}% of your ad budget in free advertising ($${MIN_CREDIT} on the minimum) when you open an account`, `Un plan de anuncios gratis para su negocio, y como agradecimiento el ${CREDIT_PCT}% de su presupuesto en publicidad gratis ($${MIN_CREDIT} sobre el mínimo) al abrir una cuenta`)}</li>
-        </ul>
+        <div className="stack g8">
+          <div className="small mono">{t("You get", "Usted recibe")}</div>
+          <ul className="list" style={{ fontSize: 15, margin: 0 }}>
+            <li>{t("Your Advertising Clarity Score out of 100, instantly", "Su puntuación de claridad publicitaria sobre 100, al instante")}</li>
+            <li>{t("Advice written for each of your answers", "Consejos escritos para cada una de sus respuestas")}</li>
+          </ul>
+        </div>
+        <div className="stack g8">
+          <div className="small mono">{t("For taking part", "Por participar")}</div>
+          <ul className="list" style={{ fontSize: 15, margin: 0 }}>
+            <li><b>{t("A free ad plan for your business", "Un plan de anuncios gratis para su negocio")}</b>{t(", written from your website and emailed to you", ", escrito a partir de su sitio web y enviado a su correo")}</li>
+            <li><b>{t("Sample ads in your brand", "Anuncios de muestra con su marca")}</b>{t(", banners in 6 sizes and a 15-second streaming TV commercial", ", banners en 6 tamaños y un comercial de 15 segundos para TV por streaming")}</li>
+            <li><b>{t(`${CREDIT_PCT}% in advertising credits`, `${CREDIT_PCT}% en créditos de publicidad`)}</b>{t(` when you open an account, $${MIN_CREDIT} on the minimum`, ` al abrir una cuenta, $${MIN_CREDIT} sobre el mínimo`)}</li>
+          </ul>
+        </div>
         <button className="btn btn-blue" type="button" onClick={() => setStep(0)} style={{ alignSelf: "flex-start" }}>{t("Start the scorecard", "Empezar")}</button>
         <p className="small">{t("Free. No sales call.", "Gratis. Sin llamadas de ventas.")}</p>
       </div>
@@ -184,13 +193,13 @@ export default function SurveyForm() {
         <div className="eyebrow">{t("Your next step", "Su siguiente paso")}</div>
         <h3 className="h3" style={{ margin: 0 }}>{plan?.state === "ready" ? t("Your free ad plan is ready", "Su plan de anuncios gratis está listo") : plan?.state === "failed" ? t("Get your free ad plan", "Obtenga su plan de anuncios gratis") : t("We're writing your free ad plan", "Estamos escribiendo su plan de anuncios gratis")}</h3>
         <p className="p" style={{ margin: 0, fontSize: 15 }}>{plan?.state === "ready"
-          ? t("We read your website and wrote a plan for your business: which channels fit, how to split a starting budget and who to reach. It's in your inbox too, and your sample ads follow in a few minutes.", "Leímos su sitio web y escribimos un plan para su negocio: qué canales le convienen, cómo repartir un presupuesto inicial y a quién llegar. También está en su correo, y sus anuncios de muestra llegan en unos minutos.")
+          ? t("We read your website and wrote a plan for your business. It covers which channels fit, how to split a starting budget and who to reach. It's in your inbox too, and your sample ads follow in a few minutes.", "Leímos su sitio web y escribimos un plan para su negocio. Incluye qué canales le convienen, cómo repartir un presupuesto inicial y a quién llegar. También está en su correo, y sus anuncios de muestra llegan en unos minutos.")
           : plan?.state === "failed"
             ? t("We couldn't finish your plan just now. Open the planner and we'll write it from your website.", "No pudimos terminar su plan en este momento. Abra el planificador y lo escribimos a partir de su sitio web.")
             : t("We're reading your website and writing a plan for your business. It takes about 30 seconds, and we'll email it to you.", "Estamos leyendo su sitio web y escribiendo un plan para su negocio. Toma unos 30 segundos, y se lo enviamos por correo.")}</p>
         <p className="p" style={{ margin: 0, fontSize: 15 }}>{t(
-          `Your thank-you: open a DSP Connect account with this email within 90 days and we add ${CREDIT_PCT}% of your ad budget as free advertising ($${MIN_CREDIT} on the minimum).`,
-          `Su agradecimiento: abra una cuenta de DSP Connect con este correo dentro de 90 días y agregamos el ${CREDIT_PCT}% de su presupuesto en publicidad gratis ($${MIN_CREDIT} sobre el mínimo).`)}</p>
+          `As a thank-you, open a DSP Connect account with this email within 90 days and we add ${CREDIT_PCT}% of your ad budget as free advertising ($${MIN_CREDIT} on the minimum).`,
+          `Como agradecimiento, abra una cuenta de DSP Connect con este correo dentro de 90 días y agregamos el ${CREDIT_PCT}% de su presupuesto en publicidad gratis ($${MIN_CREDIT} sobre el mínimo).`)}</p>
         {plan?.state === "ready" && <a className="btn btn-blue" href={`${localePath("/planner", lang)}?plan=${plan.id}&survey=1`} style={{ alignSelf: "flex-start" }}>{t("Open my ad plan", "Abrir mi plan de anuncios")}</a>}
         {plan?.state === "failed" && <a className="btn btn-blue" href={`${localePath("/planner", lang)}?${q}`} style={{ alignSelf: "flex-start" }}>{t("Get my free ad plan", "Obtener mi plan de anuncios gratis")}</a>}
         {(!plan || plan.state === "writing") && <p className="small" style={{ margin: 0 }}>{t("Writing your plan…", "Escribiendo su plan…")}</p>}
