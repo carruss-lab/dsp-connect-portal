@@ -22,7 +22,6 @@ export const QUESTIONS: Question[] = [
       ["Google/search advertising", "Anuncios en Google o buscadores"],
       ["Social media advertising", "Anuncios en redes sociales"],
       ["Traditional media", "Medios tradicionales"],
-      ["A combination of channels", "Una combinación de canales"],
       ["Little to no paid advertising", "Poca o ninguna publicidad pagada"],
     ],
   },
@@ -93,7 +92,7 @@ export const TERMS = {
 // The score measures how clearly a business can see where its customers come from and whether its advertising works.
 // It never predicts results. Q4 (streaming TV) is not scored; it shapes the streaming TV insight.
 const POINTS: Partial<Record<Question["id"], Record<string, number>>> = {
-  acquire: { "A combination of channels": 30, "Google/search advertising": 22, "Social media advertising": 22, "Traditional media": 15, "Referrals and word of mouth": 10, "Little to no paid advertising": 0 },
+  acquire: { "Google/search advertising": 22, "Social media advertising": 22, "Traditional media": 15, "Referrals and word of mouth": 10, "Little to no paid advertising": 0 },
   obstacle: { "Advertising costs": 20, "Reaching the right audience": 15, "Generating qualified leads": 15, "Measuring advertising performance": 5, "Not knowing where to advertise": 5 },
   confidence: { "Very confident": 40, "Somewhat confident": 25, "Not really": 10, "No idea": 0 },
 };
@@ -129,7 +128,6 @@ const INSIGHTS: Record<string, [string, string]> = {
   "Google/search advertising": ["Search catches people who are already looking. Streaming TV and video reach the much larger group who would buy but haven't searched yet.", "Los buscadores captan a quienes ya están buscando. La TV por streaming y el video llegan al grupo mucho más grande que compraría pero aún no ha buscado."],
   "Social media advertising": ["Social ads compete with everyone else's feed. Streaming TV puts you on the biggest screen in the house, where your ad is the only thing on.", "Los anuncios en redes compiten con todo lo demás. La TV por streaming lo pone en la pantalla más grande de la casa, donde su anuncio es lo único que se ve."],
   "Traditional media": ["Streaming TV keeps the reach of TV and radio, and adds what they can't. You can target by area and audience, and count what happened after people saw your ad.", "La TV por streaming conserva el alcance de la TV y la radio y agrega lo que ellas no pueden. Puede segmentar por zona y audiencia, y contar lo que pasó después de ver su anuncio."],
-  "A combination of channels": ["A mix is smart. The question is which part is earning its keep. Tracking every channel the same way shows you where to move money.", "Una mezcla es inteligente. La pregunta es qué parte rinde. Medir todos los canales de la misma forma le muestra dónde mover el dinero."],
   "Little to no paid advertising": ["You're starting with a clean slate, which means no wasted spend to undo. A small, well-targeted start shows you quickly what your customers respond to.", "Empieza desde cero, sin gasto desperdiciado que corregir. Un comienzo pequeño y bien dirigido le muestra rápido a qué responden sus clientes."],
   // Q2
   "Advertising costs": ["Cost usually hurts most when ads reach the wrong people. Narrow targeting by area, age and interest means you pay to reach the people who could actually buy.", "El costo duele más cuando los anuncios llegan a las personas equivocadas. Segmentar por zona, edad e intereses hace que pague por llegar a quienes realmente pueden comprar."],
