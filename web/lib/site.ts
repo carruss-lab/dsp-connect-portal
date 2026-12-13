@@ -2,6 +2,8 @@
 // The company behind DSP Connect. Used in footers, emails and partner documents.
 export const LEGAL_ENTITY = "Influence Crafters LLC";
 export const MIN_BUDGET = 750;
+// Every ad plan starts at this budget (owner decision 2026-12-13). The account minimum stays MIN_BUDGET.
+export const PLAN_BUDGET = 1500;
 export const SETUP_DAYS = 14;
 export const SHARE_PCT = 10; // agencies (PartnerStack)
 // Free ad credit for answering the Small Business Advertising Survey (owner decision 2026-12-13): this share of what the

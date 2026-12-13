@@ -9,7 +9,7 @@ import { CHANNELS, planBudget, planSummary, split, type Plan } from "@/lib/plan"
 import { writePlan } from "@/lib/planner";
 import { normaliseUrl, scanSite } from "@/lib/scan";
 import { isUuid, rest, secretRpc } from "@/lib/server";
-import { CREDIT_PCT, INDUSTRIES, MIN_BUDGET, siteOrigin } from "@/lib/site";
+import { CREDIT_PCT, INDUSTRIES, MIN_BUDGET, PLAN_BUDGET, siteOrigin } from "@/lib/site";
 
 // The ad planner: reads a business's website and writes a first ad plan, saved against their email so it
 // follows them into the demo, the account sign-up, payment, the setup page and the chat.
@@ -33,7 +33,7 @@ export async function POST(req: Request) {
   const market = clean(body.market, 120).replace(/[^\p{L}\p{N} ,.'-]/gu, "");
   const source = clean(body.source, 240);
   const partnerCode = /^[A-Za-z0-9]{4,20}$/.test(clean(body.partner_code, 20)) ? clean(body.partner_code, 20).toUpperCase() : null;
-  const budget = Math.round(Number(body.budget ?? MIN_BUDGET));
+  const budget = Math.round(Number(body.budget ?? PLAN_BUDGET));
   if (!Number.isFinite(budget) || budget < MIN_BUDGET || budget > 5_000_000) return NextResponse.json({ error: t(`Please enter a starting budget of $${MIN_BUDGET} or more.`, `Escriba un presupuesto inicial de $${MIN_BUDGET} o más.`) }, { status: 400 });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: t("Please enter a valid email address.", "Escriba un correo electrónico válido.") }, { status: 400 });
   if (!business) return NextResponse.json({ error: t("Please add your business name.", "Escriba el nombre de su negocio.") }, { status: 400 });

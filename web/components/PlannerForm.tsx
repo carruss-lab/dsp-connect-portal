@@ -5,7 +5,7 @@ import { useLang } from "@/lib/useLang";
 import { industryName, tr } from "@/lib/i18n";
 import type { SavedPlan } from "@/lib/plan";
 import { readProfile } from "@/lib/profile";
-import { INDUSTRIES, MIN_BUDGET } from "@/lib/site";
+import { INDUSTRIES, MIN_BUDGET, PLAN_BUDGET } from "@/lib/site";
 
 /** Progress while the plan is written: the steps tick over on a timer, since the work happens in one request. */
 export function PlanProgress() {
@@ -60,7 +60,7 @@ export default function PlannerForm({ onPlan, known, cta, dark = false }: {
     setBusy(true);
     const d = Object.fromEntries(new FormData(e.currentTarget).entries()) as Record<string, string>;
     try {
-      onPlan(await requestPlan({ email: d.email || known?.email || "", business: d.business, website: d.website, industry: d.industry || known?.industry || "Other", market: d.market || known?.market || "", budget: Number(d.budget) || MIN_BUDGET }));
+      onPlan(await requestPlan({ email: d.email || known?.email || "", business: d.business, website: d.website, industry: d.industry || known?.industry || "Other", market: d.market || known?.market || "", budget: Number(d.budget) || PLAN_BUDGET }));
     } catch (err) {
       setError(err instanceof Error ? err.message : t("Something went wrong. Please try again.", "Algo salió mal. Inténtelo de nuevo."));
       setBusy(false);
@@ -107,7 +107,7 @@ export default function PlannerForm({ onPlan, known, cta, dark = false }: {
       )}
       <div className="field">
         <label htmlFor="pl-budget" style={lbl}>{t("Your starting ad budget (US dollars)", "Su presupuesto inicial de anuncios (en dólares)")}</label>
-        <input className="input mono" id="pl-budget" name="budget" type="number" required min={MIN_BUDGET} step={50} inputMode="numeric" defaultValue={Number(pre.budget) >= MIN_BUDGET ? Number(pre.budget) : MIN_BUDGET} />
+        <input className="input mono" id="pl-budget" name="budget" type="number" required min={MIN_BUDGET} step={50} inputMode="numeric" defaultValue={Math.max(Number(pre.budget) || 0, PLAN_BUDGET)} />
         <span className="small" style={dark ? { color: "#C9D6EE" } : undefined}>{t(`Any amount from $${MIN_BUDGET}. We split it across the channels in your plan.`, `Cualquier cantidad desde $${MIN_BUDGET}. La repartimos entre los canales de su plan.`)}</span>
       </div>
       {error && <p className="note note-err" role="alert">{error}</p>}

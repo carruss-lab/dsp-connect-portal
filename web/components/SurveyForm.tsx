@@ -4,7 +4,7 @@ import { useLang } from "@/lib/useLang";
 import { localePath, tr } from "@/lib/i18n";
 import { readProfile, saveProfile } from "@/lib/profile";
 import { insights, MIN_CREDIT, QUESTIONS, score, tier, type Answers } from "@/lib/survey";
-import { CREDIT_PCT, MIN_BUDGET } from "@/lib/site";
+import { CREDIT_PCT, PLAN_BUDGET } from "@/lib/site";
 import { requestPlan } from "@/lib/planClient";
 
 /**
@@ -67,7 +67,7 @@ export default function SurveyForm() {
       setStep("result");
       setPlan({ state: "writing" });
       const market = await fetch("/api/geo").then((r) => r.json()).then((g) => g?.market || "").catch(() => "");
-      requestPlan({ email: d.email, business: d.business, website: d.website, industry: "Other", market: market || (es ? "Todo el país" : "Nationwide"), budget: MIN_BUDGET })
+      requestPlan({ email: d.email, business: d.business, website: d.website, industry: "Other", market: market || (es ? "Todo el país" : "Nationwide"), budget: PLAN_BUDGET })
         .then((p) => setPlan({ state: "ready", id: p.id }))
         .catch(() => setPlan({ state: "failed" }));
     } catch (err) {
