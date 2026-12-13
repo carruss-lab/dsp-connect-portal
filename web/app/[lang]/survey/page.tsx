@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { Footer, Header } from "@/components/Chrome";
 import SurveyForm from "@/components/SurveyForm";
 import { ID, JsonLd, pageGraph, pageMeta } from "@/lib/seo";
-import { CREDIT_PCT, MIN_BUDGET } from "@/lib/site";
-import { MIN_CREDIT, TERMS } from "@/lib/survey";
+import { TERMS } from "@/lib/survey";
 import { getLang } from "@/lib/lang";
 import { tr } from "@/lib/i18n";
 
@@ -14,16 +13,16 @@ export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang(); const t = tr(lang);
   return pageMeta({
     lang, path: PATH,
-    title: t("Small Business Advertising Survey: $150 in Free Advertising", "Encuesta de publicidad para pequeñas empresas: $150 en publicidad gratis"),
-    description: t(`Answer four questions about how your business finds customers and get ${CREDIT_PCT}% of your ad budget as free advertising with DSP Connect: $${MIN_CREDIT} on the $${MIN_BUDGET} minimum.`,
-      `Responda cuatro preguntas sobre cómo su negocio consigue clientes y reciba el ${CREDIT_PCT}% de su presupuesto en publicidad gratis con DSP Connect: $${MIN_CREDIT} sobre el mínimo de $${MIN_BUDGET}.`),
+    title: t("Advertising Clarity Scorecard: Is Your Advertising Working?", "Tarjeta de claridad publicitaria: ¿su publicidad funciona?"),
+    description: t("Four quick questions, about 60 seconds. Get your Advertising Clarity Score out of 100 and advice for each of your answers. Free.",
+      "Cuatro preguntas rápidas, unos 60 segundos. Reciba su puntuación de claridad publicitaria sobre 100 y consejos para cada respuesta. Gratis."),
   });
 }
 
 export default async function Survey() {
   const lang = await getLang(); const t = tr(lang);
-  const description = t("A four-question survey of how small businesses find customers. Answers are reported every quarter, only as totals.", "Una encuesta de cuatro preguntas sobre cómo las pequeñas empresas consiguen clientes. Las respuestas se publican cada trimestre, solo como totales.");
-  const graph = pageGraph({ lang, path: PATH, name: t("Small Business Advertising Survey", "Encuesta de publicidad para pequeñas empresas"), description, trail: [[t("Home", "Inicio"), "/"], [t("Survey", "Encuesta"), PATH]], about: [ID.ads, ID.org] });
+  const description = t("Four questions, an instant Advertising Clarity Score and advice for each answer. Answers are also reported every quarter, only as totals.", "Cuatro preguntas, una puntuación de claridad publicitaria al instante y consejos para cada respuesta. Las respuestas también se publican cada trimestre, solo como totales.");
+  const graph = pageGraph({ lang, path: PATH, name: t("Advertising Clarity Scorecard", "Tarjeta de claridad publicitaria"), description, trail: [[t("Home", "Inicio"), "/"], [t("Scorecard", "Tarjeta"), PATH]], about: [ID.ads, ID.org] });
   return (
     <>
       <JsonLd data={graph} />
@@ -31,12 +30,11 @@ export default async function Survey() {
       <main>
         <section className="hero" style={{ paddingBottom: 48 }}>
           <div className="wrap narrow stack g24">
-            <div className="eyebrow">{t("Small Business Advertising Survey", "Encuesta de publicidad para pequeñas empresas")}</div>
-            <h1 className="h1">{t(`Your Business. Your Audience. $${MIN_CREDIT} in Free Advertising.`, `Su negocio. Su audiencia. $${MIN_CREDIT} en publicidad gratis.`)}</h1>
+            <div className="eyebrow">{t("Advertising Clarity Scorecard", "Tarjeta de claridad publicitaria")}</div>
+            <h1 className="h1">{t("Is your advertising actually working?", "¿Su publicidad realmente está funcionando?")}</h1>
             <p className="lead">{t(
-              `Tell us how your business finds customers today. Four questions, about a minute. You get ${CREDIT_PCT}% of your ad budget as free advertising when you open your DSP Connect account: $${MIN_CREDIT} on the $${MIN_BUDGET} minimum, more on larger budgets.`,
-              `Cuéntenos cómo su negocio consigue clientes hoy. Cuatro preguntas, más o menos un minuto. Recibe el ${CREDIT_PCT}% de su presupuesto de anuncios en publicidad gratis cuando abra su cuenta de DSP Connect: $${MIN_CREDIT} sobre el mínimo de $${MIN_BUDGET}, más con presupuestos mayores.`)}</p>
-            <p className="small">{t("4 questions · free ad credit · results published quarterly as totals only", "4 preguntas · crédito de publicidad gratis · resultados publicados cada trimestre, solo como totales")}</p>
+              "Answer 4 quick questions and get your Advertising Clarity Score: how clearly you can see where your customers come from and whether your ads pay off, with advice for each answer.",
+              "Responda 4 preguntas rápidas y reciba su puntuación de claridad publicitaria: qué tan claro ve de dónde vienen sus clientes y si sus anuncios dan resultado, con consejos para cada respuesta.")}</p>
             <div className="card"><SurveyForm /></div>
           </div>
         </section>
@@ -50,7 +48,7 @@ export default async function Survey() {
         </section>
         <section className="section" aria-labelledby="terms-h">
           <div className="wrap narrow stack g16">
-            <h2 id="terms-h" className="h3">{t("Offer terms", "Términos de la oferta")}</h2>
+            <h2 id="terms-h" className="h3">{t("Thank-you credit terms", "Términos del crédito de agradecimiento")}</h2>
             <ul className="list small">{TERMS[lang === "es" ? "es" : "en"].map((x) => <li key={x}>{x}</li>)}</ul>
             <p className="small">{t("No monthly platform fee. Our fee is included in the price of your ads. Advertising can't guarantee results.", "Sin tarifa mensual de plataforma. Nuestra tarifa está incluida en el precio de sus anuncios. La publicidad no puede garantizar resultados.")}</p>
           </div>

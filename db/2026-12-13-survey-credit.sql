@@ -195,3 +195,26 @@ grant execute on function public.survey_save(text, text, text, text, text, text,
 grant execute on function public.credits_to_notify(text) to anon, authenticated;
 grant execute on function public.credit_notified(text, uuid) to anon, authenticated;
 grant execute on function public.survey_report(text, text) to anon, authenticated;
+
+-- 4. Scorecard (added the same day): the Advertising Clarity Score (0–100) is saved with the answers,
+-- so follow-up and the quarterly report can use it.
+alter table public.survey_responses add column if not exists score int;
+drop function if exists public.survey_save(text, text, text, text, text, text, text, text, boolean, text, text);
+create or replace function public.survey_save(p_secret text, p_email text, p_business text, p_website text,
+  p_acquire text, p_obstacle text, p_confidence text, p_ctv_barrier text, p_consent boolean, p_partner text, p_lang text, p_score int)
+ returns uuid language plpgsql security definer set search_path to '' as $function$
+declare v_id uuid; v_q text;
+begin
+  perform private.check_secret(p_secret);
+  if (select count(*) from public.survey_responses s where lower(s.email) = lower(p_email) and s.created_at > now() - interval '1 day') >= 3 then
+    raise exception 'too many';
+  end if;
+  v_q := to_char(now() at time zone 'America/Phoenix', 'YYYY') || '-Q' || to_char(now() at time zone 'America/Phoenix', 'Q');
+  insert into public.survey_responses (email, business, website, acquire, obstacle, confidence, ctv_barrier, quarter, research_consent, partner_code, lang, score)
+  values (lower(trim(p_email)), nullif(trim(p_business), ''), nullif(trim(p_website), ''), p_acquire, p_obstacle, p_confidence, p_ctv_barrier, v_q,
+          coalesce(p_consent, false), nullif(trim(p_partner), ''), case when p_lang = 'es' then 'es' else 'en' end, greatest(0, least(100, p_score)))
+  returning id into v_id;
+  return v_id;
+end $function$;
+revoke all on function public.survey_save(text, text, text, text, text, text, text, text, boolean, text, text, int) from public;
+grant execute on function public.survey_save(text, text, text, text, text, text, text, text, boolean, text, text, int) to anon, authenticated;

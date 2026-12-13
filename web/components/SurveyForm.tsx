@@ -3,20 +3,25 @@ import { useEffect, useState } from "react";
 import { useLang } from "@/lib/useLang";
 import { localePath, tr } from "@/lib/i18n";
 import { readProfile, saveProfile } from "@/lib/profile";
-import { MIN_CREDIT, QUESTIONS } from "@/lib/survey";
+import { insights, MIN_CREDIT, QUESTIONS, score, tier, type Answers } from "@/lib/survey";
 import { CREDIT_PCT } from "@/lib/site";
 
 /**
- * The three-question Small Business Advertising Survey. On finishing, the person's details are remembered in this
- * browser and they go straight on to the ad planner with their website filled in. The planner asks for the same
- * email, which is what carries the credit into their account.
+ * The Advertising Clarity Scorecard, built the way ScoreApp builds scorecards:
+ * a short promise, one question per screen with a progress bar, details asked once the questions are done
+ * ("your score is ready"), then an instant personal result: score, what it means, advice for each answer.
+ * The ad credit and the free ad plan come only after the result, as the next step.
  */
+type Step = "intro" | number | "details" | "result";
+
 export default function SurveyForm() {
   const lang = useLang(); const t = tr(lang); const es = lang === "es";
+  const [step, setStep] = useState<Step>("intro");
+  const [answers, setAnswers] = useState<Partial<Answers>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState<{ website: string } | null>(null);
   const [pre, setPre] = useState<Record<string, string>>({});
+  const [website, setWebsite] = useState("");
   useEffect(() => {
     const q = new URLSearchParams(location.search);
     const code = q.get("p");
@@ -24,6 +29,22 @@ export default function SurveyForm() {
     const p = readProfile();
     Promise.resolve().then(() => setPre({ email: p.email || "", business: p.business || "", website: q.get("website") || p.website || "" }));
   }, []);
+  // Each new screen starts just below the site's sticky header (tall on phones), so the progress bar and question show.
+  useEffect(() => {
+    if (step === "intro") return;
+    const el = document.getElementById("scorecard"); if (!el) return;
+    const head = Array.from(document.querySelectorAll("header")).reduce((h, x) => { const pos = getComputedStyle(x).position; return pos === "sticky" || pos === "fixed" ? Math.max(h, x.offsetHeight) : h; }, 0);
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - head - 16, behavior: "smooth" });
+  }, [step]);
+
+  const total = QUESTIONS.length;
+  const answered = Object.keys(answers).length;
+  const pct = step === "intro" ? 0 : step === "details" || step === "result" ? 100 : Math.round(((step as number) / total) * 100);
+
+  function choose(id: string, v: string, n: number) {
+    setAnswers((a) => ({ ...a, [id]: v }));
+    setTimeout(() => setStep(n + 1 < total ? n + 1 : "details"), 180);
+  }
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -34,66 +55,131 @@ export default function SurveyForm() {
     try {
       const res = await fetch("/api/survey", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...d, consent: d.consent === "on", partner_code, lang }),
+        body: JSON.stringify({ ...answers, email: d.email, business: d.business, website: d.website, consent: d.consent === "on", partner_code, lang }),
       });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || t("Something went wrong. Please try again.", "Algo salió mal. Inténtelo de nuevo."));
       saveProfile({ email: d.email, business: d.business, website: d.website });
-      setDone({ website: d.website });
+      setWebsite(d.website || "");
+      setStep("result");
     } catch (err) {
       setError(err instanceof Error ? err.message : t("Something went wrong. Please try again.", "Algo salió mal. Inténtelo de nuevo."));
     } finally { setBusy(false); }
   }
 
-  if (done) {
-    const q = new URLSearchParams({ survey: "1", ...(done.website ? { website: done.website } : {}) });
+  const bar = (
+    <div aria-hidden="true" style={{ height: 6, background: "var(--line, #E3E8F2)", borderRadius: 99, overflow: "hidden" }}>
+      <div style={{ width: `${pct}%`, height: "100%", background: "#1A14D4", transition: "width .3s" }} />
+    </div>
+  );
+
+  // 1. The promise
+  if (step === "intro") {
     return (
-      <div className="card stack g16" role="status">
-        <div className="eyebrow">{t("Thank you", "Gracias")}</div>
-        <h2 className="h2">{t("Your free ad credit is saved to your email.", "Su crédito gratis de publicidad quedó guardado con su correo.")}</h2>
-        <p className="p">{t(
-          `Open your DSP Connect account with the same email within 90 days and you get ${CREDIT_PCT}% of your ad budget as free advertising: $${MIN_CREDIT} on the minimum, more on larger budgets.`,
-          `Abra su cuenta de DSP Connect con el mismo correo dentro de 90 días y recibe el ${CREDIT_PCT}% de su presupuesto de anuncios en publicidad gratis: $${MIN_CREDIT} sobre el mínimo, más con presupuestos mayores.`)}</p>
-        <p className="p">{t("Next, get your free ad plan and sample ads for your business. Your website is already filled in.", "Ahora reciba su plan de anuncios y anuncios de muestra gratis para su negocio. Su sitio web ya está escrito.")}</p>
-        <a className="btn btn-blue" href={`${localePath("/planner", lang)}?${q}`}>{t("Get my free ad plan", "Obtener mi plan de anuncios gratis")}</a>
+      <div id="scorecard" className="stack g16">
+        <ul className="list" style={{ fontSize: 15 }}>
+          <li>{t("4 quick questions, about 60 seconds", "4 preguntas rápidas, unos 60 segundos")}</li>
+          <li>{t("Your Advertising Clarity Score out of 100, instantly", "Su puntuación de claridad publicitaria sobre 100, al instante")}</li>
+          <li>{t("Advice written for each of your answers", "Consejos escritos para cada una de sus respuestas")}</li>
+        </ul>
+        <button className="btn btn-blue" type="button" onClick={() => setStep(0)} style={{ alignSelf: "flex-start" }}>{t("Start the scorecard", "Empezar")}</button>
+        <p className="small">{t("Free. No sales call.", "Gratis. Sin llamadas de ventas.")}</p>
       </div>
     );
   }
 
-  return (
-    <form onSubmit={submit} className="stack g24" key={JSON.stringify(pre)}>
-      {QUESTIONS.map((q, n) => (
-        <fieldset key={q.id} className="stack g8" style={{ border: 0, padding: 0, margin: 0 }}>
-          <legend className="h3" style={{ marginBottom: 8 }}><span className="mono" style={{ opacity: 0.6 }}>{n + 1}/{QUESTIONS.length} </span>{es ? q.es : q.en}</legend>
-          {q.options.map(([en, sp]) => (
-            <label key={en} className="choice" style={{ display: "flex", gap: 10, alignItems: "center", padding: "10px 12px", border: "1px solid var(--line, #DDE3EE)", borderRadius: 8, cursor: "pointer" }}>
-              <input type="radio" name={q.id} value={en} required />
-              <span>{es ? sp : en}</span>
-            </label>
-          ))}
+  // 2. One question per screen
+  if (typeof step === "number") {
+    const q = QUESTIONS[step];
+    return (
+      <div id="scorecard" className="stack g16" style={{ scrollMarginTop: 90 }}>
+        {bar}
+        <div className="small mono">{t(`Question ${step + 1} of ${total}`, `Pregunta ${step + 1} de ${total}`)}</div>
+        <fieldset className="stack g8" style={{ border: 0, padding: 0, margin: 0 }}>
+          <legend className="h3" style={{ marginBottom: 12 }}>{es ? q.es : q.en}</legend>
+          {q.options.map(([en, sp]) => {
+            const on = answers[q.id] === en;
+            return (
+              <button key={en} type="button" onClick={() => choose(q.id, en, step)} aria-pressed={on}
+                style={{ textAlign: "left", padding: "14px 16px", borderRadius: 10, border: `2px solid ${on ? "#1A14D4" : "var(--line, #DDE3EE)"}`, background: on ? "#EEF0FF" : "#fff", color: "#0B1530", fontSize: 16, cursor: "pointer" }}>
+                {es ? sp : en}
+              </button>
+            );
+          })}
         </fieldset>
-      ))}
-      <div className="grid cols-2" style={{ gap: 16 }}>
-        <div className="field">
-          <label htmlFor="sv-business">{t("Business name", "Nombre del negocio")}</label>
-          <input className="input" id="sv-business" name="business" required autoComplete="organization" defaultValue={pre.business || ""} />
-        </div>
-        <div className="field">
-          <label htmlFor="sv-website">{t("Your website", "Su sitio web")}</label>
-          <input className="input" id="sv-website" name="website" inputMode="url" autoComplete="url" placeholder={t("yourbusiness.com", "sunegocio.com")} defaultValue={pre.website || ""} />
-        </div>
+        {step > 0 && <button type="button" className="small" onClick={() => setStep(step - 1)} style={{ alignSelf: "flex-start", background: "none", border: 0, padding: 0, textDecoration: "underline", cursor: "pointer", color: "inherit" }}>{t("← Back", "← Atrás")}</button>}
       </div>
-      <div className="field">
-        <label htmlFor="sv-email">{t("Work email", "Correo de trabajo")}</label>
-        <input className="input" id="sv-email" name="email" type="email" required autoComplete="email" placeholder={t("you@yourbusiness.com", "usted@sunegocio.com")} defaultValue={pre.email || ""} />
-        <span className="small">{t("Your credit is saved to this email. Use the same one for your ad plan and your account.", "Su crédito se guarda con este correo. Use el mismo para su plan de anuncios y su cuenta.")}</span>
+    );
+  }
+
+  // 3. Details, once the questions are done
+  if (step === "details") {
+    return (
+      <form id="scorecard" onSubmit={submit} className="stack g16" key={JSON.stringify(pre)} style={{ scrollMarginTop: 90 }}>
+        {bar}
+        <h2 className="h2" style={{ margin: 0 }}>{t("Your score is ready.", "Su puntuación está lista.")}</h2>
+        <p className="p" style={{ margin: 0 }}>{t("Where should we send your results?", "¿A dónde le enviamos sus resultados?")}</p>
+        <div className="field">
+          <label htmlFor="sv-email">{t("Work email", "Correo de trabajo")}</label>
+          <input className="input" id="sv-email" name="email" type="email" required autoComplete="email" placeholder={t("you@yourbusiness.com", "usted@sunegocio.com")} defaultValue={pre.email || ""} />
+        </div>
+        <div className="grid cols-2" style={{ gap: 16 }}>
+          <div className="field">
+            <label htmlFor="sv-business">{t("Business name", "Nombre del negocio")}</label>
+            <input className="input" id="sv-business" name="business" required autoComplete="organization" defaultValue={pre.business || ""} />
+          </div>
+          <div className="field">
+            <label htmlFor="sv-website">{t("Website (optional)", "Sitio web (opcional)")}</label>
+            <input className="input" id="sv-website" name="website" inputMode="url" autoComplete="url" placeholder={t("yourbusiness.com", "sunegocio.com")} defaultValue={pre.website || ""} />
+          </div>
+        </div>
+        <label className="small" style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+          <input type="checkbox" name="consent" defaultChecked style={{ marginTop: 3 }} />
+          <span>{t("Include my answers in DSP Connect's quarterly Small Business Advertising report. Only totals are ever published, never your name, email or business.", "Incluir mis respuestas en el informe trimestral de publicidad para pequeñas empresas de DSP Connect. Solo se publican totales, nunca su nombre, correo o negocio.")}</span>
+        </label>
+        {error && <p className="note note-err" role="alert">{error}</p>}
+        <button className="btn btn-blue" type="submit" disabled={busy || answered < total} style={{ alignSelf: "flex-start" }}>{busy ? t("Scoring…", "Calculando…") : t("See my score", "Ver mi puntuación")}</button>
+        <button type="button" className="small" onClick={() => setStep(total - 1)} style={{ alignSelf: "flex-start", background: "none", border: 0, padding: 0, textDecoration: "underline", cursor: "pointer", color: "inherit" }}>{t("← Back", "← Atrás")}</button>
+      </form>
+    );
+  }
+
+  // 4. The result
+  const a = answers as Answers;
+  const s = score(a); const tr_ = tier(s);
+  const color = tr_.key === "strong" ? "#0E8A5F" : tr_.key === "middle" ? "#C27A00" : "#C2412D";
+  const q = new URLSearchParams({ survey: "1", ...(website ? { website } : {}) });
+  return (
+    <div id="scorecard" className="stack g24" style={{ scrollMarginTop: 90 }}>
+      <div className="stack g8" style={{ alignItems: "center", textAlign: "center" }}>
+        <div className="small mono">{t("Your Advertising Clarity Score", "Su puntuación de claridad publicitaria")}</div>
+        <div role="img" aria-label={`${s} / 100`} style={{ width: 168, height: 168, borderRadius: "50%", display: "grid", placeItems: "center", background: `conic-gradient(${color} ${s * 3.6}deg, #E3E8F2 0)` }}>
+          <div style={{ width: 132, height: 132, borderRadius: "50%", background: "#fff", display: "grid", placeItems: "center" }}>
+            <div><div style={{ fontSize: 44, fontWeight: 800, color: "#0B1530", lineHeight: 1 }}>{s}</div><div className="small">/ 100</div></div>
+          </div>
+        </div>
+        <h2 className="h2" style={{ margin: "8px 0 0", color }}>{es ? tr_.es : tr_.en}</h2>
+        <p className="p" style={{ maxWidth: 560, margin: 0 }}>{tr_.summary[es ? 1 : 0]}</p>
       </div>
-      <label className="small" style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
-        <input type="checkbox" name="consent" defaultChecked style={{ marginTop: 3 }} />
-        <span>{t("Count my answers in DSP Connect's quarterly Small Business Advertising report. Answers are only ever shown as totals, never with your name, email or business.", "Incluir mis respuestas en el informe trimestral de publicidad para pequeñas empresas de DSP Connect. Las respuestas solo se muestran como totales, nunca con su nombre, correo o negocio.")}</span>
-      </label>
-      {error && <p className="note note-err" role="alert">{error}</p>}
-      <button className="btn btn-blue" type="submit" disabled={busy}>{busy ? t("Saving…", "Guardando…") : t(`Submit and get my $${MIN_CREDIT}+ ad credit`, `Enviar y recibir mi crédito de $${MIN_CREDIT}+`)}</button>
-    </form>
+      <div className="stack g16">
+        <h3 className="h3" style={{ margin: 0 }}>{t("What your answers tell us", "Lo que dicen sus respuestas")}</h3>
+        {insights(a, es ? "es" : "en").map((i) => (
+          <div key={i.q} className="stack g8" style={{ borderLeft: "3px solid #1A14D4", paddingLeft: 14 }}>
+            <div className="small" style={{ opacity: 0.75 }}>{i.q}</div>
+            <div style={{ fontWeight: 700 }}>{i.answer}</div>
+            <p className="p" style={{ margin: 0, fontSize: 15 }}>{i.text}</p>
+          </div>
+        ))}
+      </div>
+      <div className="stack g8" style={{ background: "#F3F5FB", borderRadius: 12, padding: 20 }}>
+        <div className="eyebrow">{t("Your next step", "Su siguiente paso")}</div>
+        <h3 className="h3" style={{ margin: 0 }}>{t("Turn this into a plan for your business", "Conviértalo en un plan para su negocio")}</h3>
+        <p className="p" style={{ margin: 0, fontSize: 15 }}>{t(
+          "Get a free ad plan written from your website, with sample ads in your brand. And as a thank-you for taking the scorecard, if you open a DSP Connect account with this email within 90 days, we add " + CREDIT_PCT + "% of your ad budget as free advertising ($" + MIN_CREDIT + " on the minimum).",
+          "Reciba un plan de anuncios gratis escrito a partir de su sitio web, con anuncios de muestra con su marca. Y como agradecimiento por responder, si abre una cuenta de DSP Connect con este correo dentro de 90 días, agregamos el " + CREDIT_PCT + "% de su presupuesto en publicidad gratis ($" + MIN_CREDIT + " sobre el mínimo).")}</p>
+        <a className="btn btn-blue" href={`${localePath("/planner", lang)}?${q}`} style={{ alignSelf: "flex-start" }}>{t("Get my free ad plan", "Obtener mi plan de anuncios gratis")}</a>
+        <p className="small" style={{ margin: 0 }}>{t("We've also emailed you your score.", "También le enviamos su puntuación por correo.")}</p>
+      </div>
+    </div>
   );
 }
