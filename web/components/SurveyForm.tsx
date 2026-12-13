@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useLang } from "@/lib/useLang";
 import { localePath, tr } from "@/lib/i18n";
 import { readProfile, saveProfile } from "@/lib/profile";
-import { insights, MIN_CREDIT, QUESTIONS, score, tier, type Answers } from "@/lib/survey";
+import { BENCH_SOURCES, benchmarks, insights, MIN_CREDIT, QUESTIONS, score, tier, type Answers } from "@/lib/survey";
 import { CREDIT_PCT, PLAN_BUDGET } from "@/lib/site";
 import { requestPlan } from "@/lib/planClient";
 
@@ -23,6 +23,7 @@ export default function SurveyForm() {
   const [error, setError] = useState("");
   const [pre, setPre] = useState<Record<string, string>>({});
   const [website, setWebsite] = useState("");
+  const [compare, setCompare] = useState<{ n: number; avg: number | null; below_pct: number | null } | null>(null);
   // Their ad plan is written as soon as they finish, from the website they gave, and emailed to them.
   const [plan, setPlan] = useState<{ state: "writing" } | { state: "ready"; id: string } | { state: "failed" } | null>(null);
   useEffect(() => {
@@ -73,6 +74,7 @@ export default function SurveyForm() {
       if (!res.ok) throw new Error(j.error || t("Something went wrong. Please try again.", "Algo salió mal. Inténtelo de nuevo."));
       saveProfile({ email: d.email, business: d.business, website: d.website });
       setWebsite(d.website || "");
+      setCompare(j.compare || null);
       setStep("result");
       setPlan({ state: "writing" });
       const market = await fetch("/api/geo").then((r) => r.json()).then((g) => g?.market || "").catch(() => "");
@@ -202,6 +204,14 @@ export default function SurveyForm() {
         </div>
         <h2 className="h2" style={{ margin: "8px 0 0", color }}>{es ? tr_.es : tr_.en}</h2>
         <p className="p" style={{ maxWidth: 560, margin: 0 }}>{tr_.summary[es ? 1 : 0]}</p>
+      </div>
+      <div className="stack g8" style={{ border: "1px solid var(--line, #DDE3EE)", borderRadius: 12, padding: 18 }}>
+        <h3 className="h3" style={{ margin: 0 }}>{t("How you compare", "Cómo se compara")}</h3>
+        {compare && compare.below_pct !== null && <p className="p" style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>{t(
+          `You scored higher than ${compare.below_pct}% of the ${compare.n.toLocaleString()} small businesses in the Ad Confidence Index over the last 90 days. The average score is ${compare.avg}.`,
+          `Obtuvo una puntuación más alta que el ${compare.below_pct}% de las ${compare.n.toLocaleString()} pequeñas empresas del Índice de confianza publicitaria en los últimos 90 días. El promedio es ${compare.avg}.`)}</p>}
+        <ul className="list" style={{ margin: 0, fontSize: 15 }}>{benchmarks(a, es ? "es" : "en").map((b) => <li key={b}>{b}</li>)}</ul>
+        <p className="small" style={{ margin: 0, opacity: 0.75 }}>{BENCH_SOURCES[es ? 1 : 0]}</p>
       </div>
       <div className="stack g16">
         <h3 className="h3" style={{ margin: 0 }}>{t("What your answers tell us", "Lo que dicen sus respuestas")}</h3>

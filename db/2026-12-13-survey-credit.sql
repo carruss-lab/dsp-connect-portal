@@ -272,3 +272,16 @@ begin
     'ctv_barrier', (select jsonb_object_agg(a, n) from (select s.ctv_barrier a, count(*) n from public.survey_responses s where s.quarter = p_quarter and s.research_consent group by 1) x),
     'avg_score', (select round(avg(s.score)) from public.survey_responses s where s.quarter = p_quarter and s.research_consent));
 end $function$;
+
+-- 7. Benchmark for the result page (added the same day): businesses scored in the last 90 days that are counted in
+-- the index, their average, and the share that scored below a given score. Shown once there are at least 30.
+create or replace function public.survey_benchmark(p_secret text, p_score int)
+ returns jsonb language plpgsql security definer set search_path to '' as $function$
+begin
+  perform private.check_secret(p_secret);
+  return (select jsonb_build_object('n', count(*), 'avg', round(avg(s.score)),
+            'below_pct', case when count(*) = 0 then null else round(100.0 * count(*) filter (where s.score < p_score) / count(*)) end)
+            from public.survey_responses s where s.research_consent and s.score is not null and s.created_at > now() - interval '90 days');
+end $function$;
+revoke all on function public.survey_benchmark(text, int) from public;
+grant execute on function public.survey_benchmark(text, int) to anon, authenticated;

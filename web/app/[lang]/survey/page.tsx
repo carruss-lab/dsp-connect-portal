@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang(); const t = tr(lang);
   return pageMeta({
     lang, path: PATH,
-    title: t("Is Your Advertising Working? Get Your Ad Confidence Score", "¿Su publicidad funciona? Reciba su puntuación de confianza publicitaria"),
+    title: t("How Does Your Advertising Stack Up? Get Your Ad Confidence Score", "¿Cómo se compara su publicidad? Reciba su puntuación de confianza publicitaria"),
     description: t("Four quick questions, about 60 seconds. Get your Ad Confidence Score out of 100 and advice for each of your answers. Free.",
       "Cuatro preguntas rápidas, unos 60 segundos. Reciba su puntuación de confianza publicitaria sobre 100 y consejos para cada respuesta. Gratis."),
   });
@@ -32,7 +32,7 @@ export default async function Survey() {
         <section className="hero" style={{ paddingBottom: 48 }}>
           <div className="wrap narrow stack g24">
             <div className="eyebrow">{t("Small Business Ad Confidence Index", "Índice de confianza publicitaria de las pequeñas empresas")}</div>
-            <h1 className="h1">{t("Is your advertising actually working?", "¿Su publicidad realmente está funcionando?")}</h1>
+            <h1 className="h1">{t("How does your advertising stack up against other small businesses?", "¿Cómo se compara su publicidad con la de otras pequeñas empresas?")}</h1>
             <p className="lead">{t(
               `Four quick questions, about 60 seconds, and you get your score with advice on each answer. For taking part, you also get a free ad plan for your business, the sample ads that come with it, and ${CREDIT_PCT}% in advertising credits when you open an account ($${MIN_CREDIT} on the minimum).`,
               `Cuatro preguntas rápidas, unos 60 segundos, y recibe su puntuación con consejos para cada respuesta. Por participar, también recibe un plan de anuncios gratis para su negocio, los anuncios de muestra que lo acompañan y el ${CREDIT_PCT}% en créditos de publicidad al abrir una cuenta ($${MIN_CREDIT} sobre el mínimo).`)}</p>

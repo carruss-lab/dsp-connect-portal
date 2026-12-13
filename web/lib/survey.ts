@@ -156,3 +156,31 @@ export function insights(a: Answers, lang: "en" | "es"): { q: string; answer: st
     return { q: lang === "es" ? q.es : q.en, answer: lines.join(", "), lines, text: i ? i[lang === "es" ? 1 : 0] : "" };
   });
 }
+
+// ---- How you compare (owner decision 2026-12-13: show a benchmark from day one). ----
+// Until the Small Business Ad Confidence Index has enough answers of its own, each result is compared with published
+// research, named on the page. Only real, sourced figures; never a made-up percentile.
+export const BENCH_SOURCES: [string, string] = [
+  "Sources. Constant Contact, Small Business Now report, 2025, a survey of 2,500 small businesses. PYMNTS Intelligence, SMB Growth Report, 2025.",
+  "Fuentes. Constant Contact, informe Small Business Now, 2025, encuesta a 2,500 pequeñas empresas. PYMNTS Intelligence, SMB Growth Report, 2025.",
+];
+
+export function benchmarks(a: Answers, lang: "en" | "es"): string[] {
+  const es = lang === "es"; const out: string[] = [];
+  if (a.confidence === "Very confident") out.push(es
+    ? "Está en el grupo de arriba. Solo el 18% de los dueños de pequeñas empresas se siente muy seguro de su marketing, frente al 27% del año anterior."
+    : "You're in the top group. Only 18% of small business owners feel very confident in their marketing, down from 27% the year before.");
+  else if (a.confidence === "Somewhat confident") out.push(es
+    ? "Está en buena compañía. Solo el 18% de los dueños de pequeñas empresas se siente muy seguro de su marketing, así que la mayoría está donde usted está o más abajo."
+    : "You're in good company. Only 18% of small business owners feel very confident in their marketing, so most are where you are or lower.");
+  else if (a.confidence) out.push(es
+    ? "No es el único. Solo el 18% de los dueños de pequeñas empresas se siente muy seguro de su marketing, frente al 27% del año anterior."
+    : "You're not alone. Only 18% of small business owners feel very confident in their marketing, down from 27% the year before.");
+  if ((a.acquire_ranked || [a.acquire]).includes("Referrals and word of mouth")) out.push(es
+    ? "El 63% de las pequeñas empresas que están ganando clientes dice que las recomendaciones son clave para su crecimiento. Usted está en la mayoría."
+    : "63% of growing small businesses say word of mouth is key to winning new customers. You're in the majority.");
+  if (a.obstacle === "Measuring advertising performance" || a.obstacle === "Not knowing where to advertise" || a.confidence === "No idea") out.push(es
+    ? "El 23% de los dueños de pequeñas empresas dice que su mayor frustración es no saber qué está dando resultados."
+    : "23% of small business owners say their biggest frustration is not knowing what's driving results.");
+  return out;
+}
