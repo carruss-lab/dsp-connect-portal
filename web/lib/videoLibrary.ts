@@ -66,6 +66,12 @@ function fromDescription(d: string) {
   return { summary, chapters: chapters.length >= 2 && chapters[0][0] === 0 ? chapters : [] };
 }
 
+// Videos made for YouTube only (owner decision 2026-12-13): never shown on the site's Videos page, even though they are
+// on the channel. Matched by id once known, and by title so they stay off the page from the moment they are published.
+export const YOUTUBE_ONLY_IDS = new Set<string>([]);
+const YOUTUBE_ONLY_TITLE = /ad confidence (score|index)/i;
+const youtubeOnly = (it: { id: string; title: string }) => YOUTUBE_ONLY_IDS.has(it.id) || YOUTUBE_ONLY_TITLE.test(it.title);
+
 /** The whole library: our curated videos, plus anything new the channel has published since. */
 export async function getLibrary(): Promise<Record<SectionId, LibraryVideo[]>> {
   const known = new Set(CURATED.map((v) => v.id));
@@ -76,7 +82,7 @@ export async function getLibrary(): Promise<Record<SectionId, LibraryVideo[]>> {
   const [channel, ...playlists] = lists as [FeedItem[], ...{ s: Section; items: FeedItem[] }[]];
   const added = new Map<string, LibraryVideo>();
   const add = (it: FeedItem, section: SectionId) => {
-    if (known.has(it.id) || it.published.slice(0, 10) < LIBRARY_START) return;
+    if (known.has(it.id) || youtubeOnly(it) || it.published.slice(0, 10) < LIBRARY_START) return;
     const prev = added.get(it.id);
     if (prev && prev.section !== "new") return; // a playlist placement wins over "newest"
     added.set(it.id, { key: it.id, id: it.id, title: it.title, section, published: it.published, ...fromDescription(it.description), points: [] });
