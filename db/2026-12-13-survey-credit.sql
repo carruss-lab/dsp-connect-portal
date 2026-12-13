@@ -218,3 +218,16 @@ begin
 end $function$;
 revoke all on function public.survey_save(text, text, text, text, text, text, text, text, boolean, text, text, int) from public;
 grant execute on function public.survey_save(text, text, text, text, text, text, text, text, boolean, text, text, int) to anon, authenticated;
+
+-- 5. For the ad plan email (added the same day): if this email took the scorecard in the last 90 days and has
+-- not used a credit yet, the last day to open an account and still get the credit; otherwise null.
+create or replace function public.survey_credit_until(p_secret text, p_email text)
+ returns date language plpgsql security definer set search_path to '' as $function$
+begin
+  perform private.check_secret(p_secret);
+  if exists (select 1 from public.ad_credits c join public.leads l on l.id = c.lead_id where lower(l.email) = lower(p_email)) then return null; end if;
+  return (select ((max(s.created_at) + interval '90 days') at time zone 'America/Phoenix')::date from public.survey_responses s
+           where lower(s.email) = lower(p_email) and s.created_at > now() - interval '90 days');
+end $function$;
+revoke all on function public.survey_credit_until(text, text) from public;
+grant execute on function public.survey_credit_until(text, text) to anon, authenticated;

@@ -4,7 +4,8 @@ import { useLang } from "@/lib/useLang";
 import { localePath, tr } from "@/lib/i18n";
 import { readProfile, saveProfile } from "@/lib/profile";
 import { insights, MIN_CREDIT, QUESTIONS, score, tier, type Answers } from "@/lib/survey";
-import { CREDIT_PCT } from "@/lib/site";
+import { CREDIT_PCT, MIN_BUDGET } from "@/lib/site";
+import { requestPlan } from "@/lib/planClient";
 
 /**
  * The Advertising Clarity Scorecard, built the way ScoreApp builds scorecards:
@@ -22,6 +23,8 @@ export default function SurveyForm() {
   const [error, setError] = useState("");
   const [pre, setPre] = useState<Record<string, string>>({});
   const [website, setWebsite] = useState("");
+  // Their ad plan is written as soon as they finish, from the website they gave, and emailed to them.
+  const [plan, setPlan] = useState<{ state: "writing" } | { state: "ready"; id: string } | { state: "failed" } | null>(null);
   useEffect(() => {
     const q = new URLSearchParams(location.search);
     const code = q.get("p");
@@ -62,6 +65,11 @@ export default function SurveyForm() {
       saveProfile({ email: d.email, business: d.business, website: d.website });
       setWebsite(d.website || "");
       setStep("result");
+      setPlan({ state: "writing" });
+      const market = await fetch("/api/geo").then((r) => r.json()).then((g) => g?.market || "").catch(() => "");
+      requestPlan({ email: d.email, business: d.business, website: d.website, industry: "Other", market: market || (es ? "Todo el país" : "Nationwide"), budget: MIN_BUDGET })
+        .then((p) => setPlan({ state: "ready", id: p.id }))
+        .catch(() => setPlan({ state: "failed" }));
     } catch (err) {
       setError(err instanceof Error ? err.message : t("Something went wrong. Please try again.", "Algo salió mal. Inténtelo de nuevo."));
     } finally { setBusy(false); }
@@ -81,6 +89,7 @@ export default function SurveyForm() {
           <li>{t("4 quick questions, about 60 seconds", "4 preguntas rápidas, unos 60 segundos")}</li>
           <li>{t("Your Advertising Clarity Score out of 100, instantly", "Su puntuación de claridad publicitaria sobre 100, al instante")}</li>
           <li>{t("Advice written for each of your answers", "Consejos escritos para cada una de sus respuestas")}</li>
+          <li>{t(`A free ad plan for your business, plus a thank-you of ${CREDIT_PCT}% of your ad budget in free advertising ($${MIN_CREDIT} on the minimum) when you open an account`, `Un plan de anuncios gratis para su negocio, y como agradecimiento el ${CREDIT_PCT}% de su presupuesto en publicidad gratis ($${MIN_CREDIT} sobre el mínimo) al abrir una cuenta`)}</li>
         </ul>
         <button className="btn btn-blue" type="button" onClick={() => setStep(0)} style={{ alignSelf: "flex-start" }}>{t("Start the scorecard", "Empezar")}</button>
         <p className="small">{t("Free. No sales call.", "Gratis. Sin llamadas de ventas.")}</p>
@@ -129,8 +138,8 @@ export default function SurveyForm() {
             <input className="input" id="sv-business" name="business" required autoComplete="organization" defaultValue={pre.business || ""} />
           </div>
           <div className="field">
-            <label htmlFor="sv-website">{t("Website (optional)", "Sitio web (opcional)")}</label>
-            <input className="input" id="sv-website" name="website" inputMode="url" autoComplete="url" placeholder={t("yourbusiness.com", "sunegocio.com")} defaultValue={pre.website || ""} />
+            <label htmlFor="sv-website">{t("Your website", "Su sitio web")}</label>
+            <input className="input" id="sv-website" name="website" required inputMode="url" autoComplete="url" placeholder={t("yourbusiness.com", "sunegocio.com")} defaultValue={pre.website || ""} />
           </div>
         </div>
         <label className="small" style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
@@ -171,14 +180,20 @@ export default function SurveyForm() {
           </div>
         ))}
       </div>
-      <div className="stack g8" style={{ background: "#F3F5FB", borderRadius: 12, padding: 20 }}>
+      <div className="stack g8" style={{ background: "#F3F5FB", borderRadius: 12, padding: 20 }} aria-live="polite">
         <div className="eyebrow">{t("Your next step", "Su siguiente paso")}</div>
-        <h3 className="h3" style={{ margin: 0 }}>{t("Turn this into a plan for your business", "Conviértalo en un plan para su negocio")}</h3>
+        <h3 className="h3" style={{ margin: 0 }}>{plan?.state === "ready" ? t("Your free ad plan is ready", "Su plan de anuncios gratis está listo") : plan?.state === "failed" ? t("Get your free ad plan", "Obtenga su plan de anuncios gratis") : t("We're writing your free ad plan", "Estamos escribiendo su plan de anuncios gratis")}</h3>
+        <p className="p" style={{ margin: 0, fontSize: 15 }}>{plan?.state === "ready"
+          ? t("We read your website and wrote a plan for your business: which channels fit, how to split a starting budget and who to reach. It's in your inbox too, and your sample ads follow in a few minutes.", "Leímos su sitio web y escribimos un plan para su negocio: qué canales le convienen, cómo repartir un presupuesto inicial y a quién llegar. También está en su correo, y sus anuncios de muestra llegan en unos minutos.")
+          : plan?.state === "failed"
+            ? t("We couldn't finish your plan just now. Open the planner and we'll write it from your website.", "No pudimos terminar su plan en este momento. Abra el planificador y lo escribimos a partir de su sitio web.")
+            : t("We're reading your website and writing a plan for your business. It takes about 30 seconds, and we'll email it to you.", "Estamos leyendo su sitio web y escribiendo un plan para su negocio. Toma unos 30 segundos, y se lo enviamos por correo.")}</p>
         <p className="p" style={{ margin: 0, fontSize: 15 }}>{t(
-          "Get a free ad plan written from your website, with sample ads in your brand. And as a thank-you for taking the scorecard, if you open a DSP Connect account with this email within 90 days, we add " + CREDIT_PCT + "% of your ad budget as free advertising ($" + MIN_CREDIT + " on the minimum).",
-          "Reciba un plan de anuncios gratis escrito a partir de su sitio web, con anuncios de muestra con su marca. Y como agradecimiento por responder, si abre una cuenta de DSP Connect con este correo dentro de 90 días, agregamos el " + CREDIT_PCT + "% de su presupuesto en publicidad gratis ($" + MIN_CREDIT + " sobre el mínimo).")}</p>
-        <a className="btn btn-blue" href={`${localePath("/planner", lang)}?${q}`} style={{ alignSelf: "flex-start" }}>{t("Get my free ad plan", "Obtener mi plan de anuncios gratis")}</a>
-        <p className="small" style={{ margin: 0 }}>{t("We've also emailed you your score.", "También le enviamos su puntuación por correo.")}</p>
+          `Your thank-you: open a DSP Connect account with this email within 90 days and we add ${CREDIT_PCT}% of your ad budget as free advertising ($${MIN_CREDIT} on the minimum).`,
+          `Su agradecimiento: abra una cuenta de DSP Connect con este correo dentro de 90 días y agregamos el ${CREDIT_PCT}% de su presupuesto en publicidad gratis ($${MIN_CREDIT} sobre el mínimo).`)}</p>
+        {plan?.state === "ready" && <a className="btn btn-blue" href={`${localePath("/planner", lang)}?plan=${plan.id}&survey=1`} style={{ alignSelf: "flex-start" }}>{t("Open my ad plan", "Abrir mi plan de anuncios")}</a>}
+        {plan?.state === "failed" && <a className="btn btn-blue" href={`${localePath("/planner", lang)}?${q}`} style={{ alignSelf: "flex-start" }}>{t("Get my free ad plan", "Obtener mi plan de anuncios gratis")}</a>}
+        {(!plan || plan.state === "writing") && <p className="small" style={{ margin: 0 }}>{t("Writing your plan…", "Escribiendo su plan…")}</p>}
       </div>
     </div>
   );

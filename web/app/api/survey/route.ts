@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
-import { button, esc, notifyTeam, send, wrap } from "@/lib/email";
+import { esc, notifyTeam, send, wrap } from "@/lib/email";
 import { syncPerson } from "@/lib/intercom";
 import { bodyLang } from "@/lib/reqLang";
 import { secretRpc } from "@/lib/server";
+import { normaliseUrl } from "@/lib/scan";
 import { insights, MIN_CREDIT, score, tier, validAnswer, type Answers } from "@/lib/survey";
-import { CREDIT_PCT, siteOrigin } from "@/lib/site";
+import { CREDIT_PCT } from "@/lib/site";
 
 // The Advertising Clarity Scorecard: scores the four answers, saves them against the person's email. The email is what
 // ties them to the free ad credit when they open their account, and to their ad plan.
@@ -28,6 +29,7 @@ export async function POST(req: Request) {
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: t("Please enter a valid email address.", "Escriba un correo electrónico válido.") }, { status: 400 });
   if (!business) return NextResponse.json({ error: t("Please add your business name.", "Escriba el nombre de su negocio.") }, { status: 400 });
+  if (!normaliseUrl(website)) return NextResponse.json({ error: t("Please enter your website address, for example yourbusiness.com.", "Escriba la dirección de su sitio web, por ejemplo sunegocio.com.") }, { status: 400 });
 
   const ans: Answers = { acquire, obstacle, confidence, ctv_barrier: ctvBarrier };
   const points = score(ans); const level = tier(points);
@@ -45,20 +47,19 @@ export async function POST(req: Request) {
   await Promise.all([
     notifyTeam("survey", { email, business, website, acquire, obstacle, confidence, streaming_tv_barrier: ctvBarrier, score: `${points}/100 (${level.en})`, research_consent: consent ? "Yes" : "No", partner_code: partnerCode, ...(es ? { language: "Spanish" } : {}) }).catch((err) => console.error("survey team email failed", err)),
     syncPerson({ email, role: "prospect", lang, extra: { survey_score: points, survey_acquire: acquire, survey_obstacle: obstacle, survey_confidence: confidence, survey_ctv_barrier: ctvBarrier, ad_credit: "earned_open_account_to_use" } }).catch((err) => console.error("survey intercom failed", err)),
-    resultsEmail(email, ans, points, lang, website).catch((err) => console.error("scorecard email failed", err)),
+    resultsEmail(email, ans, points, lang).catch((err) => console.error("scorecard email failed", err)),
   ]);
   return NextResponse.json({ ok: true, score: points });
 }
 
 /** Their score and advice, by email, so they keep it (ScoreApp sends the report too). */
-async function resultsEmail(to: string, a: Answers, points: number, lang: "en" | "es", website: string) {
+async function resultsEmail(to: string, a: Answers, points: number, lang: "en" | "es") {
   const es = lang === "es"; const level = tier(points);
-  const plan = `${siteOrigin()}${es ? "/es" : ""}/planner?survey=1${website ? `&website=${encodeURIComponent(website)}` : ""}`;
   const rows = insights(a, lang).map((i) => `<p style="margin:16px 0 4px;color:#5B6577;font-size:13px">${esc(i.q)}</p><p style="margin:0 0 4px"><b>${esc(i.answer)}</b></p><p style="margin:0">${esc(i.text)}</p>`).join("");
   const html = es
     ? `<p>Su puntuación de claridad publicitaria es <b>${points}/100: ${esc(level.es)}</b>.</p><p>${esc(level.summary[1])}</p>${rows}` +
-      `<p style="margin-top:24px"><b>Su siguiente paso:</b> reciba un plan de anuncios gratis escrito a partir de su sitio web. Como agradecimiento, si abre una cuenta de DSP Connect con este correo dentro de 90 días, agregamos el ${CREDIT_PCT}% de su presupuesto en publicidad gratis ($${MIN_CREDIT} sobre el mínimo).</p>${button(plan, "Obtener mi plan de anuncios gratis")}`
+      `<p style="margin-top:24px"><b>Su plan de anuncios gratis</b> está en camino en otro correo, escrito a partir de su sitio web.</p><p><b>Su agradecimiento:</b> si abre una cuenta de DSP Connect con este correo dentro de 90 días, agregamos el ${CREDIT_PCT}% de su presupuesto en publicidad gratis ($${MIN_CREDIT} sobre el mínimo).</p>`
     : `<p>Your Advertising Clarity Score is <b>${points}/100: ${esc(level.en)}</b>.</p><p>${esc(level.summary[0])}</p>${rows}` +
-      `<p style="margin-top:24px"><b>Your next step:</b> get a free ad plan written from your website. As a thank-you, if you open a DSP Connect account with this email within 90 days, we add ${CREDIT_PCT}% of your ad budget as free advertising ($${MIN_CREDIT} on the minimum).</p>${button(plan, "Get my free ad plan")}`;
+      `<p style="margin-top:24px"><b>Your free ad plan</b> is on its way in a separate email, written from your website.</p><p><b>Your thank-you:</b> open a DSP Connect account with this email within 90 days and we add ${CREDIT_PCT}% of your ad budget as free advertising ($${MIN_CREDIT} on the minimum).</p>`;
   await send(to, es ? `Su puntuación de claridad publicitaria: ${points}/100` : `Your Advertising Clarity Score: ${points}/100`, wrap(html, lang));
 }
