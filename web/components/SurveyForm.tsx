@@ -6,6 +6,7 @@ import { readProfile, saveProfile } from "@/lib/profile";
 import { BENCH_SOURCES, benchmarks, insights, MIN_CREDIT, QUESTIONS, score, tier, type Answers } from "@/lib/survey";
 import { CREDIT_PCT, PLAN_BUDGET } from "@/lib/site";
 import { requestPlan } from "@/lib/planClient";
+import PlanLiveProgress from "./PlanLiveProgress";
 
 /**
  * The Small Business Ad Confidence Index, built the way ScoreApp builds scorecards:
@@ -23,6 +24,7 @@ export default function SurveyForm() {
   const [error, setError] = useState("");
   const [pre, setPre] = useState<Record<string, string>>({});
   const [website, setWebsite] = useState("");
+  const [market, setMarket] = useState("");
   const [compare, setCompare] = useState<{ n: number; avg: number | null; below_pct: number | null } | null>(null);
   // Their ad plan is written as soon as they finish, from the website they gave, and emailed to them.
   const [plan, setPlan] = useState<{ state: "writing" } | { state: "ready"; id: string } | { state: "failed" } | null>(null);
@@ -77,8 +79,9 @@ export default function SurveyForm() {
       setCompare(j.compare || null);
       setStep("result");
       setPlan({ state: "writing" });
-      const market = await fetch("/api/geo").then((r) => r.json()).then((g) => g?.market || "").catch(() => "");
-      requestPlan({ email: d.email, business: d.business, website: d.website, industry: "Other", market: market || (es ? "Todo el país" : "Nationwide"), budget: PLAN_BUDGET })
+      const area = await fetch("/api/geo").then((r) => r.json()).then((g) => g?.market || "").catch(() => "");
+      setMarket(area);
+      requestPlan({ email: d.email, business: d.business, website: d.website, industry: "Other", market: area || (es ? "Todo el país" : "Nationwide"), budget: PLAN_BUDGET })
         .then((p) => setPlan({ state: "ready", id: p.id }))
         .catch(() => setPlan({ state: "failed" }));
     } catch (err) {
@@ -231,12 +234,12 @@ export default function SurveyForm() {
           : plan?.state === "failed"
             ? t("We couldn't finish your plan just now. Open the planner and we'll write it from your website.", "No pudimos terminar su plan en este momento. Abra el planificador y lo escribimos a partir de su sitio web.")
             : t("We're reading your website and writing a plan for your business. It takes about 30 seconds, and we'll email it to you.", "Estamos leyendo su sitio web y escribiendo un plan para su negocio. Toma unos 30 segundos, y se lo enviamos por correo.")}</p>
+        {(!plan || plan.state === "writing" || plan.state === "ready") && <PlanLiveProgress website={website} market={market} done={plan?.state === "ready"} es={es} />}
         <p className="p" style={{ margin: 0, fontSize: 15 }}>{t(
           `Your advertising credits. Open a DSP Connect account with this email within 90 days and we add ${CREDIT_PCT}% of your ad budget in advertising credits ($${MIN_CREDIT} on the minimum).`,
           `Sus créditos de publicidad. Abra una cuenta de DSP Connect con este correo dentro de 90 días y agregamos el ${CREDIT_PCT}% de su presupuesto en créditos de publicidad ($${MIN_CREDIT} sobre el mínimo).`)}</p>
         {plan?.state === "ready" && <a className="btn btn-blue" href={`${localePath("/planner", lang)}?plan=${plan.id}&survey=1`} style={{ alignSelf: "flex-start" }}>{t("Open my ad plan", "Abrir mi plan de anuncios")}</a>}
         {plan?.state === "failed" && <a className="btn btn-blue" href={`${localePath("/planner", lang)}?${q}`} style={{ alignSelf: "flex-start" }}>{t("Get my free ad plan", "Obtener mi plan de anuncios gratis")}</a>}
-        {(!plan || plan.state === "writing") && <p className="small" style={{ margin: 0 }}>{t("Writing your plan…", "Escribiendo su plan…")}</p>}
       </div>
     </div>
   );
