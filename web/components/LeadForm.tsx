@@ -3,7 +3,7 @@ import { track } from "@vercel/analytics";
 import { identify } from "@/lib/identify";
 import { readProfile, saveProfile } from "@/lib/profile";
 import { useEffect, useState } from "react";
-import { INDUSTRIES, MIN_BUDGET, PARTNERSTACK_AGENCY_URL, SETUP_DAYS } from "@/lib/site";
+import { INDUSTRIES, MIN_BUDGET, PLAN_BUDGET, PARTNERSTACK_AGENCY_URL, SETUP_DAYS } from "@/lib/site";
 import { trackLead } from "@/lib/analytics";
 import { useLang } from "@/lib/useLang";
 import { industryName, localePath, tr } from "@/lib/i18n";
@@ -103,7 +103,7 @@ export default function LeadForm({ kind, cta }: { kind: Kind; cta: string }) {
         const site = String(data.website || "").trim();
         if (site) {
           const host = site.replace(/^https?:\/\//i, "").replace(/^www\./i, "").split(/[/?#]/)[0];
-          try { sessionStorage.setItem("plan_req", JSON.stringify({ email: String(data.email || ""), business: String(data.business || "").trim() || host, website: site, industry: String(data.industry || ""), market: String(data.market || ""), budget: Math.max(MIN_BUDGET, Number(data.budget) || MIN_BUDGET) })); } catch {}
+          try { sessionStorage.setItem("plan_req", JSON.stringify({ email: String(data.email || ""), business: String(data.business || "").trim() || host, website: site, industry: String(data.industry || ""), market: String(data.market || ""), budget: Math.max(MIN_BUDGET, Number(data.budget) || PLAN_BUDGET) })); } catch {}
         }
         const q = new URLSearchParams({ industry: String(data.industry || ""), market: String(data.market || "") });
         if (location.pathname === localePath("/demo", lang)) {
@@ -183,7 +183,7 @@ export default function LeadForm({ kind, cta }: { kind: Kind; cta: string }) {
           </div>
           <div className="field">
             <label htmlFor="mc-budget">{t("Starting ad budget, US dollars", "Presupuesto inicial de anuncios, en dólares")} <span className="small">({t("from", "desde")} ${MIN_BUDGET})</span></label>
-            <input className="input mono" id="mc-budget" name="budget" type="number" min={MIN_BUDGET} step={50} inputMode="numeric" defaultValue={Number(pre.budget) >= MIN_BUDGET ? Number(pre.budget) : MIN_BUDGET} />
+            <input className="input mono" id="mc-budget" name="budget" type="number" min={MIN_BUDGET} step={50} inputMode="numeric" defaultValue={Math.max(Number(pre.budget) || 0, PLAN_BUDGET)} />
           </div>
         </fieldset>
       )}

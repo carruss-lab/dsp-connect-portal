@@ -9,7 +9,7 @@ import { CHANNELS, planBudget, planSummary, split, type Plan } from "@/lib/plan"
 import { writePlan } from "@/lib/planner";
 import { normaliseUrl, scanSite } from "@/lib/scan";
 import { isUuid, rest, secretRpc } from "@/lib/server";
-import { INDUSTRIES, MIN_BUDGET, siteOrigin } from "@/lib/site";
+import { CREDIT_PCT, INDUSTRIES, MIN_BUDGET, PLAN_BUDGET, siteOrigin } from "@/lib/site";
 
 // The ad planner: reads a business's website and writes a first ad plan, saved against their email so it
 // follows them into the demo, the account sign-up, payment, the setup page and the chat.
@@ -33,7 +33,7 @@ export async function POST(req: Request) {
   const market = clean(body.market, 120).replace(/[^\p{L}\p{N} ,.'-]/gu, "");
   const source = clean(body.source, 240);
   const partnerCode = /^[A-Za-z0-9]{4,20}$/.test(clean(body.partner_code, 20)) ? clean(body.partner_code, 20).toUpperCase() : null;
-  const budget = Math.round(Number(body.budget ?? MIN_BUDGET));
+  const budget = Math.round(Number(body.budget ?? PLAN_BUDGET));
   if (!Number.isFinite(budget) || budget < MIN_BUDGET || budget > 5_000_000) return NextResponse.json({ error: t(`Please enter a starting budget of $${MIN_BUDGET} or more.`, `Escriba un presupuesto inicial de $${MIN_BUDGET} o más.`) }, { status: 400 });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: t("Please enter a valid email address.", "Escriba un correo electrónico válido.") }, { status: 400 });
   if (!business) return NextResponse.json({ error: t("Please add your business name.", "Escriba el nombre de su negocio.") }, { status: 400 });
@@ -72,11 +72,13 @@ export async function POST(req: Request) {
 
   // The plan also counts as a lead, so the team and the chat know about this person.
   const link = `${siteOrigin()}${es ? "/es" : ""}/planner?plan=${id}`;
+  // Took the Small Business Ad Confidence Index? The plan email reminds them of their advertising credit and its deadline.
+  const creditUntil = await secretRpc<string | null>("survey_credit_until", { p_email: email }).catch(() => null);
   await Promise.all([
     rest("leads", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ kind: "market_check", email, business, website: input.website, industry, market, partner_code: partnerCode, lang, source: `planner | ${source}`.slice(0, 240) }) })
       .then(async (r) => { if (!r.ok) console.error("planner lead insert failed", r.status, await r.text()); }).catch((e) => console.error("planner lead insert failed", e)),
     notifyTeam("plan", { email, business, website: input.website, industry, market, budget, ...(es ? { language: "Spanish" } : {}), plan: planSummary(plan), link, read_website: signals?.reachable ? "yes" : "no", written_by: model }),
-    send(email, es ? "Su plan de anuncios de DSP Connect" : "Your DSP Connect ad plan", planEmail(plan, input.website, link, lang)).catch((e) => console.error("plan email failed", e)),
+    send(email, es ? "Su plan de anuncios de DSP Connect" : "Your DSP Connect ad plan", planEmail(plan, input.website, link, lang, creditUntil)).catch((e) => console.error("plan email failed", e)),
     syncPerson({
       email, role: "prospect", status: "lead", industry, market, ...(es ? { lang } : {}),
       extra: { lead_stage: "ad_plan", monthly_ad_budget: budget, business_name: business, business_website: input.website, ad_plan_url: link, ad_plan_summary: planSummary(plan) },
@@ -89,15 +91,20 @@ export async function POST(req: Request) {
 }
 
 /** The plan link by email, so the person (or the partner who made it with them) can come back to it. */
-function planEmail(p: Plan, website: string, link: string, lang: "en" | "es" = "en") {
+function planEmail(p: Plan, website: string, link: string, lang: "en" | "es" = "en", creditUntil: string | null = null) {
   const host = website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+  const creditUsd = Math.round((planBudget(p) * CREDIT_PCT) / 100);
+  const day = creditUntil ? new Date(creditUntil + "T12:00:00Z").toLocaleDateString(lang === "es" ? "es-US" : "en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }) : "";
+  const credit = !creditUntil ? "" : lang === "es"
+    ? `<p style="background:#F3F5FB;padding:12px 14px;border-radius:8px"><b>Sus créditos de publicidad.</b> Por obtener su puntuación de confianza publicitaria, si abre su cuenta con este correo a más tardar el ${esc(day)}, agregamos el ${CREDIT_PCT}% de su presupuesto en publicidad gratis, o sea <b>$${creditUsd.toLocaleString("en-US")}</b> con este plan. Se agrega cuando haya invertido la mitad de lo que pagó.</p>`
+    : `<p style="background:#F3F5FB;padding:12px 14px;border-radius:8px"><b>Your advertising credits.</b> For getting your Ad Confidence Score, open your account with this email by ${esc(day)} and we add ${CREDIT_PCT}% of your ad budget as free advertising. That's <b>$${creditUsd.toLocaleString()}</b> on this plan. It's added once you've spent half of what you paid.</p>`;
   if (lang === "es") {
     const rowsEs = split(p.channels, planBudget(p)).map((c) => `<li>${esc(channelName(c.key, "es"))}: ${c.pct}% ($${c.usd.toLocaleString("en-US")}). ${esc(c.role)}</li>`).join("");
     return wrap(
       `<p>Aquí está el plan de anuncios que escribimos a partir de <b>${esc(host)}</b>.</p>` +
       `<p>${esc(p.headline)}</p>` +
       `<p><b>Su combinación de canales para un presupuesto inicial de $${planBudget(p).toLocaleString("en-US")}</b></p><ul>${rowsEs}</ul>` +
-      button(link, "Abrir su plan completo", "#0A4FD6") +
+      button(link, "Abrir su plan completo", "#0A4FD6") + credit +
       `<p>Desde el plan puede verlo en su cuenta de demostración, crear la campaña o abrir su cuenta con el plan incluido. ¿Preguntas? Responda a este correo o escríbanos en el chat del sitio, en español.</p>` +
       `<p style="color:#5B6577;font-size:13px">Sin cuota mensual de plataforma. Nuestra tarifa está incluida en el precio de sus anuncios. Un plan inicial escrito a partir de su sitio web; la publicidad no puede garantizar resultados.</p>`, "es");
   }
@@ -106,7 +113,7 @@ function planEmail(p: Plan, website: string, link: string, lang: "en" | "es" = "
     `<p>Here is the ad plan we wrote from <b>${esc(host)}</b>.</p>` +
     `<p>${esc(p.headline)}</p>` +
     `<p><b>Your channel mix for a $${planBudget(p).toLocaleString()} starting budget</b></p><ul>${rows}</ul>` +
-    `<p><a href="${link}" style="display:inline-block;background:#0A4FD6;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Open your full plan</a></p>` +
+    `<p><a href="${link}" style="display:inline-block;background:#0A4FD6;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Open your full plan</a></p>` + credit +
     `<p>From the plan you can see it in your demo account, build the campaign, or open your account with the plan attached. Questions? Reply to this email or ask in the chat on the site.</p>` +
     `<p style="color:#5B6577;font-size:13px">No monthly platform fee. Our fee is included in the price of your ads. A starting plan written from your website; advertising can't guarantee results.</p>`,
   );

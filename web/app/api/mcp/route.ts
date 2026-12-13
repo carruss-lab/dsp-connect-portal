@@ -3,7 +3,7 @@ import { POST as makePlan } from "../strategy/route";
 import { GET as adsStatus } from "../creative/route";
 import { POST as openAccount } from "../lead/route";
 import { CHANNELS, planBudget, split, type Plan } from "@/lib/plan";
-import { INDUSTRIES, MIN_BUDGET, SETUP_DAYS, siteOrigin } from "@/lib/site";
+import { INDUSTRIES, MIN_BUDGET, PLAN_BUDGET, SETUP_DAYS, siteOrigin } from "@/lib/site";
 import { isUuid } from "@/lib/server";
 
 // DSP Connect as an MCP server, so a business owner asking ChatGPT, Claude, Perplexity or any other AI
@@ -52,7 +52,7 @@ const TOOLS = [
         email: { type: "string", description: "The owner's work email. The plan is sent here and saved to it. Ask the user; never guess." },
         industry: { type: "string", enum: INDUSTRIES, description: "The closest industry. Use Other if none fits." },
         market: { type: "string", description: "Where their customers are: a city, ZIP codes, a region, a state or the whole country." },
-        budget: { type: "integer", minimum: MIN_BUDGET, description: `Starting ad budget in US dollars, $${MIN_BUDGET} or more. If the user has none in mind, use ${MIN_BUDGET}.` },
+        budget: { type: "integer", minimum: MIN_BUDGET, description: `Starting ad budget in US dollars, $${MIN_BUDGET} or more. If the user has none in mind, use ${PLAN_BUDGET}.` },
         language: { type: "string", enum: ["en", "es"], description: "Language for the plan and emails. Use es for Spanish speakers." },
       },
       required: ["website", "business", "email", "industry", "market"],
@@ -156,7 +156,7 @@ async function runTool(name: string, args: Json, client: string, canLaunch: bool
   if (name === "make_ad_plan") {
     const r = await call(makePlan, "/api/strategy", {
       website: args.website, business: args.business, email, industry: args.industry, market: args.market,
-      budget: args.budget ?? MIN_BUDGET, lang: es ? "es" : "en", source: `mcp | ${client}`.slice(0, 240),
+      budget: args.budget ?? PLAN_BUDGET, lang: es ? "es" : "en", source: `mcp | ${client}`.slice(0, 240),
     }, email || "unknown");
     if (!r.ok) return text(str(r.data.error) || "The planner is not available right now. Please try again shortly.", undefined, true);
     const id = str(r.data.id);

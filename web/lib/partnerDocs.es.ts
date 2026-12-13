@@ -77,6 +77,7 @@ export const DOCS_ES: Doc[] = [
       { h: "4. Gasto publicitario calificado", p: [
         "El gasto publicitario calificado es el presupuesto publicitario que el cliente pagó por completo a DSP Connect y que realmente se invirtió en sus anuncios, según los registros de DSP Connect.",
         "No son gasto publicitario calificado: el presupuesto aún no invertido; los montos reembolsados al cliente; los montos disputados, con contracargo o revertidos por el banco del cliente; los montos no pagados o dados de baja; los impuestos y las comisiones de procesamiento de pagos; y cualquier gasto en una cuenta abierta incumpliendo las Reglas de Operación.",
+        "El crédito promocional, el crédito de bonificación y cualquier otra publicidad que DSP Connect ofrezca a un cliente sin costo no son gasto publicitario calificado y no generan comisión, aunque se inviertan en la misma cuenta que el presupuesto pagado. Solo cuenta el gasto publicitario que el cliente pagó.",
       ] },
       { h: "5. Cuándo se le paga", p: [
         "La comisión por el gasto publicitario calificado de cada día se retiene 7 días y luego se paga a diario a su cuenta bancaria a través de Stripe. Usted debe crear y mantener una cuenta de pagos de Stripe a su nombre, o a nombre de su empresa si firmó por una empresa; no podemos pagarle hasta que esté activa.",
