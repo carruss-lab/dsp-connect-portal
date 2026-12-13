@@ -6,7 +6,7 @@ import { DOCS_ES } from "./partnerDocs.es";
 // is signed and Stripe verifies them, paid commission only with residuals for life. Approved for use by the
 // owner on 2026-11-26. To change the wording, edit the text here and raise VERSION, so every signature
 // records exactly which wording was agreed.
-export const VERSION = "2026-11-26.2";
+export const VERSION = "2026-12-13.1";
 
 export const PROGRAM = "Authorized Sales Partner";
 
@@ -76,6 +76,7 @@ export const DOCS: Doc[] = [
       { h: "4. Qualified ad spend", p: [
         "Qualified ad spend is ad budget that the client has paid to DSP Connect in full and that has actually been spent running the client's ads, as recorded by DSP Connect.",
         "These are not qualified ad spend: budget not yet spent; amounts refunded to the client; amounts disputed, charged back or reversed by the client's bank; unpaid or written-off amounts; taxes and payment processing fees; and any spend on an account opened in breach of the Operating Rules.",
+        "Promotional credit, bonus credit and any other advertising DSP Connect provides to a client free of charge is not qualified ad spend and earns no commission, even when it runs on the same account as paid budget. Only ad spend the client has paid for counts.",
       ] },
       { h: "5. When you are paid", p: [
         "Commission for each day's qualified ad spend is held for 7 days, then paid daily to your bank account through Stripe. You must set up and keep a Stripe payout account in your own name, or your company's name if you signed for a company; we cannot pay you until it is active.",

@@ -848,6 +848,7 @@ export async function runNotices(opts: { lead?: string; weekly?: boolean; extra?
   if (!opts.lead) for (const a of f.agency || []) await agencyFollowUps(r, a).catch((err) => console.error("agency follow-up failed", a.id, err));
   if (!opts.lead) for (const p of f.partner_onboarding || []) await partnerOnboarding(r, p).catch((err) => console.error("partner onboarding failed", p.id, err));
   if (!opts.lead) for (const m of f.members || []) await memberReminder(r, m).catch((err) => console.error("member reminder failed", m.id, err));
+  if (!opts.lead) await creditNotices(r).catch((err) => console.error("credit notices failed", err));
   if (!opts.lead && opts.weekly) await partnerBriefs(r, f);
   if (!opts.lead) await teamDigest(r, f, opts.extra);
   return r;
@@ -902,4 +903,28 @@ export async function briefReceived(id: string, email: string, name: string | nu
         `<li><b>We build your campaign:</b> account, tracking, ads and audience. We email you as each step is finished.</li>` +
         `<li><b>Your ads go live</b> within ${SETUP_DAYS} days of your payment, and we tell you the same day.</li></ol>` +
         `<p>You can change your answers any time on <a href="${page}">your setup page</a>. Questions? Reply to this email or use the chat on that page.</p>`), lang);
+}
+
+/**
+ * The survey ad credit, once unlocked (the client has spent half of what it paid): one email saying it has been added,
+ * and a line to the team. It never suggests adding money. Sent once; the database records that it went out.
+ */
+async function creditNotices(r: Report) {
+  if (!emailOn()) return;
+  const due = await secretRpc<{ id: string; lead_id: string; email: string; business: string | null; lang?: string; amount: number }[]>("credits_to_notify", {});
+  for (const c of due) {
+    const es = c.lang === "es";
+    await deliver(r, c.lead_id, "lead", `survey_credit_${c.id}`, c.email,
+      es ? `Agregamos ${usd(c.amount)} en crédito de publicidad a su cuenta` : `We've added ${usd(c.amount)} in ad credit to your account`,
+      es
+        ? `<p>Hola:</p><p>Gracias por responder nuestra encuesta de publicidad para pequeñas empresas. Agregamos <b>${usd(c.amount)}</b> en crédito de publicidad gratis a su cuenta de DSP Connect.</p>` +
+          `<p>Se usa después de su presupuesto pagado, así que sus anuncios siguen activos más tiempo. No tiene que hacer nada.</p><p>¿Preguntas? Responda a este correo.</p>`
+        : `<p>Hello,</p><p>Thank you for answering our Small Business Advertising Survey. We've added <b>${usd(c.amount)}</b> in free ad credit to your DSP Connect account.</p>` +
+          `<p>It's used after your paid budget, so your ads keep running for longer. There's nothing you need to do.</p><p>Questions? Reply to this email.</p>`,
+      es ? "es" : "en");
+    await deliver(r, TEAM, "team", `survey_credit_team_${c.id}`, process.env.NOTIFY_EMAIL || "", `Survey ad credit added: ${c.business || c.email}`,
+      `<p>${esc(c.business || c.email)} has spent half of what they paid, so their survey credit of <b>${usd(c.amount)}</b> is now unlocked. ` +
+      `Spend past what they paid is recorded as credit and earns no partner commission.</p>`);
+    await secretRpc("credit_notified", { p_id: c.id });
+  }
 }

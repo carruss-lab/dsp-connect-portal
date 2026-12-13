@@ -40,6 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/", 1, { videos: [video(VIDEOS.owners), video(VIDEOS.plannerOwners)] }, [video(VIDEOS.owners, "es"), video(VIDEOS.plannerOwners, "es")]),
     page("/open-account", 0.9),
     page("/planner", 0.8, { videos: [video(VIDEOS.plannerOwners)] }, [video(VIDEOS.plannerOwners, "es")]),
+    page("/survey", 0.7),
     page("/about", 0.7),
     page("/agencies", 0.8, { videos: [video(VIDEOS.agencies), video(VIDEOS.plannerAgencies)] }, [video(VIDEOS.agencies, "es"), video(VIDEOS.plannerAgencies, "es")]),
     page("/partners", 0.6, { videos: [video(VIDEOS.partners), video(VIDEOS.plannerPartners)] }, [video(VIDEOS.partners, "es"), video(VIDEOS.plannerPartners, "es")]),

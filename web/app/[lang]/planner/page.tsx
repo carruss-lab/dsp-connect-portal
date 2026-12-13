@@ -4,6 +4,7 @@ import { Footer, Header } from "@/components/Chrome";
 import PlannerApp from "@/components/PlannerApp";
 import PlannerVideo from "@/components/PlannerVideo";
 import SampleAdsPromo from "@/components/SampleAdsPromo";
+import SurveyCreditNote from "@/components/SurveyCreditNote";
 import { VIDEOS, videoNode } from "@/lib/videos";
 import { ID, JsonLd, SITE_URL, pageGraph, pageMeta } from "@/lib/seo";
 import { MIN_BUDGET, SETUP_DAYS } from "@/lib/site";
@@ -97,6 +98,7 @@ export default async function Planner() {
       <Header />
       <main>
         <section id="top" className="hero" style={{ paddingBottom: 48, scrollMarginTop: 80 }}>
+          <SurveyCreditNote />
           <PlannerApp intro={
             <>
               <div className="eyebrow">{t("Free ad planner", "Planificador de anuncios gratis")}</div>

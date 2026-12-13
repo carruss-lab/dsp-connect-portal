@@ -59,6 +59,8 @@ const ATTRIBUTES: [string, "string" | "float" | "date"][] = [
   ["customer_role", "string"],
   // Sales Partners: their onboarding step (approved_needs_to_sign, signed_needs_payouts, payouts_ready_needs_training,
   // ready_no_clients_yet, active) and how many clients are credited to them.
+  // Small Business Advertising Survey answers (2026-12-13), so follow-up fits the business.
+  ["survey_acquire", "string"], ["survey_obstacle", "string"], ["survey_budget", "string"], ["ad_credit", "string"],
   ["partner_stage", "string"], ["partner_clients", "float"], ["account_status", "string"], ["industry", "string"], ["market", "string"], ["setup_due", "date"],
 ];
 let ensured = false;

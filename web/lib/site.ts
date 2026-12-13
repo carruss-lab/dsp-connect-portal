@@ -4,6 +4,10 @@ export const LEGAL_ENTITY = "Influence Crafters LLC";
 export const MIN_BUDGET = 750;
 export const SETUP_DAYS = 14;
 export const SHARE_PCT = 10; // agencies (PartnerStack)
+// Free ad credit for answering the Small Business Advertising Survey (owner decision 2026-12-13): this share of what the
+// client pays, no cap, unlocked once they have spent half of it. Never earns Sales Partner commission. The rate itself
+// lives in the database (private.credit_rate); keep the two in step.
+export const CREDIT_PCT = 20;
 export const PARTNER_PCT = 7; // Authorized Sales Partners (Stripe), changed from 10 on 2026-11-26
 // Number of ad exchanges reached (owner confirmed 50+, 2026-11-17).
 export const EXCHANGES = "50+";
