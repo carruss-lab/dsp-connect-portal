@@ -85,7 +85,7 @@ export const TERMS = {
   ],
 };
 
-// ---- The scorecard (ScoreApp-style): an instant Advertising Clarity Score and insights written for each answer. ----
+// ---- The scorecard (ScoreApp-style): an instant Ad Confidence Score and insights written for each answer. ----
 // The score measures how clearly a business can see where its customers come from and whether its advertising works.
 // It never predicts results. Q4 (streaming TV) is not scored; it shapes the streaming TV insight.
 const POINTS: Partial<Record<Question["id"], Record<string, number>>> = {

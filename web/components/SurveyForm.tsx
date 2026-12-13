@@ -8,7 +8,7 @@ import { CREDIT_PCT, PLAN_BUDGET } from "@/lib/site";
 import { requestPlan } from "@/lib/planClient";
 
 /**
- * The Advertising Clarity Scorecard, built the way ScoreApp builds scorecards:
+ * The Small Business Ad Confidence Index, built the way ScoreApp builds scorecards:
  * a short promise, one question per screen with a progress bar, details asked once the questions are done
  * ("your score is ready"), then an instant personal result: score, what it means, advice for each answer.
  * The ad credit and the free ad plan come only after the result, as the next step.
@@ -88,7 +88,7 @@ export default function SurveyForm() {
         <div className="stack g8">
           <div className="small mono">{t("You get", "Usted recibe")}</div>
           <ul className="list" style={{ fontSize: 15, margin: 0 }}>
-            <li>{t("Your Advertising Clarity Score out of 100, instantly", "Su puntuación de claridad publicitaria sobre 100, al instante")}</li>
+            <li>{t("Your Ad Confidence Score out of 100, instantly", "Su puntuación de confianza publicitaria sobre 100, al instante")}</li>
             <li>{t("Advice written for each of your answers", "Consejos escritos para cada una de sus respuestas")}</li>
           </ul>
         </div>
@@ -153,7 +153,7 @@ export default function SurveyForm() {
         </div>
         <label className="small" style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
           <input type="checkbox" name="consent" defaultChecked style={{ marginTop: 3 }} />
-          <span>{t("Include my answers in DSP Connect's quarterly Small Business Advertising report. Only totals are ever published, never your name, email or business.", "Incluir mis respuestas en el informe trimestral de publicidad para pequeñas empresas de DSP Connect. Solo se publican totales, nunca su nombre, correo o negocio.")}</span>
+          <span>{t("Include my answers in DSP Connect's quarterly Small Business Ad Confidence Index. Only totals are ever published, never your name, email or business.", "Incluir mis respuestas en el Índice trimestral de confianza publicitaria de las pequeñas empresas de DSP Connect. Solo se publican totales, nunca su nombre, correo o negocio.")}</span>
         </label>
         {error && <p className="note note-err" role="alert">{error}</p>}
         <button className="btn btn-blue" type="submit" disabled={busy || answered < total} style={{ alignSelf: "flex-start" }}>{busy ? t("Scoring…", "Calculando…") : t("See my score", "Ver mi puntuación")}</button>
@@ -170,7 +170,7 @@ export default function SurveyForm() {
   return (
     <div id="scorecard" className="stack g24" style={{ scrollMarginTop: 90 }}>
       <div className="stack g8" style={{ alignItems: "center", textAlign: "center" }}>
-        <div className="small mono">{t("Your Advertising Clarity Score", "Su puntuación de claridad publicitaria")}</div>
+        <div className="small mono">{t("Your Ad Confidence Score", "Su puntuación de confianza publicitaria")}</div>
         <div role="img" aria-label={`${s} / 100`} style={{ width: 168, height: 168, borderRadius: "50%", display: "grid", placeItems: "center", background: `conic-gradient(${color} ${s * 3.6}deg, #E3E8F2 0)` }}>
           <div style={{ width: 132, height: 132, borderRadius: "50%", background: "#fff", display: "grid", placeItems: "center" }}>
             <div><div style={{ fontSize: 44, fontWeight: 800, color: "#0B1530", lineHeight: 1 }}>{s}</div><div className="small">/ 100</div></div>
@@ -198,8 +198,8 @@ export default function SurveyForm() {
             ? t("We couldn't finish your plan just now. Open the planner and we'll write it from your website.", "No pudimos terminar su plan en este momento. Abra el planificador y lo escribimos a partir de su sitio web.")
             : t("We're reading your website and writing a plan for your business. It takes about 30 seconds, and we'll email it to you.", "Estamos leyendo su sitio web y escribiendo un plan para su negocio. Toma unos 30 segundos, y se lo enviamos por correo.")}</p>
         <p className="p" style={{ margin: 0, fontSize: 15 }}>{t(
-          `As a thank-you, open a DSP Connect account with this email within 90 days and we add ${CREDIT_PCT}% of your ad budget as free advertising ($${MIN_CREDIT} on the minimum).`,
-          `Como agradecimiento, abra una cuenta de DSP Connect con este correo dentro de 90 días y agregamos el ${CREDIT_PCT}% de su presupuesto en publicidad gratis ($${MIN_CREDIT} sobre el mínimo).`)}</p>
+          `Your advertising credits. Open a DSP Connect account with this email within 90 days and we add ${CREDIT_PCT}% of your ad budget in advertising credits ($${MIN_CREDIT} on the minimum).`,
+          `Sus créditos de publicidad. Abra una cuenta de DSP Connect con este correo dentro de 90 días y agregamos el ${CREDIT_PCT}% de su presupuesto en créditos de publicidad ($${MIN_CREDIT} sobre el mínimo).`)}</p>
         {plan?.state === "ready" && <a className="btn btn-blue" href={`${localePath("/planner", lang)}?plan=${plan.id}&survey=1`} style={{ alignSelf: "flex-start" }}>{t("Open my ad plan", "Abrir mi plan de anuncios")}</a>}
         {plan?.state === "failed" && <a className="btn btn-blue" href={`${localePath("/planner", lang)}?${q}`} style={{ alignSelf: "flex-start" }}>{t("Get my free ad plan", "Obtener mi plan de anuncios gratis")}</a>}
         {(!plan || plan.state === "writing") && <p className="small" style={{ margin: 0 }}>{t("Writing your plan…", "Escribiendo su plan…")}</p>}

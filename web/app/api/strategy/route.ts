@@ -72,7 +72,7 @@ export async function POST(req: Request) {
 
   // The plan also counts as a lead, so the team and the chat know about this person.
   const link = `${siteOrigin()}${es ? "/es" : ""}/planner?plan=${id}`;
-  // Took the Advertising Clarity Scorecard? The plan email reminds them of their thank-you credit and its deadline.
+  // Took the Small Business Ad Confidence Index? The plan email reminds them of their advertising credit and its deadline.
   const creditUntil = await secretRpc<string | null>("survey_credit_until", { p_email: email }).catch(() => null);
   await Promise.all([
     rest("leads", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ kind: "market_check", email, business, website: input.website, industry, market, partner_code: partnerCode, lang, source: `planner | ${source}`.slice(0, 240) }) })
@@ -96,8 +96,8 @@ function planEmail(p: Plan, website: string, link: string, lang: "en" | "es" = "
   const creditUsd = Math.round((planBudget(p) * CREDIT_PCT) / 100);
   const day = creditUntil ? new Date(creditUntil + "T12:00:00Z").toLocaleDateString(lang === "es" ? "es-US" : "en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }) : "";
   const credit = !creditUntil ? "" : lang === "es"
-    ? `<p style="background:#F3F5FB;padding:12px 14px;border-radius:8px"><b>Su crédito de agradecimiento.</b> Por responder la tarjeta de claridad publicitaria, si abre su cuenta con este correo a más tardar el ${esc(day)}, agregamos el ${CREDIT_PCT}% de su presupuesto en publicidad gratis, o sea <b>$${creditUsd.toLocaleString("en-US")}</b> con este plan. Se agrega cuando haya invertido la mitad de lo que pagó.</p>`
-    : `<p style="background:#F3F5FB;padding:12px 14px;border-radius:8px"><b>Your thank-you credit.</b> For taking the Advertising Clarity Scorecard, open your account with this email by ${esc(day)} and we add ${CREDIT_PCT}% of your ad budget as free advertising. That's <b>$${creditUsd.toLocaleString()}</b> on this plan. It's added once you've spent half of what you paid.</p>`;
+    ? `<p style="background:#F3F5FB;padding:12px 14px;border-radius:8px"><b>Sus créditos de publicidad.</b> Por obtener su puntuación de confianza publicitaria, si abre su cuenta con este correo a más tardar el ${esc(day)}, agregamos el ${CREDIT_PCT}% de su presupuesto en publicidad gratis, o sea <b>$${creditUsd.toLocaleString("en-US")}</b> con este plan. Se agrega cuando haya invertido la mitad de lo que pagó.</p>`
+    : `<p style="background:#F3F5FB;padding:12px 14px;border-radius:8px"><b>Your advertising credits.</b> For getting your Ad Confidence Score, open your account with this email by ${esc(day)} and we add ${CREDIT_PCT}% of your ad budget as free advertising. That's <b>$${creditUsd.toLocaleString()}</b> on this plan. It's added once you've spent half of what you paid.</p>`;
   if (lang === "es") {
     const rowsEs = split(p.channels, planBudget(p)).map((c) => `<li>${esc(channelName(c.key, "es"))}: ${c.pct}% ($${c.usd.toLocaleString("en-US")}). ${esc(c.role)}</li>`).join("");
     return wrap(

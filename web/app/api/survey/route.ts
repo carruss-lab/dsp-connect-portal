@@ -7,7 +7,7 @@ import { normaliseUrl } from "@/lib/scan";
 import { insights, MIN_CREDIT, score, tier, validAnswer, type Answers } from "@/lib/survey";
 import { CREDIT_PCT } from "@/lib/site";
 
-// The Advertising Clarity Scorecard: scores the four answers, saves them against the person's email. The email is what
+// The Small Business Ad Confidence Index: scores the four answers, saves them against the person's email. The email is what
 // ties them to the free ad credit when they open their account, and to their ad plan.
 const clean = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
@@ -57,9 +57,9 @@ async function resultsEmail(to: string, a: Answers, points: number, lang: "en" |
   const es = lang === "es"; const level = tier(points);
   const rows = insights(a, lang).map((i) => `<p style="margin:16px 0 4px;color:#5B6577;font-size:13px">${esc(i.q)}</p><p style="margin:0 0 4px"><b>${esc(i.answer)}</b></p><p style="margin:0">${esc(i.text)}</p>`).join("");
   const html = es
-    ? `<p>Su puntuación de claridad publicitaria es <b>${points}/100</b>. ${esc(level.es)}.</p><p>${esc(level.summary[1])}</p>${rows}` +
-      `<p style="margin-top:24px"><b>Su plan de anuncios gratis</b> está en camino en otro correo, escrito a partir de su sitio web.</p><p>Como agradecimiento, si abre una cuenta de DSP Connect con este correo dentro de 90 días, agregamos el ${CREDIT_PCT}% de su presupuesto en publicidad gratis ($${MIN_CREDIT} sobre el mínimo).</p>`
-    : `<p>Your Advertising Clarity Score is <b>${points}/100</b>. ${esc(level.en)}.</p><p>${esc(level.summary[0])}</p>${rows}` +
-      `<p style="margin-top:24px"><b>Your free ad plan</b> is on its way in a separate email, written from your website.</p><p>As a thank-you, open a DSP Connect account with this email within 90 days and we add ${CREDIT_PCT}% of your ad budget as free advertising ($${MIN_CREDIT} on the minimum).</p>`;
-  await send(to, es ? `Su puntuación de claridad publicitaria es ${points}/100` : `Your Advertising Clarity Score is ${points}/100`, wrap(html, lang));
+    ? `<p>Su puntuación de confianza publicitaria es <b>${points}/100</b>. ${esc(level.es)}.</p><p>${esc(level.summary[1])}</p>${rows}` +
+      `<p style="margin-top:24px"><b>Su plan de anuncios gratis</b> está en camino en otro correo, escrito a partir de su sitio web.</p><p><b>Sus créditos de publicidad.</b> Si abre una cuenta de DSP Connect con este correo dentro de 90 días, agregamos el ${CREDIT_PCT}% de su presupuesto en publicidad gratis ($${MIN_CREDIT} sobre el mínimo).</p>`
+    : `<p>Your Ad Confidence Score is <b>${points}/100</b>. ${esc(level.en)}.</p><p>${esc(level.summary[0])}</p>${rows}` +
+      `<p style="margin-top:24px"><b>Your free ad plan</b> is on its way in a separate email, written from your website.</p><p><b>Your advertising credits.</b> Open a DSP Connect account with this email within 90 days and we add ${CREDIT_PCT}% of your ad budget as free advertising ($${MIN_CREDIT} on the minimum).</p>`;
+  await send(to, es ? `Su puntuación de confianza publicitaria es ${points}/100` : `Your Ad Confidence Score is ${points}/100`, wrap(html, lang));
 }
