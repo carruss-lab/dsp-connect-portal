@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Footer, Header } from "@/components/Chrome";
 import SurveyForm from "@/components/SurveyForm";
+import { SamplePicture } from "@/components/SampleAdsPromo";
 import { ID, JsonLd, pageGraph, pageMeta } from "@/lib/seo";
-import { MIN_CREDIT, TERMS } from "@/lib/survey";
-import { CREDIT_PCT } from "@/lib/site";
+import { TERMS } from "@/lib/survey";
 import { getLang } from "@/lib/lang";
 import { tr } from "@/lib/i18n";
 
@@ -30,13 +30,17 @@ export default async function Survey() {
       <Header />
       <main>
         <section className="hero" style={{ paddingBottom: 48 }}>
-          <div className="wrap narrow stack g24">
+          <div className="wrap" style={{ display: "flex", flexWrap: "wrap", gap: 48, alignItems: "flex-start" }}>
+          <div className="stack g24" style={{ flex: "1 1 520px", minWidth: 0 }}>
             <div className="eyebrow">{t("Small Business Ad Confidence Index", "Índice de confianza publicitaria de las pequeñas empresas")}</div>
-            <h1 className="h1">{t("Take 60 seconds to get your Ad Confidence Score, plus a sample streaming TV commercial and ad plan built from your website.", "Tome 60 segundos para obtener su puntuación de confianza publicitaria, además de un comercial de muestra para TV por streaming y un plan de anuncios hechos a partir de su sitio web.")}</h1>
-            <p className="lead">{t(
-              `Four quick questions, and you get advice on each answer. The ad plan and sample ads are free, and you also get ${CREDIT_PCT}% in advertising credits when you open an account ($${MIN_CREDIT} on the minimum).`,
-              `Cuatro preguntas rápidas y recibe consejos para cada respuesta. El plan de anuncios y los anuncios de muestra son gratis, y también recibe el ${CREDIT_PCT}% en créditos de publicidad al abrir una cuenta ($${MIN_CREDIT} sobre el mínimo).`)}</p>
+            <h1 className="h1" style={{ fontSize: "clamp(30px, 3.6vw, 46px)" }}>{t("Take 60 seconds to get your Ad Confidence Score, plus a sample streaming TV commercial and ad plan built from your website.", "Tome 60 segundos para obtener su puntuación de confianza publicitaria, además de un comercial de muestra para TV por streaming y un plan de anuncios hechos a partir de su sitio web.")}</h1>
+            <p className="lead">{t("Four quick questions. Your plan and sample ads are free.", "Cuatro preguntas rápidas. Su plan y sus anuncios de muestra son gratis.")}</p>
             <div className="card"><SurveyForm /></div>
+          </div>
+          <div className="stack g12" style={{ flex: "1 1 380px", minWidth: 0 }}>
+            <div className="small mono">{t("What your sample ads look like", "Así se ven sus anuncios de muestra")}</div>
+            <SamplePicture es={lang === "es"} />
+          </div>
           </div>
         </section>
         <section className="section band" aria-labelledby="why-h">
@@ -49,8 +53,10 @@ export default async function Survey() {
         </section>
         <section className="section" aria-labelledby="terms-h">
           <div className="wrap narrow stack g16">
-            <h2 id="terms-h" className="h3">{t("Advertising credit terms", "Términos de los créditos de publicidad")}</h2>
-            <ul className="list small">{TERMS[lang === "es" ? "es" : "en"].map((x) => <li key={x}>{x}</li>)}</ul>
+            <details>
+              <summary id="terms-h" className="h3" style={{ cursor: "pointer" }}>{t("Advertising credit terms", "Términos de los créditos de publicidad")}</summary>
+              <ul className="list small" style={{ marginTop: 12 }}>{TERMS[lang === "es" ? "es" : "en"].map((x) => <li key={x}>{x}</li>)}</ul>
+            </details>
             <p className="small">{t("No monthly platform fee. Our fee is included in the price of your ads. Advertising can't guarantee results.", "Sin tarifa mensual de plataforma. Nuestra tarifa está incluida en el precio de sus anuncios. La publicidad no puede garantizar resultados.")}</p>
           </div>
         </section>

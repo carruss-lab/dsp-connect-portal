@@ -102,16 +102,10 @@ export default function SurveyForm() {
         <div className="stack g8">
           <div className="small mono">{t("You get", "Usted recibe")}</div>
           <ul className="list" style={{ fontSize: 15, margin: 0 }}>
-            <li>{t("Your Ad Confidence Score out of 100, instantly", "Su puntuación de confianza publicitaria sobre 100, al instante")}</li>
-            <li>{t("Advice written for each of your answers", "Consejos escritos para cada una de sus respuestas")}</li>
-          </ul>
-        </div>
-        <div className="stack g8">
-          <div className="small mono">{t("For taking part", "Por participar")}</div>
-          <ul className="list" style={{ fontSize: 15, margin: 0 }}>
+            <li><b>{t("Your Ad Confidence Score", "Su puntuación de confianza publicitaria")}</b>{t(" out of 100, instantly, with advice for each answer", " sobre 100, al instante, con consejos para cada respuesta")}</li>
             <li><b>{t("A free ad plan for your business", "Un plan de anuncios gratis para su negocio")}</b>{t(", written from your website and emailed to you", ", escrito a partir de su sitio web y enviado a su correo")}</li>
-            <li><b>{t("Sample ads in your brand", "Anuncios de muestra con su marca")}</b>{t(", banners in 6 sizes and a 15-second streaming TV commercial", ", banners en 6 tamaños y un comercial de 15 segundos para TV por streaming")}</li>
-            <li><b>{t(`${CREDIT_PCT}% in advertising credits`, `${CREDIT_PCT}% en créditos de publicidad`)}</b>{t(` when you open an account, $${MIN_CREDIT} on the minimum`, ` al abrir una cuenta, $${MIN_CREDIT} sobre el mínimo`)}</li>
+            <li><b>{t("Sample ads in your brand", "Anuncios de muestra con su marca")}</b>{t(", a 15-second streaming TV commercial and banners in 6 sizes", ", un comercial de 15 segundos para TV por streaming y banners en 6 tamaños")}</li>
+            <li><b>{t("Advertising credits", "Créditos de publicidad")}</b>{t(` worth ${CREDIT_PCT}% of the ad budget you pay when you open an account ($${MIN_CREDIT} on the minimum), added once you've spent half`, ` por el ${CREDIT_PCT}% del presupuesto de anuncios que pague al abrir una cuenta ($${MIN_CREDIT} sobre el mínimo), que se agregan cuando haya invertido la mitad`)}</li>
           </ul>
         </div>
         <button className="btn btn-blue" type="button" onClick={() => setStep(0)} style={{ alignSelf: "flex-start" }}>{t("Start the scorecard", "Empezar")}</button>
