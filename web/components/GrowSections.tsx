@@ -13,7 +13,8 @@ type Where = "home" | "industry" | "compare";
 /** Plan, demo, Sol: the three things anyone can try before paying or talking to us. */
 export function FreePath({ lang, where, industry, who, whoEs, bare }: { lang: Lang; where: Where; industry?: string; who?: string; whoEs?: string; bare?: boolean }) {
   const t = tr(lang);
-  const demo = where === "home" ? "/#market" : `/?industry=${encodeURIComponent(industry || "")}#market`;
+  // No empty "?industry=" on the comparison pages: it made a duplicate of the home page for search engines.
+  const demo = where !== "home" && industry ? `/?industry=${encodeURIComponent(industry)}#market` : "/#market";
   const plan = industry ? `/planner?industry=${encodeURIComponent(industry)}#top` : "/planner#top";
   const title = where === "compare" ? t("Try DSP Connect before you decide.", "Pruebe DSP Connect antes de decidir.") : t("Try all of it before you talk to anyone.", "Pruébelo todo antes de hablar con nadie.");
   const sub = where === "compare"
