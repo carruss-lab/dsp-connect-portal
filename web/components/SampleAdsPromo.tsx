@@ -125,7 +125,8 @@ export function BannerGrid({ dir, es }: { dir: string; es: boolean }) {
   );
 }
 
-function Picture({ es }: { es: boolean }) {
+/** The sample commercial and banners for the fictional dental practice, as shown on the survey page and the promo. */
+export function SamplePicture({ es }: { es: boolean }) {
   const L = es ? "es" : "en";
   const src = (name: string) => `/samples/saguaro-smile/${L}-${name}.webp`;
   return (
@@ -147,7 +148,7 @@ export default function SampleAdsPromo({ audience, id = "sample-ads", href = "/p
   return (
     <section id={id} className={`section${band ? " band" : ""}`} aria-labelledby={`${id}-h`} style={{ scrollMarginTop: 70 }}>
       <div className="wrap" style={{ display: "flex", flexWrap: "wrap-reverse", gap: 48, alignItems: "center" }}>
-        <div style={{ flex: "1 1 460px", minWidth: 0 }}><Picture es={lang === "es"} /></div>
+        <div style={{ flex: "1 1 460px", minWidth: 0 }}><SamplePicture es={lang === "es"} /></div>
         <div className="stack g16" style={{ flex: "1 1 380px", minWidth: 0 }}>
           <div className="eyebrow">{c.eyebrow}</div>
           <h2 id={`${id}-h`} className="h2">{c.title}</h2>
