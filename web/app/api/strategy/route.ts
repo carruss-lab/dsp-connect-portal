@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { chatCookie } from "@/lib/chatId";
 import { button, esc, notifyTeam, send, wrap } from "@/lib/email";
@@ -18,6 +18,14 @@ export const maxDuration = 60;
 
 // Sales Partners and agencies make plans for many businesses, so their links allow more.
 const PER_EMAIL = 3, PER_IP = 10, PARTNER_PER_EMAIL = 15, PARTNER_PER_IP = 30;
+// Lead sources we run ourselves (Facebook lead ads, sent through our connector) send this key, so a
+// busy day of ad leads is not turned away by the per-address limit, which is meant for the public form.
+function trustedSource(req: Request) {
+  const want = process.env.LEAD_WEBHOOK_KEY || "";
+  const got = req.headers.get("x-lead-key") || "";
+  if (want.length < 24 || got.length !== want.length) return false;
+  return timingSafeEqual(Buffer.from(got), Buffer.from(want));
+}
 const clean = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 export async function POST(req: Request) {
@@ -41,12 +49,13 @@ export async function POST(req: Request) {
   const url = normaliseUrl(website);
   if (!url) return NextResponse.json({ error: t("Please enter your website address, for example yourbusiness.com.", "Escriba la dirección de su sitio web, por ejemplo sunegocio.com.") }, { status: 400 });
 
+  const trusted = trustedSource(req);
   const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
   const ipHash = createHash("sha256").update(`${ip}:${process.env.SERVER_SECRET || ""}`).digest("hex").slice(0, 32);
   try {
     const used = await secretRpc<{ email: number; ip: number }>("strategy_count", { p_email: email, p_ip: ipHash });
     const [maxEmail, maxIp] = partnerCode ? [PARTNER_PER_EMAIL, PARTNER_PER_IP] : [PER_EMAIL, PER_IP];
-    if (used.email >= maxEmail || used.ip >= maxIp) {
+    if (used.email >= maxEmail || (used.ip >= maxIp && !trusted)) {
       return NextResponse.json({ error: t(`You have made ${maxEmail} plans today, which is the daily limit. Your plans are saved; ask in the chat if you need another.`, `Ya creó ${maxEmail} planes hoy, que es el límite diario. Sus planes están guardados; pregunte en el chat si necesita otro.`) }, { status: 429 });
     }
   } catch (err) {
