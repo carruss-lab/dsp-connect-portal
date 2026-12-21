@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { PLAN_STAGES, PLAN_STAGES_ES, requestPlan } from "@/lib/planClient";
+import { trackLead } from "@/lib/analytics";
 import { useLang } from "@/lib/useLang";
 import { industryName, tr } from "@/lib/i18n";
 import type { SavedPlan } from "@/lib/plan";
@@ -60,7 +61,9 @@ export default function PlannerForm({ onPlan, known, cta, dark = false }: {
     setBusy(true);
     const d = Object.fromEntries(new FormData(e.currentTarget).entries()) as Record<string, string>;
     try {
-      onPlan(await requestPlan({ email: d.email || known?.email || "", business: d.business, website: d.website, industry: d.industry || known?.industry || "Other", market: d.market || known?.market || "", budget: Number(d.budget) || PLAN_BUDGET }));
+      const plan = await requestPlan({ email: d.email || known?.email || "", business: d.business, website: d.website, industry: d.industry || known?.industry || "Other", market: d.market || known?.market || "", budget: Number(d.budget) || PLAN_BUDGET });
+      trackLead("planner");
+      onPlan(plan);
     } catch (err) {
       setError(err instanceof Error ? err.message : t("Something went wrong. Please try again.", "Algo salió mal. Inténtelo de nuevo."));
       setBusy(false);

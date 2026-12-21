@@ -14,6 +14,7 @@ import LanguageHint from "@/components/LanguageHint";
 
 // Google Analytics runs on the live site only, so test visits do not count.
 const GA_ID = process.env.VERCEL_ENV === "production" ? "G-EW1FDG4CE8" : "";
+const META_PIXEL_ID = process.env.VERCEL_ENV === "production" ? "1205785158686266" : "";
 
 // PartnerStack: records which partner link a visitor came from, so their sign-up and payments are credited.
 const PARTNERSTACK = `(function(){var gs=document.createElement("script");gs.src="https://get.getdspconnect.com/pr/js";gs.type="text/javascript";gs.async=true;gs.onload=gs.onreadystatechange=function(){var rs=this.readyState;if(rs&&rs!=="complete"&&rs!=="loaded")return;try{growsumo._initialize("pk_R4Vzb2YOLhyQSCiQFbeUilKCs7ACDmwL",["join.getdspconnect.com","dspconnect.partnerlinks.io","get.getdspconnect.com"]);if(typeof growsumoInit==="function"){growsumoInit();}}catch(e){}};var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(gs,s);})();`;
@@ -58,6 +59,11 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
               {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');`}
             </Script>
           </>
+        )}
+        {META_PIXEL_ID && (
+          <Script id="meta-pixel" strategy="afterInteractive">
+            {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${META_PIXEL_ID}');fbq('track','PageView');`}
+          </Script>
         )}
       </body>
     </html>

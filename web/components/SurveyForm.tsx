@@ -6,6 +6,7 @@ import { readProfile, saveProfile } from "@/lib/profile";
 import { BENCH_SOURCES, benchmarks, insights, MIN_CREDIT, QUESTIONS, score, tier, type Answers } from "@/lib/survey";
 import { CREDIT_PCT, PLAN_BUDGET } from "@/lib/site";
 import { requestPlan } from "@/lib/planClient";
+import { trackLead } from "@/lib/analytics";
 import PlanLiveProgress from "./PlanLiveProgress";
 
 /**
@@ -75,6 +76,7 @@ export default function SurveyForm() {
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || t("Something went wrong. Please try again.", "Algo salió mal. Inténtelo de nuevo."));
       saveProfile({ email: d.email, business: d.business, website: d.website });
+      trackLead("survey");
       setWebsite(d.website || "");
       setCompare(j.compare || null);
       setStep("result");
