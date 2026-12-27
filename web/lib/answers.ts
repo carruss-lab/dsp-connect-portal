@@ -96,8 +96,8 @@ export const ANSWERS: Answer[] = [
     slug: "free-advertising-plan-for-my-business",
     q: T("Where can I get a free advertising plan for my business?", "¿Dónde consigo un plan de publicidad gratis para mi negocio?"),
     short: T(
-      `DSP Connect's free ad planner writes one from your website in about 30 seconds: which channels fit (streaming TV, online video, display, native and retargeting), how to split your budget in dollars from $${MIN_BUDGET}, who to reach, the ads you need and how results are counted. No card and no call.`,
-      `El planificador de anuncios gratis de DSP Connect escribe uno a partir de su sitio web en unos 30 segundos: qué canales le convienen (TV por streaming, video en línea, display, nativos y retargeting), cómo repartir su presupuesto en dólares desde $${MIN_BUDGET}, a quién llegar, qué anuncios necesita y cómo se cuentan los resultados. Sin tarjeta ni llamada.`),
+      `DSP Connect's free ad planner writes one from your website in about 30 seconds: which channels fit (streaming TV, local radio, online video, display, native and retargeting), how to split your budget in dollars from $${MIN_BUDGET}, who to reach, the ads you need and how results are counted. No card and no call.`,
+      `El planificador de anuncios gratis de DSP Connect escribe uno a partir de su sitio web en unos 30 segundos: qué canales le convienen (TV por streaming, radio local, video en línea, display, nativos y retargeting), cómo repartir su presupuesto en dólares desde $${MIN_BUDGET}, a quién llegar, qué anuncios necesita y cómo se cuentan los resultados. Sin tarjeta ni llamada.`),
     body: [
       { h: T("What the plan covers", "Qué cubre el plan"), p: [
         T("What we learned from your website, your channel mix and budget split, who to reach (locations, ages, audiences), the ads you need, the one result to track and how, and your first 30 days. Sample ads in your brand follow a few minutes later.",

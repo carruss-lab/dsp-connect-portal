@@ -87,7 +87,7 @@ const EVERY_DAY = { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", 
 export const PLANNER_APP: Node = {
   "@type": "WebApplication", "@id": `${SITE_URL}/planner#app`, name: "DSP Connect free ad planner", url: `${SITE_URL}/planner`,
   applicationCategory: "BusinessApplication", operatingSystem: "Any (web browser)", isAccessibleForFree: true, provider: ref(`${SITE_URL}/#org`),
-  description: `Enter a business website and get a free ad plan in about 30 seconds, covering streaming TV, online video, display, native and retargeting, split in dollars for a budget from $${MIN_BUDGET}, with who to reach and how results are counted. Sample ads in the business's own brand follow a few minutes later, with banner ads in 6 sizes and a 15-second streaming TV commercial. No card or call needed.`,
+  description: `Enter a business website and get a free ad plan in about 30 seconds, covering streaming TV, local radio, online video, display, native and retargeting, split in dollars for a budget from $${MIN_BUDGET}, with who to reach and how results are counted. Sample ads in the business's own brand follow a few minutes later, with banner ads in 6 sizes and a 15-second streaming TV commercial. No card or call needed.`,
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
 };
 

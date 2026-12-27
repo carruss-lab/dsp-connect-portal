@@ -37,7 +37,7 @@ export const BRIEF: Section[] = [
     fields: [
       { key: "campaign_types", label: "Which of these do you want to run?", type: "checks",
         options: ["Reach new people in my area", "Bring back people who visited my website", "Promote a specific offer or event", "Reach people near specific places", "Build name recognition", "Not sure, please advise"] },
-      { key: "formats", label: "Ad formats", type: "checks", options: ["Banner", "Video", "Native"], help: "Banner: images on apps and websites. Video: short clips before or within content. Native: ads that match the page they sit on." },
+      { key: "formats", label: "Ad formats", type: "checks", options: ["Banner", "Video", "Native", "Audio"], help: "Banner: images on apps and websites. Video: short clips before or within content. Native: ads that match the page they sit on. Audio: ads on radio, music apps and podcasts." },
       { key: "start_date", label: "When would you like to start?", type: "date", help: "We need up to 14 days for setup." },
       { key: "pacing", label: "How should your budget be spent?", type: "select", options: ["Evenly over about 30 days", "Evenly until a date I will give you", "As results allow, no fixed period", "Not sure, please advise"] },
     ],

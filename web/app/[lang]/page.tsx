@@ -93,8 +93,8 @@ export default async function Home() {
 
         <PlannerVideo v={VIDEOS.plannerOwners} id="planner" eyebrow={t("Free ad planner", "Planificador de anuncios gratis")} title={t("Get a free ad plan and sample ads from your website.", "Obtenga un plan de anuncios y anuncios de muestra gratis a partir de su sitio web.")} cta={t("Get your free ad plan", "Obtenga su plan gratis")}
           points={lang === "es"
-            ? [`Escriba su sitio web y el presupuesto que tiene en mente, desde $${MIN_BUDGET}.`, "Reciba un plan para TV por streaming, video en línea, display, native y retargeting, repartido en dólares.", "Vea anuncios de banner y comerciales de muestra diseñados con su propia marca.", "Gratis. El plan en unos 30 segundos y sus anuncios unos minutos después, guardados en su correo."]
-            : ["Enter your website and the budget you have in mind, from $750.", "Get a plan for streaming TV, online video, display, native and retargeting, split in dollars.", "See sample banner ads and commercials designed in your own brand.", "Free. The plan in about 30 seconds and your ads a few minutes later, saved to your email."]} />
+            ? [`Escriba su sitio web y el presupuesto que tiene en mente, desde $${MIN_BUDGET}.`, "Reciba un plan para TV por streaming, radio local, video en línea, display, native y retargeting, repartido en dólares.", "Vea anuncios de banner y comerciales de muestra diseñados con su propia marca.", "Gratis. El plan en unos 30 segundos y sus anuncios unos minutos después, guardados en su correo."]
+            : ["Enter your website and the budget you have in mind, from $750.", "Get a plan for streaming TV, local radio, online video, display, native and retargeting, split in dollars.", "See sample banner ads and commercials designed in your own brand.", "Free. The plan in about 30 seconds and your ads a few minutes later, saved to your email."]} />
 
         <SampleAdsPromo audience="owners" />
 

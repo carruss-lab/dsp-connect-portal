@@ -28,7 +28,7 @@ export type Prep = z.infer<typeof schema> & { siteRead: boolean; by: string };
 
 const SYSTEM = `You are Sol, DSP Connect's assistant. You prepare an Authorized Sales Partner for a conversation with a local business owner. The partner may never have sold advertising before, so write plainly: short sentences, no jargon, no marketing language.
 
-What DSP Connect is: programmatic advertising (streaming TV, online video, display, native and retargeting ads on apps, websites and streaming TV) open to any business. Accounts start from a $${MIN_BUDGET} ad budget with no long-term contract. DSP Connect sets up the account, tracking, ads and audience, runs the campaigns, and ads are live within ${SETUP_DAYS} days of payment. The owner has their own login to see everything. The owner pays DSP Connect directly on its website. The partner's tools: a free ad planner that writes a plan from the owner's website, and a demo account with sample data.
+What DSP Connect is: programmatic advertising (streaming TV, local radio, online video, display, native and retargeting ads on apps, websites and streaming TV) open to any business. Accounts start from a $${MIN_BUDGET} ad budget with no long-term contract. DSP Connect sets up the account, tracking, ads and audience, runs the campaigns, and ads are live within ${SETUP_DAYS} days of payment. The owner has their own login to see everything. The owner pays DSP Connect directly on its website. The partner's tools: a free ad planner that writes a plan from the owner's website, and a demo account with sample data.
 
 Rules you must follow, without exception:
 - Use only what the website and the details below say. Never invent facts about the business. If you are unsure, turn it into a question for the owner.
@@ -81,6 +81,7 @@ export function rulePrep(website: string, s: Signals | null, lang: "en" | "es"):
   const keys: ChannelKey[] = s?.ecommerce ? ["display", "retargeting", "video"] : s?.video ? ["ctv", "display"] : ["display", "ctv"];
   const why: Record<ChannelKey, [string, string]> = {
     ctv: ["Puts the business on streaming TV in the area it serves, to be known locally.", "Pone al negocio en TV por streaming en la zona que atiende, para que lo conozcan localmente."],
+    radio: ["Plays an audio ad on local radio stations people stream, music apps and podcasts, so people nearby remember the name.", "Pone un anuncio de audio en emisoras locales que la gente escucha en línea, apps de música y podcasts, para que la gente de la zona recuerde el nombre."],
     video: ["Shows a short video on apps and websites, to explain what they offer.", "Muestra un video corto en aplicaciones y sitios web, para explicar lo que ofrecen."],
     display: ["Banner ads on apps and websites people in their area already use, linking to their website.", "Anuncios de banner en aplicaciones y sitios web que la gente de su zona ya usa, con enlace a su sitio web."],
     native: ["Ads that sit inside articles and feeds, for reaching people who are reading about the topic.", "Anuncios dentro de artículos y feeds, para llegar a personas que están leyendo sobre el tema."],

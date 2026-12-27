@@ -48,6 +48,7 @@ export default function PlannerForm({ onPlan, known, cta, dark = false }: {
     // A Sales Partner who prepared for this prospect arrives with the prospect's website already filled in.
     const site = new URLSearchParams(location.search).get("website");
     if (site) o.website = site.slice(0, 300);
+    // A link for one channel (?channel=radio) is read when the form is sent, so that channel is in the plan.
     // From an industry page, the industry comes along too.
     const ind = new URLSearchParams(location.search).get("industry");
     if (ind) o.industry = ind.slice(0, 60);
@@ -61,7 +62,7 @@ export default function PlannerForm({ onPlan, known, cta, dark = false }: {
     setBusy(true);
     const d = Object.fromEntries(new FormData(e.currentTarget).entries()) as Record<string, string>;
     try {
-      const plan = await requestPlan({ email: d.email || known?.email || "", business: d.business, website: d.website, industry: d.industry || known?.industry || "Other", market: d.market || known?.market || "", budget: Number(d.budget) || PLAN_BUDGET });
+      const plan = await requestPlan({ email: d.email || known?.email || "", business: d.business, website: d.website, industry: d.industry || known?.industry || "Other", market: d.market || known?.market || "", budget: Number(d.budget) || PLAN_BUDGET, want: new URLSearchParams(location.search).get("channel") || undefined });
       trackLead("planner");
       onPlan(plan);
     } catch (err) {

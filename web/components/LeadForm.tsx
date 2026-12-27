@@ -172,7 +172,7 @@ export default function LeadForm({ kind, cta }: { kind: Kind; cta: string }) {
       {kind === "market_check" && (
         <fieldset className="plan-offer">
           <legend><span className="mi-star" aria-hidden="true">★</span> {t("Get your free ad plan with the demo", "Reciba su plan de anuncios gratis con la demo")}</legend>
-          <p>{t("Add your website and we write a plan for streaming TV, video, display, native and retargeting ads while the demo opens.", "Agregue su sitio web y le escribimos un plan de anuncios para TV por streaming, video, display, native y retargeting mientras se abre la demo.")}</p>
+          <p>{t("Add your website and we write a plan for streaming TV, local radio, video, display, native and retargeting ads while the demo opens.", "Agregue su sitio web y le escribimos un plan de anuncios para TV por streaming, radio local, video, display, native y retargeting mientras se abre la demo.")}</p>
           <div className="field">
             <label htmlFor="mc-website">{t("Your website", "Su sitio web")} <span className="small">{t("(optional)", "(opcional)")}</span></label>
             <input className="input" id="mc-website" name="website" inputMode="url" autoComplete="url" placeholder={t("yourbusiness.com", "sunegocio.com")} defaultValue={pre.website || ""} />

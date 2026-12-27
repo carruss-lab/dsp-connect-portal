@@ -40,10 +40,10 @@ const TOOLS = [
     name: "make_ad_plan",
     title: "Make a free ad plan",
     description:
-      "Writes a free advertising plan and strategy for a business from its website: the channel mix (streaming TV / CTV, online video, display, native, retargeting), " +
+      "Writes a free advertising plan and strategy for a business from its website: the channel mix (streaming TV / CTV, local radio, online video, display, native, retargeting), " +
       "the budget split in dollars, who to reach, the ads needed and how results are counted. It also starts designing free sample ads in the business's brand " +
       "(banner ads in 6 sizes and a 15-second TV commercial), ready a few minutes later. The plan is emailed to the owner and saved so it carries into their account. " +
-      "For a business of any size that wants an advertising or marketing plan or strategy, TV or streaming TV (CTV) ads, a TV commercial, online video, banner or display ads, retargeting, or local advertising by city or ZIP code. The email must come from the user.",
+      "For a business of any size that wants an advertising or marketing plan or strategy, TV or streaming TV (CTV) ads, a TV commercial, local radio ads, online video, banner or display ads, retargeting, or local advertising by city or ZIP code. The email must come from the user.",
     inputSchema: {
       type: "object",
       properties: {

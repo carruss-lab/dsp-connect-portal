@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CHANNELS, GOAL_ES, GOAL_OPTIONS, channelName, planBudget, split, type ChannelKey, type Plan, type PlanChannel } from "@/lib/plan";
+import { CHANNELS, GOAL_ES, GOAL_OPTIONS, RADIO_MIN, channelName, fitRadio, planBudget, split, type ChannelKey, type Plan, type PlanChannel } from "@/lib/plan";
 import { useLang } from "@/lib/useLang";
 import { tr } from "@/lib/i18n";
 
@@ -24,7 +24,7 @@ export default function PlanEditor({ lead, plan, edited }: { lead: string; plan:
   const budget = planBudget(plan);
   const on = KEYS.filter((k) => shares[k] > 0);
   const total = on.reduce((s, k) => s + shares[k], 0);
-  const mix = split(on.map((k) => ({ key: k, share: shares[k] }) as PlanChannel), budget);
+  const mix = split(fitRadio(on.map((k) => ({ key: k, share: shares[k] }) as PlanChannel), budget), budget);
   const usd = (k: ChannelKey) => mix.find((m) => m.key === k)?.usd || 0;
   const set = (k: string, v: number) => { setShares((s) => ({ ...s, [k]: Math.max(0, Math.min(100, Math.round(v) || 0)) })); setState("idle"); };
 
@@ -82,6 +82,7 @@ export default function PlanEditor({ lead, plan, edited }: { lead: string; plan:
             <span className="mono small" style={{ minWidth: 72, textAlign: "right" }}>{shares[k] > 0 ? `$${usd(k).toLocaleString()}` : ""}</span>
           </div>
         ))}
+        {shares.radio > 0 && <p className="small">{t(`Local radio needs at least $${RADIO_MIN}, so we give it that much or more.`, `La radio local necesita al menos $${RADIO_MIN}, así que le damos eso o más.`)}</p>}
         {on.length > 0 && total !== 100 && <p className="small" role="status">{t(`These add up to ${total}%. We scale them to 100%; the dollar amounts shown are what each channel gets.`, `Esto suma ${total}%. Lo ajustamos a 100%; los montos en dólares que se muestran son lo que recibe cada canal.`)}</p>}
       </fieldset>
 

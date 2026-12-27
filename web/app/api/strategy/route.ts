@@ -5,7 +5,7 @@ import { button, esc, notifyTeam, send, wrap } from "@/lib/email";
 import { bodyLang, setLang } from "@/lib/reqLang";
 import { channelName } from "@/lib/plan";
 import { syncPerson } from "@/lib/intercom";
-import { CHANNELS, planBudget, planSummary, split, type Plan } from "@/lib/plan";
+import { CHANNELS, planBudget, planSummary, split, type ChannelKey, type Plan } from "@/lib/plan";
 import { writePlan } from "@/lib/planner";
 import { normaliseUrl, scanSite } from "@/lib/scan";
 import { isUuid, rest, secretRpc } from "@/lib/server";
@@ -64,7 +64,8 @@ export async function POST(req: Request) {
   }
 
   const signals = await scanSite(url.toString());
-  const input = { business, website: signals?.url || url.toString(), industry, market, budget, lang };
+  const want = Object.hasOwn(CHANNELS, clean(body.want, 20)) ? (clean(body.want, 20) as ChannelKey) : undefined;
+  const input = { business, website: signals?.url || url.toString(), industry, market, budget, lang, want };
   const { plan, model } = await writePlan(input, signals);
 
   let id: string;

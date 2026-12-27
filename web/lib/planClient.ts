@@ -35,7 +35,7 @@ export async function loadPlan(id: string): Promise<SavedPlan | null> {
   }
 }
 
-export type PlanRequest = { email: string; business: string; website: string; industry: string; market: string; budget?: number };
+export type PlanRequest = { email: string; business: string; website: string; industry: string; market: string; budget?: number; want?: string };
 
 export async function requestPlan(f: PlanRequest): Promise<SavedPlan> {
   let first = "", partner_code = "";

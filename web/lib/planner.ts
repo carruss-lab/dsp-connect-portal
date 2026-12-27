@@ -1,7 +1,7 @@
 import { generateText, Output, type LanguageModel } from "ai";
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { z } from "zod";
-import { CHANNELS, GOAL_OPTIONS, TAXONOMIES, type ChannelKey, type Plan } from "./plan";
+import { CHANNEL_DEFAULT, CHANNELS, fitRadio, GOAL_OPTIONS, planBudget, RADIO_MIN, TAXONOMIES, type ChannelKey, type Plan } from "./plan";
 import type { Signals } from "./scan";
 import { MIN_BUDGET, SETUP_DAYS } from "./site";
 
@@ -42,7 +42,7 @@ const schema = z.object({
     role: z.string().describe("This channel's job in the plan, in under 10 words."),
     why: z.string().describe("Why it fits this business, in one or two sentences, tied to something from the website."),
     ads: z.string().describe("The ads it needs, in one sentence."),
-  })).min(2).max(5),
+  })).min(2).max(6),
   targeting: z.object({
     locations: z.array(z.string()).describe("Cities, ZIP codes, a radius or states."),
     ages: z.string(),
@@ -61,7 +61,7 @@ const schema = z.object({
 
 const SYSTEM = `You are an experienced programmatic media planner at DSP Connect. You write a first ad plan for a business from what its website says.
 
-DSP Connect runs streaming TV (CTV), online video, display (banner), native and retargeting ads across apps, websites and streaming TV, bought through a demand-side platform. Targeting available: location (cities, ZIP codes, a radius), age, device (connected TV, mobile, desktop, tablet), content categories, time of day, website visitors (retargeting), and the apps and sites ads run on.
+DSP Connect runs streaming TV (CTV), local radio, online video, display (banner), native and retargeting ads across apps, websites, streaming TV and audio. Local radio means audio ads on local radio stations people stream online, on music apps and in podcasts. They are not AM or FM broadcast spots. Targeting available: location (cities, ZIP codes, a radius), age, device (connected TV, mobile, desktop, tablet), content categories, time of day, website visitors (retargeting), and the apps and sites ads run on. Local radio is targeted by location, age and what people listen to.
 
 Facts you may use:
 - Accounts start from a $${MIN_BUDGET} ad budget, with no long-term contract.
@@ -73,25 +73,26 @@ Rules you must follow:
 - Do not predict or promise results: no expected clicks, leads, sales, views, click-through rates, costs per result, CPMs or return on ad spend. Say what each channel is for, not what it will deliver.
 - Do not name any ad platform, ad tech company, exchange or vendor, and do not mention fees, margins or pricing other than the starting budget.
 - Plan for exactly the budget they chose. Do not advise spending more or adding money later.
-- Only use the five channels listed. Retargeting needs website visitors and a tracking tag; with a small budget, keep it to a small share or leave it out for a brand-new site. Streaming TV suits local awareness and businesses with a visual story; with a small budget, pair it with a channel that drives action.
+- Only use the six channels listed. Local radio suits a business that serves one area and needs to be remembered when the need comes up, such as home services, restaurants, auto repair, health, legal or events. Consider it for every local business. It needs at least $${RADIO_MIN} of the budget. Do not name stations, and do not use it for an online-only store unless they asked for radio. Retargeting needs website visitors and a tracking tag; with a small budget, keep it to a small share or leave it out for a brand-new site. Streaming TV suits local awareness and businesses with a visual story; with a small budget, pair it with a channel that drives action.
 - Speak to the owner as "you" and call the business "your business"; do not use the business name or any person's name.
 - Write for a business owner: plain English, short sentences, no jargon (say "streaming TV" alongside CTV once), no exclamation marks, no emojis.`;
 
 // For Spanish speakers the same plan, written in Spanish. The fixed values the app reads stay as they are.
 const SPANISH = `
 
-Language: write every sentence of the plan in neutral US Spanish, addressing the owner as "usted" ("su negocio"). Use common Spanish ad words: "TV por streaming", "anuncios de display (banners)", "anuncios nativos", "retargeting", "seguimiento". Keep these values exactly as listed, in English, because the app reads them: "goal", each channel "key", and each "interests" value. The website may be in English; still write in Spanish. "No prometer resultados" applies in Spanish too: never use "garantizar" or estimate results.`;
+Language: write every sentence of the plan in neutral US Spanish, addressing the owner as "usted" ("su negocio"). Use common Spanish ad words: "TV por streaming", "anuncios de display (banners)", "anuncios nativos", "radio local", "retargeting", "seguimiento". Keep these values exactly as listed, in English, because the app reads them: "goal", each channel "key", and each "interests" value. The website may be in English; still write in Spanish. "No prometer resultados" applies in Spanish too: never use "garantizar" or estimate results.`;
 
 const TRIM = (s: string, n = 400) => s.replace(/\s+/g, " ").trim().slice(0, n);
 /** Last line of defense: nothing that names our provider, talks about margins, or promises results. */
-const BANNED = /\b(epom|mark-?up|margin|take rate|guarantee[ds]?|garantiza\w*|garantía\w*|margen)\b/i;
+const BANNED = /\b(epom|audio ?go|mark-?up|margin|take rate|guarantee[ds]?|garantiza\w*|garantía\w*|margen)\b/i;
 function clean(p: Plan): Plan {
   const fix = (s: string) => (BANNED.test(s) ? "" : TRIM(s));
   const list = (a: string[], n = 6) => a.map(fix).filter(Boolean).slice(0, n);
   const seen = new Set<string>();
-  let channels = p.channels.filter((c) => !seen.has(c.key) && !!seen.add(c.key)).slice(0, 5).map((c) => ({ ...c, share: Math.max(1, Math.round(c.share)), role: fix(c.role), why: fix(c.why), ads: fix(c.ads) }));
+  let channels = p.channels.filter((c) => !seen.has(c.key) && !!seen.add(c.key)).slice(0, 6).map((c) => ({ ...c, share: Math.max(1, Math.round(c.share)), role: fix(c.role), why: fix(c.why), ads: fix(c.ads) }));
   const total = channels.reduce((t, c) => t + c.share, 0) || 1;
   channels = channels.map((c) => ({ ...c, share: Math.round((c.share / total) * 100) }));
+  channels = fitRadio(channels, planBudget(p));
   return {
     budget: p.budget, siteRead: p.siteRead, headline: fix(p.headline), goal: p.goal, goalWhy: fix(p.goalWhy), channels,
     learned: { offer: fix(p.learned.offer).slice(0, 80), customer: fix(p.learned.customer), area: fix(p.learned.area), action: fix(p.learned.action), notes: list(p.learned.notes, 5) },
@@ -102,12 +103,13 @@ function clean(p: Plan): Plan {
   };
 }
 
-export type PlanInput = { business: string; website: string; industry: string; market: string; budget: number; lang?: "en" | "es" };
+export type PlanInput = { business: string; website: string; industry: string; market: string; budget: number; lang?: "en" | "es"; /** A channel they came for, such as radio from a radio link. The plan includes it. */ want?: ChannelKey };
 
 function brief(i: PlanInput, s: Signals | null) {
   const lines = [
     `Starting ad budget they chose: $${i.budget}`, `Business name: ${i.business}`, `Website: ${i.website}`, `Industry they chose: ${i.industry}`, `Where their customers are (they told us): ${i.market}`,
   ];
+  if (i.want) lines.push(`They asked for ${CHANNELS[i.want].name} ads. Include the "${i.want}" channel in the plan.`);
   if (!s?.reachable) {
     lines.push("We could not read the website, so plan from the details above and ask the key questions. In learned.notes, only state that the website could not be read; do not repeat the details above as notes.");
     return lines.join("\n");
@@ -140,7 +142,7 @@ export function rulePlan(i: PlanInput, s: Signals | null): Plan {
     : [
         { key: "ctv", share: 40, role: "Be seen on the big screen locally", why: `Streaming TV puts your business on household TVs in ${i.market}, where people relax and pay attention.`, ads: "A 15 or 30 second video with your name, offer and website at the end." },
         { key: "display", share: 35, role: "Stay in front of local customers", why: "Display ads follow up across the apps and sites the same people use every day.", ads: "Banner ads in the common sizes with one clear offer." },
-        { key: "native", share: 25, role: "Turn interest into enquiries", why: "Native ads read like content and bring people who want to learn more to your website.", ads: "An image, a headline and a short description." },
+        { key: "radio", share: 25, role: "Be the name they remember", why: `Local radio plays your name to people in ${i.market} while they drive, work and cook.`, ads: "A 15 or 30 second audio ad with your name, offer and website." },
       ];
   return {
     headline: `A starting plan for your business in ${i.market}, focused on ${store ? "online sales" : "local customers"}.`,
@@ -172,7 +174,7 @@ export function rulePlanEs(i: PlanInput, s: Signals | null): Plan {
     : [
         { key: "ctv", share: 40, role: "Aparecer en la pantalla grande localmente", why: `La TV por streaming pone su negocio en los televisores de los hogares de ${i.market}, donde la gente se relaja y presta atención.`, ads: "Un video de 15 o 30 segundos con su nombre, su oferta y su sitio web al final." },
         { key: "display", share: 35, role: "Mantenerse frente a clientes locales", why: "Los anuncios de display dan seguimiento en las apps y sitios que esas mismas personas usan a diario.", ads: "Banners en los tamaños comunes con una oferta clara." },
-        { key: "native", share: 25, role: "Convertir interés en consultas", why: "Los anuncios nativos se leen como contenido y llevan a su sitio web a quienes quieren saber más.", ads: "Una imagen, un título y una descripción corta." },
+        { key: "radio", share: 25, role: "Ser el nombre que recuerdan", why: `La radio local lleva su nombre a la gente de ${i.market} mientras maneja, trabaja y cocina.`, ads: "Un anuncio de audio de 15 o 30 segundos con su nombre, su oferta y su sitio web." },
       ];
   return {
     headline: `Un plan inicial para su negocio en ${i.market}, enfocado en ${store ? "ventas en línea" : "clientes locales"}.`,
@@ -191,6 +193,14 @@ export function rulePlanEs(i: PlanInput, s: Signals | null): Plan {
   };
 }
 
+/** Makes sure the channel someone came for is in their plan, whoever wrote it. */
+function withWanted(p: Plan, i: PlanInput): Plan {
+  if (!i.want || p.channels.some((c) => c.key === i.want)) return p;
+  const [role, why, ads] = CHANNEL_DEFAULT[i.want][i.lang === "es" ? "es" : "en"];
+  const keep = [...p.channels].sort((a, b) => b.share - a.share).slice(0, i.budget < 2000 ? 2 : 5);
+  return { ...p, channels: [...keep, { key: i.want, share: Math.round(keep.reduce((t, c) => t + c.share, 0) / keep.length), role, why, ads }] };
+}
+
 export async function writePlan(i: PlanInput, s: Signals | null): Promise<{ plan: Plan; model: string }> {
   const deadline = Date.now() + 50_000; // the route may run 60 s; keep room for saving and emailing the plan
   for (const { label, model } of ATTEMPTS) {
@@ -206,7 +216,7 @@ export async function writePlan(i: PlanInput, s: Signals | null): Promise<{ plan
         maxRetries: 1,
         abortSignal: AbortSignal.timeout(Math.min(40_000, left)),
       });
-      return { plan: clean({ ...(output as Plan), budget: i.budget, siteRead: !!s?.reachable }), model: label };
+      return { plan: clean({ ...withWanted(output as Plan, i), budget: i.budget, siteRead: !!s?.reachable }), model: label };
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       console.error("planner model failed", label, msg.slice(0, 300));
@@ -215,5 +225,5 @@ export async function writePlan(i: PlanInput, s: Signals | null): Promise<{ plan
       if (!label.startsWith("anthropic-direct/") && !/free tier|no_providers|not have access|not found|unsupported/i.test(msg)) break;
     }
   }
-  return { plan: clean({ ...(i.lang === "es" ? rulePlanEs(i, s) : rulePlan(i, s)), budget: i.budget, siteRead: !!s?.reachable }), model: "rules" };
+  return { plan: clean({ ...withWanted(i.lang === "es" ? rulePlanEs(i, s) : rulePlan(i, s), i), budget: i.budget, siteRead: !!s?.reachable }), model: "rules" };
 }

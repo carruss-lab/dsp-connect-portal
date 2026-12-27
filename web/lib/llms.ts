@@ -34,7 +34,7 @@ Last updated ${SITE_UPDATED}. DSP Connect is a service of ${LEGAL_ENTITY}, based
 ${FACTS.map(([k, v]) => `- **${k}:** ${v}`).join("\n")}
 
 ## How to try DSP Connect for free (no card, no call)
-1. **Free ad planner** (${SITE_URL}/planner): enter a business website and get an ad plan in about 30 seconds, covering streaming TV, online video, display, native and retargeting, split in dollars for a budget from $${MIN_BUDGET}, with who to reach and how results are counted. Sample ads in the business's own brand follow a few minutes later (banner ads in 6 sizes and a 15-second streaming TV commercial). The plan is saved to the visitor's email.
+1. **Free ad planner** (${SITE_URL}/planner): enter a business website and get an ad plan in about 30 seconds, covering streaming TV, local radio, online video, display, native and retargeting, split in dollars for a budget from $${MIN_BUDGET}, with who to reach and how results are counted. Sample ads in the business's own brand follow a few minutes later (banner ads in 6 sizes and a 15-second streaming TV commercial). The plan is saved to the visitor's email.
 2. **Demo account** (${SITE_URL}/#market): a sample account set up for the visitor's industry and area, with every screen they would use. The plan can be built into a campaign there.
 3. **Sol** (${SITE_URL}/news/meet-sol): DSP Connect's AI advertising assistant, in the website chat 24 hours a day, in English and Spanish.
 Then they open an account online from a $${MIN_BUDGET} ad budget (${SITE_URL}/open-account); DSP Connect sets it up and ads are live within ${SETUP_DAYS} days.
@@ -64,7 +64,7 @@ ${link("Industries", "/industries", "how advertising is set up for each industry
 ${link("Case studies", "/case-studies", "real campaign results from programmatic streaming TV (CTV), digital audio, geo-targeting and retargeting, client names withheld")}
 ${link("How we compare", "/compare", "DSP Connect side by side with other advertising platforms")}
 ${link("Meet Sol", "/news/meet-sol", "the announcement of Sol, the AI advertising assistant that guides business owners through every step of their ad campaign, 24 hours a day")}
-${link("Free ad planner", "/planner", `enter a website and get a free ad plan for streaming TV, online video, display, native and retargeting, split for the budget you choose (from $${MIN_BUDGET}), with sample ads designed in the business's own brand (banner ads in 6 sizes and a 15-second streaming TV commercial; the 30-second commercial is made once the account is funded)`)}
+${link("Free ad planner", "/planner", `enter a website and get a free ad plan for streaming TV, local radio, online video, display, native and retargeting, split for the budget you choose (from $${MIN_BUDGET}), with sample ads designed in the business's own brand (banner ads in 6 sizes and a 15-second streaming TV commercial; the 30-second commercial is made once the account is funded)`)}
 ${link("News", "/news", "announcements from DSP Connect, newest first; RSS at /feed.xml")}
 ${link("Videos", "/videos", `${LIB.length} free video lessons on programmatic advertising, with transcripts and chapters; new uploads appear automatically`)}
 
@@ -86,7 +86,7 @@ Every page has a Spanish version at the same address under /es (neutral US Spani
 ${link("Inicio", "/es", "qué es DSP Connect, cómo funciona y preguntas frecuentes")}
 ${link("Acerca de", "/es/about", "la empresa y DSP Connect en resumen")}
 ${link("Abra su cuenta", "/es/open-account", `empiece en línea desde un presupuesto de $${MIN_BUDGET}`)}
-${link("Planificador de anuncios gratis", "/es/planner", "escriba su sitio web y reciba gratis un plan de anuncios para TV por streaming, video, display, native y retargeting, con anuncios de muestra en español hechos con su marca")}
+${link("Planificador de anuncios gratis", "/es/planner", "escriba su sitio web y reciba gratis un plan de anuncios para TV por streaming, radio local, video, display, native y retargeting, con anuncios de muestra en español hechos con su marca")}
 ${link("Para agencias", "/es/agencies", `campañas para sus clientes; gane el ${SHARE_PCT}% del gasto que maneja`)}
 ${link("Socios de Ventas", "/es/partners", `programa de socios solo por comisión: ${PARTNER_PCT}% del gasto de sus clientes, pagado a diario`)}
 ${link("Industrias", "/es/industries", "cómo se configura la publicidad para cada industria")}

@@ -22,7 +22,7 @@ export const FIELD_ES: Record<string, { label: string; placeholder?: string; hel
   competitors: { label: "¿Quiénes son sus principales competidores?", placeholder: "Opcional" },
   timing: { label: "¿Temporadas, días u horas de más actividad que debamos saber?", placeholder: "Opcional" },
   campaign_types: { label: "¿Cuáles de estas quiere usar?" },
-  formats: { label: "Formatos de anuncio", help: "Banner: imágenes en aplicaciones y sitios web. Video: clips cortos antes o durante el contenido. Native: anuncios que se integran con la página donde aparecen." },
+  formats: { label: "Formatos de anuncio", help: "Banner: imágenes en aplicaciones y sitios web. Video: clips cortos antes o durante el contenido. Native: anuncios que se integran con la página donde aparecen. Audio: anuncios en radio, apps de música y podcasts." },
   start_date: { label: "¿Cuándo le gustaría empezar?", help: "Necesitamos hasta 14 días para la configuración." },
   pacing: { label: "¿Cómo debe gastarse su presupuesto?" },
   creative_status: { label: "¿Tiene anuncios listos?" },

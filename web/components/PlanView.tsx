@@ -8,7 +8,7 @@ import SampleAds from "./SampleAds";
 // An ad plan, laid out the way a media planner would walk a client through it. Used on the planner page,
 // inside the demo account and on the client's setup page.
 
-const COLOR: Record<string, string> = { ctv: "#0A4FD6", video: "#5B3FD6", display: "#0F8A6A", native: "#C2700A", retargeting: "#B4306A" };
+const COLOR: Record<string, string> = { ctv: "#0A4FD6", radio: "#C6301C", video: "#5B3FD6", display: "#0F8A6A", native: "#C2700A", retargeting: "#B4306A" };
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
 
 function Sec({ n, t, children }: { n: string; t: string; children: React.ReactNode }) {
